@@ -7,21 +7,28 @@ document.addEventListener('DOMContentLoaded', () => {
     initLoader();
     initNavigation();
     initScrollEffects();
-    initTypingEffect();
+    window.portfolioMode.registerEffect('typing', initTypingEffect);
     initCommandPalette();
     initThemeToggle();
     initProjectCardTilt();
-    initProjectCarousels();
-    initSkillsVisualization();
-    initSkillBubbles();
+    initProfessionalMagneticControls();
+    window.portfolioMode.registerEffect('project-carousels', initProjectCarousels);
+    window.portfolioMode.registerEffect('skills-radar', () => {
+        initSkillsVisualization();
+        return {
+            pause: () => window.skillsChart?.stop(),
+            resume: () => window.skillsChart?.resize()
+        };
+    }, { motion: false, requires: 'charts' });
+    window.portfolioMode.registerEffect('skill-bubbles', initSkillBubbles);
     initSkillBars();
     initTechStack();
     initStatCounters();
-    initFormParticles();
+    window.portfolioMode.registerEffect('form-particles', initFormParticles);
     initSmoothScroll();
     initIntersectionObserver();
     initResumeDownload();
-    initProfileImageSwitcher();
+    window.portfolioMode.registerEffect('profile-carousel', initProfileImageSwitcher);
     
     // Ensure tech stats are updated after a brief delay
     setTimeout(() => {
@@ -86,6 +93,7 @@ function initProfileImageSwitcher() {
     if (profileImages.length < 2) return;
     
     let currentIndex = 0;
+    let interval = null;
     
     function switchImage() {
         // Remove active class from current image
@@ -98,8 +106,18 @@ function initProfileImageSwitcher() {
         profileImages[currentIndex].classList.add('active');
     }
     
-    // Switch images every 4 seconds
-    setInterval(switchImage, 4000);
+    return {
+        resume() {
+            clearInterval(interval);
+            interval = setInterval(switchImage, 4000);
+        },
+        pause() {
+            clearInterval(interval);
+            interval = null;
+            profileImages.forEach((image, index) => image.classList.toggle('active', index === 0));
+            currentIndex = 0;
+        }
+    };
 }
 
 // ===================================
@@ -110,15 +128,21 @@ function initLoader() {
     // This serves as a fallback only for initialization failure states.
     // Do not force-hide if loader animation is running normally, because
     // interaction-aware hold can intentionally keep the loader visible longer.
+    const loader = document.getElementById('loader');
+    loader.addEventListener('click', () => {
+        if (window.portfolioMode.mode === 'dark' && !window.loaderAnimation) {
+            window.portfolioLoaderSkipRequested = true;
+        }
+    }, { capture: true });
     window.addEventListener('load', () => {
-        const loader = document.getElementById('loader');
+        if (window.portfolioMode.mode !== 'dark') return;
         setTimeout(() => {
             const anim = window.loaderAnimation;
             const animationMissing = !anim;
             const animationNeverStarted = !!anim && !anim.started;
             const shouldForceHide = animationMissing || animationNeverStarted;
 
-            if (!loader.classList.contains('hidden') && shouldForceHide) {
+            if (window.portfolioMode.mode === 'dark' && !loader.classList.contains('hidden') && shouldForceHide) {
                 loader.classList.add('hidden');
                 document.body.classList.remove('loading-active');
             }
@@ -155,20 +179,39 @@ function initNavigation() {
     }, { passive: true });
     
     // Mobile menu toggle
+    const compactNav = () => window.innerWidth <= (window.portfolioMode.mode === 'light' ? 860 : 1200);
+
+    function setMenuOpen(open, restoreFocus = false) {
+        navLinks.classList.toggle('active', open);
+        navLinks.inert = compactNav() && !open;
+        if (hamburger) {
+            hamburger.classList.toggle('active', open);
+            hamburger.setAttribute('aria-expanded', String(open));
+            hamburger.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+            if (restoreFocus) hamburger.focus();
+        }
+    }
+
     if (hamburger) {
         hamburger.addEventListener('click', () => {
-            navLinks.classList.toggle('active');
-            hamburger.classList.toggle('active');
+            setMenuOpen(!navLinks.classList.contains('active'));
         });
     }
+
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && navLinks.classList.contains('active')) setMenuOpen(false, true);
+    });
+    document.addEventListener('click', event => {
+        if (!navbar.contains(event.target)) setMenuOpen(false);
+    });
+    window.addEventListener('resize', () => setMenuOpen(false));
+    window.addEventListener('portfolio:modechange', () => setMenuOpen(false));
+    setMenuOpen(false);
     
     // Close mobile menu on link click
     links.forEach(link => {
         link.addEventListener('click', () => {
-            navLinks.classList.remove('active');
-            if (hamburger) {
-                hamburger.classList.remove('active');
-            }
+            setMenuOpen(false);
         });
     });
     
@@ -178,6 +221,7 @@ function initNavigation() {
         let current = '';
         
         sections.forEach(section => {
+            if (!section.getClientRects().length) return;
             const sectionTop = section.offsetTop;
             const sectionHeight = section.clientHeight;
             
@@ -236,8 +280,11 @@ function initTypingEffect() {
     let wordIndex = 0;
     let charIndex = 0;
     let isDeleting = false;
+    let timeout = null;
     
     function type() {
+        clearTimeout(timeout);
+        if (!window.portfolioMode.effectsEnabled) return;
         const currentWord = words[wordIndex];
         
         if (isDeleting) {
@@ -250,17 +297,23 @@ function initTypingEffect() {
         
         if (!isDeleting && charIndex === currentWord.length) {
             isDeleting = true;
-            setTimeout(type, 2000);
+            timeout = setTimeout(type, 2000);
         } else if (isDeleting && charIndex === 0) {
             isDeleting = false;
             wordIndex = (wordIndex + 1) % words.length;
-            setTimeout(type, 500);
+            timeout = setTimeout(type, 500);
         } else {
-            setTimeout(type, isDeleting ? 50 : 100);
+            timeout = setTimeout(type, isDeleting ? 50 : 100);
         }
     }
     
-    type();
+    return {
+        resume: type,
+        pause() {
+            clearTimeout(timeout);
+            typedText.textContent = words[0];
+        }
+    };
 }
 
 // ===================================
@@ -277,12 +330,13 @@ function initCommandPalette() {
         { name: 'Projects', action: () => scrollToSection('#projects') },
         { name: 'Skills', action: () => scrollToSection('#skills') },
         { name: 'Contact', action: () => scrollToSection('#contact') },
-        { name: 'Toggle Theme', action: () => toggleTheme() },
-        { name: 'Download Resume', action: () => alert('Resume download feature') }
+        { name: 'Switch Professional / Creative view', action: () => toggleTheme() },
+        { name: 'Download Resume', action: () => document.getElementById('resumeDownload')?.click() }
     ];
     
     // Open with Ctrl+K or Cmd+K
     document.addEventListener('keydown', (e) => {
+        if (document.body.classList.contains('game-center-open')) return;
         if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
             e.preventDefault();
             toggleCommandPalette();
@@ -343,7 +397,7 @@ function initCommandPalette() {
 function scrollToSection(selector) {
     const element = document.querySelector(selector);
     if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
+        element.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }
 }
 
@@ -353,46 +407,31 @@ function scrollToSection(selector) {
 function initThemeToggle() {
     const themeToggle = document.getElementById('themeToggle');
     const icon = themeToggle.querySelector('i');
-    
-    // Check for saved theme preference
-    const savedTheme = localStorage.getItem('theme');
-    
-    // Default to light theme for first-time users
-    if (savedTheme === null) {
-        document.body.classList.add('light-theme');
-        icon.classList.replace('fa-moon', 'fa-sun');
-        localStorage.setItem('theme', 'light');
-    } else if (savedTheme === 'light') {
-        document.body.classList.add('light-theme');
-        icon.classList.replace('fa-moon', 'fa-sun');
+
+    function updateControl() {
+        const isLight = window.portfolioMode.mode === 'light';
+        icon.className = isLight ? 'fas fa-wand-magic-sparkles' : 'fas fa-briefcase';
+        const label = `Switch to ${isLight ? 'Creative' : 'Professional'} view`;
+        themeToggle.setAttribute('aria-label', label);
+        themeToggle.title = label;
+        updateRadarChartTheme();
     }
-    // If savedTheme === 'dark', keep body without light-theme class (default dark)
-    
-    themeToggle.addEventListener('click', () => {
-        toggleTheme();
-    });
+
+    updateControl();
+    themeToggle.addEventListener('click', toggleTheme);
+    window.addEventListener('portfolio:modechange', updateControl);
 }
 
 function toggleTheme() {
-    const themeToggle = document.getElementById('themeToggle');
-    const icon = themeToggle.querySelector('i');
-    
-    document.body.classList.toggle('light-theme');
-    
-    if (document.body.classList.contains('light-theme')) {
-        icon.classList.replace('fa-moon', 'fa-sun');
-        localStorage.setItem('theme', 'light');
-    } else {
-        icon.classList.replace('fa-sun', 'fa-moon');
-        localStorage.setItem('theme', 'dark');
-    }
-    
-    // Update radar chart colors for new theme
-    updateRadarChartTheme();
+    window.portfolioMode.toggle();
 }
 
 function updateRadarChartTheme() {
     if (!window.skillsChart) return;
+    if (window.portfolioMode.mode === 'light') {
+        window.skillsChart.stop();
+        return;
+    }
     
     const isLightTheme = document.body.classList.contains('light-theme');
     
@@ -409,10 +448,37 @@ function updateRadarChartTheme() {
 // PROJECT CARD TILT EFFECT
 // ===================================
 function initProjectCardTilt() {
-    const cards = document.querySelectorAll('[data-tilt]');
+    const cards = document.querySelectorAll('[data-tilt], .capability, .education-entry, .recognition-entry');
+    const pointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const resets = [];
     
     cards.forEach(card => {
+        card.classList.add('depth-surface');
+        let frame = null;
+        function reset() {
+            cancelAnimationFrame(frame);
+            frame = null;
+            card.style.removeProperty('--professional-transform');
+            card.classList.remove('is-depth-active');
+            card.style.removeProperty('transform');
+        }
+        resets.push(reset);
         card.addEventListener('mousemove', (e) => {
+            if (window.portfolioMode.mode === 'light') {
+                if (!pointer.matches || motion.matches || document.hidden) return;
+                const bounds = card.getBoundingClientRect();
+                const horizontal = Math.max(-1, Math.min(1, (e.clientX - bounds.left) / bounds.width * 2 - 1));
+                const vertical = Math.max(-1, Math.min(1, (e.clientY - bounds.top) / bounds.height * 2 - 1));
+                cancelAnimationFrame(frame);
+                frame = requestAnimationFrame(() => {
+                    card.style.setProperty('--professional-transform', `perspective(1100px) rotateX(${-vertical * 2.2}deg) rotateY(${horizontal * 2.2}deg) translateY(-3px)`);
+                    card.classList.add('is-depth-active');
+                    frame = null;
+                });
+                return;
+            }
+            if (!card.hasAttribute('data-tilt') || !window.portfolioMode.effectsEnabled) return;
             const rect = card.getBoundingClientRect();
             const x = e.clientX - rect.left;
             const y = e.clientY - rect.top;
@@ -427,9 +493,56 @@ function initProjectCardTilt() {
         });
         
         card.addEventListener('mouseleave', () => {
-            card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
+            reset();
+            if (window.portfolioMode.mode === 'dark' && card.hasAttribute('data-tilt')) {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
+            }
         });
     });
+    const resetAll = () => resets.forEach(reset => reset());
+    window.addEventListener('portfolio:beforemodechange', resetAll);
+    motion.addEventListener('change', resetAll);
+    pointer.addEventListener('change', resetAll);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) resetAll(); });
+}
+
+function initProfessionalMagneticControls() {
+    const controls = document.querySelectorAll('.hero .btn, .work-overview-link, .work-preview-button, #contactSubmit');
+    const pointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const resets = [];
+
+    controls.forEach(control => {
+        control.classList.add('magnetic-control');
+        let frame = null;
+        function reset() {
+            cancelAnimationFrame(frame);
+            frame = null;
+            control.style.removeProperty('--magnetic-x');
+            control.style.removeProperty('--magnetic-y');
+        }
+        resets.push(reset);
+        control.addEventListener('pointermove', event => {
+            if (window.portfolioMode.mode !== 'light' || !pointer.matches || motion.matches || document.hidden) return;
+            const bounds = control.getBoundingClientRect();
+            const horizontal = Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
+            const vertical = Math.max(-1, Math.min(1, (event.clientY - bounds.top) / bounds.height * 2 - 1));
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+                control.style.setProperty('--magnetic-x', `${horizontal * 3}px`);
+                control.style.setProperty('--magnetic-y', `${vertical * 2}px`);
+                frame = null;
+            });
+        });
+        control.addEventListener('pointerleave', reset);
+        control.addEventListener('blur', reset);
+    });
+
+    const resetAll = () => resets.forEach(reset => reset());
+    window.addEventListener('portfolio:beforemodechange', resetAll);
+    pointer.addEventListener('change', resetAll);
+    motion.addEventListener('change', resetAll);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) resetAll(); });
 }
 
 // ===================================
@@ -437,6 +550,7 @@ function initProjectCardTilt() {
 // ===================================
 function initProjectCarousels() {
     const carousels = document.querySelectorAll('.project-carousel');
+    const controls = [];
     
     carousels.forEach(carousel => {
         const images = carousel.querySelectorAll('.carousel-image');
@@ -459,6 +573,8 @@ function initProjectCarousels() {
         }
         
         function startAutoRotation() {
+            clearInterval(interval);
+            if (!window.portfolioMode.effectsEnabled) return;
             interval = setInterval(nextImage, 4000);
         }
         
@@ -479,9 +595,13 @@ function initProjectCarousels() {
         carousel.addEventListener('mouseenter', stopAutoRotation);
         carousel.addEventListener('mouseleave', startAutoRotation);
         
-        // Start auto-rotation
-        startAutoRotation();
+        controls.push({ start: startAutoRotation, stop: stopAutoRotation });
     });
+
+    return {
+        resume: () => controls.forEach(control => control.start()),
+        pause: () => controls.forEach(control => control.stop())
+    };
 }
 
 // ===================================
@@ -633,10 +753,17 @@ function initSkillBubbles() {
     container.addEventListener('click', createRipple);
     
     // Start animation loop
-    animateBubbles();
+    return {
+        resume: animateBubbles,
+        pause() {
+            cancelAnimationFrame(animationId);
+            animationId = null;
+        }
+    };
 }
 
 function createRipple(e) {
+    if (!window.portfolioMode.effectsEnabled) return;
     const container = document.getElementById('skillBubbles');
     const rect = container.getBoundingClientRect();
     const clickX = e.clientX - rect.left;
@@ -674,6 +801,9 @@ function createRippleVisual(x, y, container) {
 }
 
 function animateBubbles() {
+    cancelAnimationFrame(animationId);
+    animationId = null;
+    if (!window.portfolioMode.effectsEnabled) return;
     const currentTime = Date.now();
     
     // Update ripples
@@ -819,10 +949,15 @@ function animateCounter(element, target) {
     const duration = 2000;
     const stepTime = duration / 50;
     const suffix = element.getAttribute('data-suffix') !== null ? element.getAttribute('data-suffix') : '+';
+
+    if (!window.portfolioMode.effectsEnabled) {
+        element.textContent = target + suffix;
+        return;
+    }
     
     const timer = setInterval(() => {
         current += increment;
-        if (current >= target) {
+        if (current >= target || !window.portfolioMode.effectsEnabled) {
             element.textContent = target + suffix;
             clearInterval(timer);
         } else {
@@ -973,13 +1108,20 @@ function initTechStack() {
         'TensorFlow': 'fas fa-brain',
         'PyTorch': 'fas fa-fire',
         'OpenCV': 'fas fa-eye',
+        'Machine Learning Algorithms': 'fas fa-diagram-project',
+        'Scikit-learn': 'fas fa-chart-line',
         'Git': 'fab fa-git-alt',
         'VS Code': 'fas fa-code',
         'PyCharm': 'fab fa-python',
         'Unity': 'fab fa-unity',
         'Unreal Engine': 'fas fa-cubes',
         'Postman': 'fas fa-bolt',
-        'Jupyter': 'fas fa-book',
+        'Jupyter Notebook': 'fas fa-book',
+        'Anaconda': 'fas fa-circle-nodes',
+        'Google Colab': 'fas fa-cloud',
+        'Ubuntu Linux': 'fab fa-ubuntu',
+        'Kali Linux': 'fab fa-linux',
+        'Big Data Fundamentals': 'fas fa-database',
         'Linux': 'fab fa-linux',
         'Wireshark': 'fas fa-network-wired',
         'GitHub': 'fab fa-github',
@@ -1165,6 +1307,7 @@ function initFormParticles() {
     
     const ctx = canvas.getContext('2d');
     const particles = [];
+    let frame = null;
     
     canvas.width = canvas.offsetWidth;
     canvas.height = canvas.offsetHeight;
@@ -1204,6 +1347,9 @@ function initFormParticles() {
     }
     
     function animate() {
+        cancelAnimationFrame(frame);
+        frame = null;
+        if (!window.portfolioMode.effectsEnabled) return;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         
         particles.forEach(particle => {
@@ -1211,10 +1357,10 @@ function initFormParticles() {
             particle.draw();
         });
         
-        requestAnimationFrame(animate);
+        frame = requestAnimationFrame(animate);
     }
     
-    animate();
+    return { resume: animate, pause: () => { cancelAnimationFrame(frame); frame = null; } };
 }
 
 // ===================================
@@ -1223,12 +1369,13 @@ function initFormParticles() {
 function initSmoothScroll() {
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
+            if (this.getAttribute('href') === '#') return;
             e.preventDefault();
             const target = document.querySelector(this.getAttribute('href'));
             
             if (target) {
                 target.scrollIntoView({
-                    behavior: 'smooth',
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
                     block: 'start'
                 });
             }
@@ -1269,29 +1416,6 @@ function initIntersectionObserver() {
     // Observe skill bars separately
     const skillBars = document.querySelectorAll('.skill-progress');
     skillBars.forEach(bar => observer.observe(bar));
-}
-
-// ===================================
-// FORM SUBMISSION
-// ===================================
-const contactForm = document.querySelector('.contact-form');
-if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        
-        // Get form data
-        const formData = new FormData(contactForm);
-        const data = Object.fromEntries(formData);
-        
-        // Show success message
-        alert('Thank you for your message! I will get back to you soon.');
-        
-        // Reset form
-        contactForm.reset();
-        
-        // Here you would typically send the data to a server
-        // console.log('Form data:', data);
-    });
 }
 
 // ===================================

@@ -104,11 +104,11 @@ window.QUIZ_QUESTIONS = [
     { cat: 'Java', q: 'Which of these is a primitive type?', options: ['int', 'Integer', 'String', 'ArrayList'] },
 
     // ---------- AI & ML ----------
-    { cat: 'AI & ML', q: 'Which library is the foundation for numerical arrays in Python?', options: ['NumPy', 'pandas', 'Flask', 'BeautifulSoup'] },
-    { cat: 'AI & ML', q: 'In pandas, which structure is a 2-D labeled table?', options: ['DataFrame', 'Series', 'ndarray', 'Tensor'] },
-    { cat: 'AI & ML', q: 'Which deep learning library was developed by Google?', options: ['TensorFlow', 'PyTorch', 'pandas', 'OpenCV'] },
-    { cat: 'AI & ML', q: 'Which research-favorite library (from Meta) uses dynamic computation graphs?', options: ['PyTorch', 'TensorFlow 1.x', 'NumPy', 'Matplotlib'] },
-    { cat: 'AI & ML', q: 'train_test_split comes from which library?', options: ['scikit-learn', 'NumPy', 'seaborn', 'SciPy'] },
+    { cat: 'AI & ML', q: 'Which algorithm groups unlabeled examples into k clusters?', options: ['K-means', 'Linear regression', 'Naive Bayes', 'Decision tree regression'] },
+    { cat: 'AI & ML', q: 'Which metric balances precision and recall?', options: ['F1 score', 'Mean squared error', 'R-squared', 'Silhouette score'] },
+    { cat: 'AI & ML', q: 'Which deep learning library was developed by Google?', options: ['TensorFlow', 'PyTorch', 'Scikit-learn', 'OpenCV'] },
+    { cat: 'AI & ML', q: 'Which research-favorite library (from Meta) uses dynamic computation graphs?', options: ['PyTorch', 'TensorFlow 1.x', 'Scikit-learn', 'Matplotlib'] },
+    { cat: 'AI & ML', q: 'train_test_split comes from which library?', options: ['Scikit-learn', 'TensorFlow', 'OpenCV', 'Matplotlib'] },
     { cat: 'AI & ML', q: 'What is overfitting?', options: ['The model memorizes training data but fails on new data', 'The model trains too slowly', 'The model is too small to learn', 'The dataset has too many rows'] },
     { cat: 'AI & ML', q: 'Which activation function outputs values between 0 and 1?', options: ['Sigmoid', 'ReLU', 'Tanh', 'Linear'] },
     { cat: 'AI & ML', q: 'What does a loss function measure?', options: ['Error between predictions and actual values', 'GPU memory usage', 'Dataset size', 'Training speed'] },
@@ -117,7 +117,7 @@ window.QUIZ_QUESTIONS = [
     { cat: 'AI & ML', q: 'What is an epoch?', options: ['One full pass over the training dataset', 'One weight update', 'One GPU cycle', 'One layer of the network'] },
     { cat: 'AI & ML', q: 'Convolutional neural networks (CNNs) excel at what data?', options: ['Images', 'Tabular joins', 'Sorted arrays', 'Database indexes'] },
     { cat: 'AI & ML', q: 'LLMs like GPT are primarily trained to do what?', options: ['Predict the next token in text', 'Play chess', 'Sort numbers', 'Compress images'] },
-    { cat: 'AI & ML', q: 'Which pandas function reads a CSV file?', options: ['pd.read_csv()', 'pd.load_file()', 'pd.open_csv()', 'pd.csv()'] },
+    { cat: 'AI & ML', q: 'Which Scikit-learn class standardizes features to zero mean and unit variance?', options: ['StandardScaler', 'LabelEncoder', 'OneHotEncoder', 'Normalizer'] },
 
     // ---------- CS & Tools ----------
     { cat: 'CS & Tools', q: 'Which git command records staged changes to history?', options: ['git commit', 'git push', 'git stage', 'git save'] },

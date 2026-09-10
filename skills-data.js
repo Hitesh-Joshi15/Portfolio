@@ -127,7 +127,8 @@ const SKILLS_DATA = {
             endDate: null, 
             active: true,
             proficiency: 82,
-            yearsExp: true
+            yearsExp: true,
+            context: 'Applied in model-building and ongoing AI/ML study.'
         },
         { 
             name: 'LLM Integration', 
@@ -137,14 +138,22 @@ const SKILLS_DATA = {
             proficiency: 80,
             yearsExp: true
         },
-        { 
-            name: 'AI/ML (NumPy, Pandas)', 
-            startDate: new Date('2025-03-01'), 
+        {
+            name: 'Machine Learning Algorithms',
+            startDate: new Date('2018-07-01'),
             endDate: null, 
             active: true,
-            proficiency: 75,
-            yearsExp: false,
-            learning: true
+            proficiency: 82,
+            yearsExp: true
+        },
+        {
+            name: 'Scikit-learn',
+            startDate: new Date('2019-07-01'),
+            endDate: null,
+            active: true,
+            proficiency: 78,
+            yearsExp: true,
+            context: 'Used for classical machine-learning workflows.'
         }
     ],
 
@@ -196,20 +205,49 @@ const SKILLS_DATA = {
         { 
             name: 'Jupyter Notebook', 
             startDate: new Date('2018-07-01'), 
-            endDate: new Date('2022-08-31'), 
+            endDate: null,
             active: true,
-            occasional: true,
-            proficiency: 60,
-            yearsExp: false
+            proficiency: 80,
+            yearsExp: true,
+            context: 'Used for developing and testing AI/ML models.'
         },
         { 
             name: 'Anaconda', 
             startDate: new Date('2018-07-01'), 
-            endDate: new Date('2022-08-31'), 
+            endDate: null,
+            active: true,
+            proficiency: 78,
+            yearsExp: true,
+            context: 'Used to manage Python environments for AI/ML work.'
+        },
+        {
+            name: 'Google Colab',
+            startDate: new Date('2019-07-01'),
+            endDate: null,
+            active: true,
+            proficiency: 78,
+            yearsExp: true,
+            context: 'Used for notebook-based AI/ML model experiments.'
+        },
+        {
+            name: 'Ubuntu Linux',
+            startDate: new Date('2026-01-01'),
+            endDate: null,
             active: true,
             occasional: true,
-            proficiency: 58,
-            yearsExp: false
+            proficiency: 62,
+            yearsExp: true,
+            context: 'Used occasionally while learning Big Data tooling.'
+        },
+        {
+            name: 'Kali Linux',
+            startDate: new Date('2026-01-01'),
+            endDate: null,
+            active: true,
+            learning: true,
+            proficiency: 45,
+            yearsExp: true,
+            context: 'Learning foundational Linux and security tooling.'
         },
         { 
             name: 'Git', 
@@ -281,6 +319,16 @@ const SKILLS_DATA = {
             active: true,
             proficiency: 82,
             yearsExp: true
+        },
+        {
+            name: 'Big Data Fundamentals',
+            startDate: new Date('2026-07-01'),
+            endDate: null,
+            active: true,
+            learning: true,
+            proficiency: 42,
+            yearsExp: true,
+            context: 'Learning the fundamentals; not a current specialization.'
         }
     ],
 

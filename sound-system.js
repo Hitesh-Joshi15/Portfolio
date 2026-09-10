@@ -51,10 +51,10 @@ class SoundSystem {
         this.attachEventListeners();
         this.createToggleButton();
 
-        const savedState = localStorage.getItem('soundEnabled');
-        if (savedState !== null) {
-            this.enabled = savedState === 'true';
-        }
+        try {
+            const savedState = localStorage.getItem('soundEnabled');
+            if (savedState !== null) this.enabled = savedState === 'true';
+        } catch {}
 
         this.updateToggleButton();
         document.addEventListener('visibilitychange', this.visibilityHandler);
@@ -80,6 +80,7 @@ class SoundSystem {
     }
 
     unlockAudio() {
+        if (window.portfolioMode.mode !== 'dark' || document.hidden) return;
         this.userInteracted = true;
 
         if (this.audioContext && this.audioContext.state === 'suspended') {
@@ -187,7 +188,7 @@ class SoundSystem {
     }
 
     playTone(frequency, duration, options = {}) {
-        if (!this.enabled || !this.audioContext || !this.userInteracted) return;
+        if (window.portfolioMode.mode !== 'dark' || !this.enabled || !this.audioContext || !this.userInteracted) return;
 
         const {
             type = 'sine',
@@ -333,7 +334,7 @@ class SoundSystem {
     }
 
     play(soundName, options = {}) {
-        if (!this.enabled || !this.sounds[soundName]) return;
+        if (window.portfolioMode.mode !== 'dark' || document.hidden || !this.enabled || !this.sounds[soundName]) return;
 
         if (document.body.classList.contains('loading-active') && soundName !== 'loaderMotion') {
             return;
@@ -356,7 +357,7 @@ class SoundSystem {
     }
 
     startLoaderAmbient() {
-        if (!this.enabled || !this.audioContext) return;
+        if (window.portfolioMode.mode !== 'dark' || document.hidden || !this.enabled || !this.audioContext) return;
         if (!this.userInteracted && this.audioContext.state !== 'running') return;
         if (this.ambientMode !== 'none') return;
 
@@ -383,6 +384,10 @@ class SoundSystem {
         const playPromise = audioEl.play();
         if (playPromise && typeof playPromise.then === 'function') {
             playPromise.then(() => {
+                if (window.portfolioMode.mode !== 'dark' || document.hidden) {
+                    audioEl.pause();
+                    return;
+                }
                 this.ambientAudioEl = audioEl;
                 this.ambientMode = 'file';
             }).catch(() => {
@@ -395,7 +400,7 @@ class SoundSystem {
     }
 
     startAmbientSynth() {
-        if (!this.audioContext) return;
+        if (window.portfolioMode.mode !== 'dark' || document.hidden || !this.audioContext) return;
 
         const ctx = this.audioContext;
         const now = ctx.currentTime;
@@ -533,10 +538,19 @@ class SoundSystem {
         }
     }
 
+    pause() {
+        this.stopLoaderAmbient(0);
+        if (this.audioContext?.state === 'running') this.audioContext.suspend().catch(() => {});
+    }
+
+    resume() {
+        if (this.userInteracted && this.enabled) this.unlockAudio();
+    }
+
     toggle() {
         this.unlockAudio();
         this.enabled = !this.enabled;
-        localStorage.setItem('soundEnabled', this.enabled);
+        try { localStorage.setItem('soundEnabled', this.enabled); } catch {}
         this.updateToggleButton();
 
         if (!this.enabled) {
@@ -581,6 +595,7 @@ class SoundSystem {
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+window.portfolioMode.registerEffect('sound', () => {
     window.soundSystem = new SoundSystem();
-});
+    return window.soundSystem;
+}, { motion: false });

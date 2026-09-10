@@ -10,6 +10,7 @@ class ThreeScene {
         this.renderer = null;
         this.particles = null;
         this.geometry = null;
+        this.rafId = null;
         
         this.init();
     }
@@ -143,6 +144,7 @@ class ThreeScene {
     onResize() {
         const width = this.container.offsetWidth;
         const height = this.container.offsetHeight;
+        if (!this.renderer || !width || !height) return;
         
         this.camera.aspect = width / height;
         this.camera.updateProjectionMatrix();
@@ -150,9 +152,20 @@ class ThreeScene {
         this.renderer.setSize(width, height);
     }
     
+    pause() {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+    }
+
+    resume() {
+        this.onResize();
+        this.animate();
+    }
+
     animate() {
-        if (!this.isVisible) return;
-        requestAnimationFrame(() => this.animate());
+        this.pause();
+        if (!this.renderer || !this.isVisible || !window.portfolioMode.effectsEnabled) return;
+        this.rafId = requestAnimationFrame(() => this.animate());
         
         // Rotate particles
         if (this.particles) {
@@ -188,9 +201,4 @@ class ThreeScene {
 }
 
 // Initialize Three.js scene when DOM is loaded
-document.addEventListener('DOMContentLoaded', () => {
-    // Wait for Three.js to load
-    setTimeout(() => {
-        new ThreeScene();
-    }, 100);
-});
+window.portfolioMode.registerEffect('hero-scene', () => new ThreeScene());

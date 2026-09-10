@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <script src="portfolio-mode.js?v=20260909d"></script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
     <script>
@@ -49,15 +50,27 @@
     <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png"> 
     <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png"> 
     <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
-    <link rel="preload" href="images/loader-logo.png" as="image">
-    <link rel="preload" href="styles.css?v=20260817a" as="style">
-    <link rel="stylesheet" href="styles.css?v=20260817a">
+    <link rel="preload" href="styles.css?v=20260909c" as="style">
+    <link rel="stylesheet" href="styles.css?v=20260909c">
+    <link rel="stylesheet" href="professional.css?v=20260909f">
+    <link rel="stylesheet" href="professional-sections.css?v=20260909f">
+    <link rel="stylesheet" href="professional-previews.css?v=20260910c">
+    <link rel="stylesheet" href="professional-footer.css?v=20260909f">
+    <link rel="stylesheet" href="professional-dashboard.css?v=20260910b">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
 </head>
 <body>
+    <script>window.portfolioMode.attachBody();</script>
+    <div class="professional-intro" id="professionalIntro" aria-hidden="true" hidden>
+        <span class="logo-monogram"><img src="images/loader-logo.png" alt="" width="52" height="52"></span>
+        <span>Hitesh Joshi</span>
+    </div>
+    <script src="professional-intro.js?v=20260909d"></script>
     <!-- Custom Cursor -->
     <div class="cursor"></div>
     <div class="cursor-follower"></div>
@@ -76,7 +89,7 @@
         <canvas id="loaderCanvas" class="loader-canvas"></canvas>
         <div class="loader-skip-hint">Click to skip</div>
     </div>
-    <script src="loader-animation.js?v=20260425f"></script>
+    <script type="text/plain" data-portfolio-group="dark" data-src="loader-animation.js?v=20260910b"></script>
 
     <!-- Command Palette -->
     <div id="commandPalette" class="command-palette">
@@ -90,25 +103,26 @@
     <!-- Navigation -->
     <nav class="navbar glass-effect">
         <div class="nav-container">
-            <div class="logo">
+            <a class="logo" href="#home" aria-label="Hitesh Joshi, home">
+                <span class="professional-only logo-monogram" aria-hidden="true"><img src="images/loader-logo.png" alt="" width="38" height="38"></span>
                 <span class="logo-bracket">&lt;</span>
                 <span class="logo-text">Hitesh Joshi</span>
                 <span class="logo-bracket">/&gt;</span>
-            </div>
-            <ul class="nav-links">
-                <li><a href="#home" class="nav-link active" data-text="Home">Home</a></li>
-                <li><a href="#about" class="nav-link" data-text="About">About</a></li>
+            </a>
+            <ul class="nav-links" id="primaryNav">
+                <li class="nav-secondary"><a href="#home" class="nav-link active" data-text="Home">Home</a></li>
+                <li class="nav-secondary"><a href="#about" class="nav-link" data-text="About">About</a></li>
                 <li><a href="#experience" class="nav-link" data-text="Experience">Experience</a></li>
                 <li><a href="#projects" class="nav-link" data-text="Projects">Projects</a></li>
                 <li><a href="#skills" class="nav-link" data-text="Skills">Skills</a></li>
-                <li><a href="#certifications" class="nav-link" data-text="Achievements">Achievements</a></li>
-                <li><a href="#techstack" class="nav-link" data-text="Tech Stack">Tech Stack</a></li>
-                <li><a href="#philosophy" class="nav-link" data-text="Philosophy">Philosophy</a></li>
+                <li class="nav-secondary"><a href="#certifications" class="nav-link" data-text="Achievements">Achievements</a></li>
+                <li class="nav-secondary"><a href="#techstack" class="nav-link" data-text="Tech Stack">Tech Stack</a></li>
+                <li class="nav-secondary"><a href="#philosophy" class="nav-link" data-text="Philosophy">Philosophy</a></li>
                 <li><a href="#contact" class="nav-link" data-text="Contact">Contact</a></li>
             </ul>
             <div class="nav-controls">
-                <button class="theme-toggle" id="themeToggle" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">
-                    <i class="fas fa-moon"></i>
+                <button class="theme-toggle" id="themeToggle" title="Switch portfolio view" aria-label="Switch portfolio view">
+                    <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>
                 </button>
                 <button class="cmd-btn" title="Command Palette (Ctrl+K)">
                     <i class="fas fa-terminal"></i>
@@ -117,11 +131,11 @@
                     <i class="fas fa-vr-cardboard"></i>
                 </button>
             </div>
-            <div class="hamburger">
+            <button class="hamburger" type="button" aria-label="Open navigation" aria-controls="primaryNav" aria-expanded="false">
                 <span></span>
                 <span></span>
                 <span></span>
-            </div>
+            </button>
         </div>
     </nav>
 
@@ -145,11 +159,28 @@
     <section id="home" class="hero">
         <div class="three-container" id="threeScene"></div>
         <div class="hero-content">
+            <div class="professional-only intro-visual">
+                <figure class="intro-portrait">
+                    <img src="images/hitesh-1.png" alt="Hitesh Joshi" width="500" height="500" decoding="async" fetchpriority="high">
+                </figure>
+            </div>
+            <div class="professional-only intro-context">
+                <div>
+                    <p>Associate Software Engineer</p>
+                    <p>Altera Digital Health <span aria-hidden="true">&middot;</span> Vadodara, India</p>
+                </div>
+            </div>
             <div class="glitch-wrapper">
                 <h1 class="hero-title glitch" data-text="HITESH JOSHI">HITESH JOSHI</h1>
             </div>
+            <p class="professional-only intro-summary">I develop <strong>product features</strong>, fix bugs, and bring <strong>AI</strong> into existing software.</p>
+            <ul class="professional-only intro-focus" aria-label="Engineering focus">
+                <li><i class="fas fa-brain" aria-hidden="true"></i><span><strong>Applied AI</strong><small>LLMs &amp; workflow integration</small></span></li>
+                <li><i class="fas fa-code" aria-hidden="true"></i><span><strong>Backend engineering</strong><small>Python, Node.js &amp; REST APIs</small></span></li>
+                <li><i class="fas fa-heart-pulse" aria-hidden="true"></i><span><strong>Revenue-cycle systems</strong><small>Registration, booking &amp; billing</small></span></li>
+            </ul>
             <div class="typing-container">
-                <h2 class="hero-subtitle">I'm a <span class="typed-text"></span><span class="cursor-blink">|</span></h2>
+                <h2 class="hero-subtitle">I'm a <span class="typed-text">Software Engineer</span><span class="cursor-blink">|</span></h2>
             </div>
             <p class="hero-description">Associate Software Engineer @ Altera Digital Health | AI/ML · Generative AI · AI Agent &amp; LLM Integration | Backend &amp; REST APIs | Python · MUMPS · Node.js</p>
             <p class="hero-education"><i class="fas fa-graduation-cap"></i> Pursuing Executive M.Tech in AI &amp; ML @ IIIT Vadodara (2026–2028) — alongside full-time engineering</p>
@@ -183,6 +214,11 @@
                     <i class="fas fa-phone"></i>
                 </a>
             </div>
+            <div class="professional-only intro-footnote">
+                <span><i class="fas fa-graduation-cap" aria-hidden="true"></i> Executive M.Tech, AI &amp; ML <span class="intro-school">IIIT Vadodara, 2026&ndash;2028</span></span>
+                <a href="https://linkedin.com/in/hitesh-joshi15" target="_blank" rel="noopener">LinkedIn <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                <a href="https://github.com/Hitesh-Joshi15" target="_blank" rel="noopener">GitHub <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+            </div>
         </div>
         <div class="scroll-indicator">
             <div class="mouse">
@@ -196,8 +232,9 @@
     <section id="about" class="about section">
         <div class="container">
             <div class="section-header">
+                <span class="professional-only section-kicker">About me</span>
                 <span class="section-tag">&lt;about&gt;</span>
-                <h2 class="section-title">About Me</h2>
+                <h2 class="section-title" data-light-title="The engineer behind the work">About Me</h2>
                 <div class="title-decoration"></div>
             </div>
             <div class="about-content">
@@ -232,8 +269,8 @@
                                 My focus is shifting deep into AI — machine learning, generative AI, and AI agent &amp; LLM integration — built on a solid foundation of full-stack development and MUMPS/Caché.
                             </p>
                             <p class="terminal-output">
-                                By day I work on PFM (Patient Financial Manager) at Altera Digital Health — an enterprise application that helps hospitals manage operations and drive revenue — where I also design AI-driven workflows and multi-model LLM integrations. 
-                                And I'm currently pursuing an Executive M.Tech in AI &amp; ML at IIIT Vadodara (2026–2028) alongside my full-time role — no brakes, no breaks.
+                                At Altera Digital Health, I contribute new features and bug fixes to the established PFM (Patient Financial Manager) application. The product focuses on healthcare revenue management, covering patient registration, advance slot booking, and final billing. My role is to enhance and maintain this existing software through frontend and backend changes, production support, and AI integrations.
+                                And I'm currently pursuing an Executive M.Tech in AI &amp; ML at IIIT Vadodara (2026–2028) alongside my full-time role.
                             </p>
                             <p><span class="prompt">$</span> interests.list()</p>
                             <ul class="terminal-list">
@@ -254,7 +291,7 @@
                             <div class="stat-label">Years Experience</div>
                         </div>
                         <div class="stat-card glass-effect">
-                            <div class="stat-number" data-target="32" data-suffix="">32</div>
+                            <div class="stat-number" data-target="37" data-suffix="">37</div>
                             <div class="stat-label">Technologies Mastered</div>
                         </div>
                     </div>
@@ -267,10 +304,12 @@
     <section id="experience" class="experience section">
         <div class="container">
             <div class="section-header">
+                <span class="professional-only section-kicker">Building in production</span>
                 <span class="section-tag">&lt;experience&gt;</span>
-                <h2 class="section-title">My Journey</h2>
+                <h2 class="section-title" data-light-title="Career experience">My Journey</h2>
                 <div class="title-decoration"></div>
             </div>
+            <ol class="professional-only career-list" id="professionalCareer" aria-label="Career experience"></ol>
             <div class="timeline-container">
                 <svg class="spiral-timeline" id="spiralTimeline" viewBox="0 0 800 1600">
                     <defs>
@@ -300,6 +339,20 @@
         </div>
     </section>
 
+    <section id="education" class="professional-only section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-kicker">Learning alongside building</span>
+                <h2 class="section-title">Education &amp; learning</h2>
+            </div>
+            <div class="education-grid" id="professionalEducation"></div>
+            <details class="record-details">
+                <summary>Earlier education</summary>
+                <div id="earlierEducation"></div>
+            </details>
+        </div>
+    </section>
+
     <!-- Projects Section -->
     <section id="projects" class="projects section">
         <div class="container">
@@ -308,9 +361,18 @@
                 <h2 class="section-title">Featured Work</h2>
                 <div class="title-decoration"></div>
             </div>
+            <div class="professional-only work-toolbar">
+                <div class="work-filters" role="group" aria-label="Filter projects">
+                    <button type="button" data-work-filter="all" aria-pressed="true">All work</button>
+                    <button type="button" data-work-filter="ai" aria-pressed="false">AI &amp; ML</button>
+                    <button type="button" data-work-filter="web" aria-pressed="false">Web</button>
+                    <button type="button" data-work-filter="immersive" aria-pressed="false">Immersive</button>
+                </div>
+                <p class="work-count" role="status" aria-live="polite">6 projects</p>
+            </div>
             <div class="projects-grid">
                 <!-- Project 1 -->
-                <div class="project-card glass-effect" data-tilt>
+                <div class="project-card glass-effect" data-tilt data-project="digit-recognition" data-category="ai" data-project-kind="Machine learning">
                     <div class="project-image project-carousel">
                         <img src="images/projects/digit-recognition-1.jpg" alt="Digit Recognition 1" class="carousel-image active" loading="lazy">
                         <img src="images/projects/digit-recognition-2.jpg" alt="Digit Recognition 2" class="carousel-image" loading="lazy">
@@ -343,7 +405,7 @@
                 </div>
 
                 <!-- Project 2 -->
-                <div class="project-card glass-effect" data-tilt>
+                <div class="project-card glass-effect" data-tilt data-project="dtoy" data-category="immersive" data-project-kind="Award-winning project">
                     <div class="project-image project-carousel">
                         <img src="images/projects/dtoy-vr-1.jpg" alt="DTOY VR 1" class="carousel-image active" loading="lazy">
                         <img src="images/projects/dtoy-vr-2.jpg" alt="DTOY VR 2" class="carousel-image" loading="lazy">
@@ -376,7 +438,7 @@
                 </div>
 
                 <!-- Project 3 -->
-                <div class="project-card glass-effect" data-tilt>
+                <div class="project-card glass-effect" data-tilt data-project="virtual-meetup" data-category="immersive" data-project-kind="Virtual collaboration">
                     <div class="project-image project-carousel">
                         <img src="images/projects/virtual-meetup-1.jpg" alt="Virtual Meetup 1" class="carousel-image active" loading="lazy">
                         <img src="images/projects/virtual-meetup-2.jpg" alt="Virtual Meetup 2" class="carousel-image" loading="lazy">
@@ -409,7 +471,7 @@
                 </div>
 
                 <!-- Project 4 -->
-                <div class="project-card glass-effect" data-tilt>
+                <div class="project-card glass-effect" data-tilt data-project="parkspot" data-category="web" data-project-kind="Full-stack application" data-preview-viewport="desktop">
                     <div class="project-image project-carousel">
                         <img src="images/projects/parkspot-1.jpg" alt="ParkSpot 1" class="carousel-image active" loading="lazy">
                         <img src="images/projects/parkspot-2.jpg" alt="ParkSpot 2" class="carousel-image" loading="lazy">
@@ -443,7 +505,10 @@
                 </div>
 
                 <!-- Project 5 -->
-                <div class="project-card glass-effect" data-tilt>
+                <div class="project-card glass-effect" data-tilt data-project="portfolio" data-category="web" data-project-kind="Interactive web experience" data-repository="https://github.com/Hitesh-Joshi15/Portfolio">
+                    <figure class="professional-only project-preview">
+                        <img src="images/projects/professional/portfolio-dark.png" alt="The interactive portfolio in dark mode, with the developer introduction and Three.js scene" width="1440" height="900" loading="lazy" decoding="async">
+                    </figure>
                     <div class="project-image project-carousel">
                         <img src="images/projects/portfolio-1.jpg" alt="Portfolio 1" class="carousel-image active" loading="lazy">
                         <img src="images/projects/portfolio-2.jpg" alt="Portfolio 2" class="carousel-image" loading="lazy">
@@ -477,7 +542,7 @@
                 </div>
 
                 <!-- Project 6 -->
-                <div class="project-card glass-effect" data-tilt>
+                <div class="project-card glass-effect" data-tilt data-project="e-commerce" data-category="web" data-project-kind="Frontend learning project">
                     <div class="project-image project-carousel">
                         <img src="images/projects/e-commerce-1.jpg" alt="E-Commerce 1" class="carousel-image active" loading="lazy">
                         <img src="images/projects/e-commerce-2.jpg" alt="E-Commerce 2" class="carousel-image" loading="lazy">
@@ -515,10 +580,12 @@
     <section id="skills" class="skills section">
         <div class="container">
             <div class="section-header">
+                <span class="professional-only section-kicker">What I bring to a team</span>
                 <span class="section-tag">&lt;skills&gt;</span>
-                <h2 class="section-title">Core Competencies</h2>
+                <h2 class="section-title" data-light-title="Applied expertise">Core Competencies</h2>
                 <div class="title-decoration"></div>
             </div>
+            <div class="professional-only capability-grid" id="professionalCapabilities"></div>
             <div class="skills-content">
                 <!-- Radar Chart -->
                 <div class="radar-container glass-effect">
@@ -542,9 +609,23 @@
     <section id="certifications" class="certifications section">
         <div class="container">
             <div class="section-header">
+                <span class="professional-only section-kicker">Milestones &amp; continued learning</span>
                 <span class="section-tag">&lt;achievements&gt;</span>
-                <h2 class="section-title">Certifications & Achievements</h2>
+                <h2 class="section-title" data-light-title="Recognition & credentials">Certifications & Achievements</h2>
                 <div class="title-decoration"></div>
+            </div>
+            <div class="professional-only" id="professionalCredentials">
+                <div class="recognition-grid" id="professionalRecognition"></div>
+                <div class="credential-heading">
+                    <h3>Certifications &amp; courses</h3>
+                    <span id="credentialCount" role="status" aria-live="polite"></span>
+                    <div class="credential-filters" role="group" aria-label="Filter credentials">
+                        <button type="button" data-credential-filter="all" aria-pressed="true">All</button>
+                        <button type="button" data-credential-filter="completed" aria-pressed="false">Completed</button>
+                        <button type="button" data-credential-filter="learning" aria-pressed="false">In progress</button>
+                    </div>
+                </div>
+                <div class="credential-list" id="professionalCertificates"></div>
             </div>
             <div class="certifications-content">
                 <!-- Filter Buttons -->
@@ -755,8 +836,8 @@
                             </p>
                             <div class="cert-skills">
                                 <span class="skill-tag">Python</span>
-                                <span class="skill-tag">Pandas</span>
-                                <span class="skill-tag">NumPy</span>
+                                <span class="skill-tag">ML Algorithms</span>
+                                <span class="skill-tag">Scikit-learn</span>
                             </div>
                             <a href="https://drive.google.com/file/d/1reFlJHiXwRyu7MBVOLPgwyaFAQNNKq-e/view" target="_blank" rel="noopener" class="cert-view-btn">
                                 <i class="fas fa-external-link-alt"></i> View Certificate
@@ -846,9 +927,29 @@
     <section id="techstack" class="techstack section">
         <div class="container">
             <div class="section-header">
+                <span class="professional-only section-kicker">Languages, platforms &amp; practices</span>
                 <span class="section-tag">&lt;tech-stack&gt;</span>
-                <h2 class="section-title">Technology Ecosystem</h2>
+                <h2 class="section-title" data-light-title="My working toolkit">Technology Ecosystem</h2>
                 <div class="title-decoration"></div>
+            </div>
+            <div class="professional-only" id="professionalToolkit">
+                <div class="toolkit-toolbar">
+                    <div class="toolkit-filters" role="group" aria-label="Filter toolkit">
+                        <button type="button" data-toolkit-filter="all" aria-pressed="true">All</button>
+                        <button type="button" data-toolkit-filter="languages" aria-pressed="false">Languages</button>
+                        <button type="button" data-toolkit-filter="backend" aria-pressed="false">Backend</button>
+                        <button type="button" data-toolkit-filter="ai" aria-pressed="false">AI</button>
+                        <button type="button" data-toolkit-filter="tools" aria-pressed="false">Tools</button>
+                        <button type="button" data-toolkit-filter="practices" aria-pressed="false">Practices</button>
+                    </div>
+                    <div class="toolkit-options">
+                        <div class="toolkit-usage"><label for="toolkitUsage">Usage</label><select id="toolkitUsage"><option value="all">All experience</option><option value="current">Current use</option><option value="occasional">Occasional use</option><option value="exploring">Exploring</option><option value="past">Past experience</option></select></div>
+                        <div class="toolkit-search"><i class="fas fa-search" aria-hidden="true"></i><input type="search" id="toolkitSearch" aria-label="Search toolkit" placeholder="Search toolkit" autocomplete="off"><button type="button" id="clearToolkitSearch" aria-label="Clear toolkit search" title="Clear search" disabled><i class="fas fa-xmark" aria-hidden="true"></i></button></div>
+                    </div>
+                </div>
+                <p id="toolkitCount" class="toolkit-count" role="status" aria-live="polite"></p>
+                <ul id="toolkitList" class="toolkit-grid"></ul>
+                <p id="toolkitEmpty" class="toolkit-empty" hidden>No matching tools. Try another search or category.</p>
             </div>
             <div class="techstack-content">
                 <!-- Tech Stack Layers - Dynamically populated from skills-data.js -->
@@ -863,7 +964,7 @@
                             <i class="fas fa-layer-group"></i>
                         </div>
                         <div class="stat-info">
-                            <span class="stat-number">32</span>
+                            <span class="stat-number">37</span>
                             <span class="stat-label">Technologies</span>
                         </div>
                     </div>
@@ -929,8 +1030,9 @@
     <section id="contact" class="contact section">
         <div class="container">
             <div class="section-header">
+                <span class="professional-only section-kicker">Start a conversation</span>
                 <span class="section-tag">&lt;contact&gt;</span>
-                <h2 class="section-title">Let's Connect</h2>
+                <h2 class="section-title" data-light-title="Let's connect">Let's Connect</h2>
                 <div class="title-decoration"></div>
             </div>
             <div class="contact-content">
@@ -940,14 +1042,14 @@
                             <i class="fas fa-envelope"></i>
                         </div>
                         <h3>Email</h3>
-                        <p>hiteshjoshi1503@gmail.com</p>
+                        <p><a class="contact-direct-link" href="mailto:hiteshjoshi1503@gmail.com">hiteshjoshi1503@gmail.com</a></p>
                     </div>
                     <div class="contact-card glass-effect">
                         <div class="contact-icon">
                             <i class="fas fa-phone"></i>
                         </div>
                         <h3>Phone</h3>
-                        <p>+91 897 843 5384</p>
+                        <p><a class="contact-direct-link" href="tel:+918978435384">+91 897 843 5384</a></p>
                     </div>
                     <div class="contact-card glass-effect">
                         <div class="contact-icon">
@@ -966,31 +1068,34 @@
                         </a>
                     </div>
                 </div>
-                <form class="contact-form glass-effect">
-                    <div class="form-group">
+                <form class="contact-form glass-effect" name="contact" method="POST" action="https://hitesh-joshi.netlify.app/contact-success.html" data-netlify="true" netlify-honeypot="company-website">
+                    <input type="hidden" name="form-name" value="contact">
+                    <p hidden><label>Leave this empty<input name="company-website" tabindex="-1" autocomplete="off"></label></p>
+                    <div class="form-group form-half">
                         <label for="name">Name</label>
-                        <input type="text" id="name" name="name" required>
+                        <input type="text" id="name" name="name" required maxlength="100" autocomplete="name">
                         <span class="input-focus"></span>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group form-half">
                         <label for="email">Email</label>
-                        <input type="email" id="email" name="email" required>
+                        <input type="email" id="email" name="email" required maxlength="254" autocomplete="email">
                         <span class="input-focus"></span>
                     </div>
                     <div class="form-group">
                         <label for="subject">Subject</label>
-                        <input type="text" id="subject" name="subject" required>
+                        <input type="text" id="subject" name="subject" required maxlength="200">
                         <span class="input-focus"></span>
                     </div>
                     <div class="form-group">
                         <label for="message">Message</label>
-                        <textarea id="message" name="message" rows="5" required></textarea>
+                        <textarea id="message" name="message" rows="5" required maxlength="5000"></textarea>
                         <span class="input-focus"></span>
                     </div>
-                    <button type="submit" class="btn btn-primary">
+                    <button type="submit" class="btn btn-primary" id="contactSubmit">
                         <span>Send Message</span>
-                        <i class="fas fa-paper-plane"></i>
+                        <i class="fas fa-paper-plane" aria-hidden="true"></i>
                     </button>
+                    <p id="contactStatus" role="status" aria-live="polite"></p>
                     <canvas class="form-particles"></canvas>
                 </form>
             </div>
@@ -998,10 +1103,11 @@
     </section>
 
     <!-- Footer -->
-    <footer class="footer">
+    <footer class="footer" id="meet">
         <div class="container">
-            <div class="footer-content">
+            <div class="footer-content" id="professionalCharacterStage">
                 <div class="footer-section">
+                    <span class="professional-only logo-monogram" aria-hidden="true"><img src="images/loader-logo.png" alt="" width="38" height="38" loading="lazy"></span>
                     <h3>About</h3>
                     <p>Creating innovative digital experiences with passion and precision.</p>
                 </div>
@@ -1012,6 +1118,7 @@
                         <li><a href="#skills">Skills</a></li>
                         <li><a href="#projects">Projects</a></li>
                         <li><a href="#certifications">Achievements</a></li>
+                        <li class="professional-only"><a href="#education">Education</a></li>
                     </ul>
                 </div>
                 <div class="footer-section">
@@ -1023,46 +1130,65 @@
                         <a href="https://www.facebook.com/BITTUJOSHI15" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
                     </div>
                 </div>
+                <canvas class="professional-only" id="professionalCharacterCanvas" tabindex="0" aria-label="Interactive footer character. Click open space to walk, click the character or press Enter to wave or bow. Arrow keys move; Escape pauses." hidden></canvas>
             </div>
+            <p class="professional-only footer-character-status" id="characterStatus" role="status" aria-live="polite"></p>
+            <button type="button" id="retryCharacter" class="professional-only footer-retry" hidden>Retry character</button>
             <div class="footer-bottom">
+                <div class="professional-only appearance-notice" id="browserAppearanceNotice" role="status" hidden>
+                    <i class="fas fa-circle-info" aria-hidden="true"></i>
+                    <p id="browserAppearanceMessage"></p>
+                    <button type="button" id="useSiteDarkMode">Use Creative view</button>
+                </div>
+                <div class="professional-only professional-extras">
+                    <button type="button" id="openGames"><i class="fas fa-gamepad" aria-hidden="true"></i> Developer games <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                    <p id="gamesLoadStatus" role="status" aria-live="polite"></p>
+                </div>
                 <p>&copy; 2026 Hitesh Joshi. Rendering ideas into immersive experiences.</p>
             </div>
         </div>
     </footer>
 
-    <!-- Scripts - CDN libs deferred (order preserved among deferred scripts), local scripts deferred -->
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <!-- Optional groups are loaded in order by portfolio-mode.js. -->
+    <script type="text/plain" data-portfolio-group="three" data-src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script type="text/plain" data-portfolio-group="three" data-src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script type="text/plain" data-portfolio-group="three" data-src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+    <script type="text/plain" data-portfolio-group="three" data-src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
+    <script type="text/plain" data-portfolio-group="character" data-script-type="module" data-src="professional-character.js?v=20260910b"></script>
+    <script type="text/plain" data-portfolio-group="charts" data-src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
     
     <!-- Firebase SDKs -->
-    <script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script defer src="firebase-config.js"></script>
+    <script type="text/plain" data-portfolio-group="games" data-src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script type="text/plain" data-portfolio-group="games" data-src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script type="text/plain" data-portfolio-group="games" data-src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script type="text/plain" data-portfolio-group="games" data-src="firebase-config.js"></script>
     
-    <script defer src="shader-background.js"></script>
-    <script defer src="particles.js"></script>
-    <script defer src="cursor.js"></script>
-    <script defer src="sound-system.js?v=20260831b"></script>
-    <script defer src="timeline.js"></script>
-    <script defer src="three-scene.js"></script>
-    <script defer src="highscore-manager.js"></script>
-    <script defer src="quiz-questions.js"></script>
-    <script defer src="terminal-tasks.js"></script>
-    <script defer src="sql-cases.js"></script>
-    <script defer src="css-targets.js"></script>
-    <script defer src="word-tetris.js"></script>
-    <script defer src="typing-game.js"></script>
+    <script type="text/plain" data-portfolio-group="dark" data-src="shader-background.js?v=20260909a"></script>
+    <script type="text/plain" data-portfolio-group="dark" data-src="particles.js?v=20260909a"></script>
+    <script defer src="cursor.js?v=20260910b"></script>
+    <script type="text/plain" data-portfolio-group="dark" data-src="sound-system.js?v=20260909a"></script>
+    <script defer src="experience-data.js?v=20260909e"></script>
+    <script defer src="timeline.js?v=20260909c"></script>
+    <script type="text/plain" data-portfolio-group="dark" data-src="three-scene.js?v=20260909a"></script>
+    <script type="text/plain" data-portfolio-group="games" data-src="highscore-manager.js"></script>
+    <script type="text/plain" data-portfolio-group="games" data-src="quiz-questions.js?v=20260910b"></script>
+    <script type="text/plain" data-portfolio-group="games" data-src="terminal-tasks.js"></script>
+    <script type="text/plain" data-portfolio-group="games" data-src="sql-cases.js"></script>
+    <script type="text/plain" data-portfolio-group="games" data-src="css-targets.js"></script>
+    <script type="text/plain" data-portfolio-group="games" data-src="word-tetris.js"></script>
+    <script type="text/plain" data-portfolio-group="games" data-src="typing-game.js?v=20260910b"></script>
     <script defer src="certifications.js"></script>
-    <script defer src="skills-data.js"></script>
-    <script defer src="script.js"></script>
-    <script defer src="text-repel.js"></script>
-    <script defer src="qr-tree.js"></script>
-    <script defer src="project-text-effects.js"></script>
-    <script type="module" src="philosophy-section.js"></script>
+    <script defer src="skills-data.js?v=20260910b"></script>
+    <script defer src="professional-sections.js?v=20260910b"></script>
+    <script defer src="professional.js?v=20260910a"></script>
+    <script defer src="professional-previews.js?v=20260910c"></script>
+    <script defer src="professional-appearance.js?v=20260909d"></script>
+    <script defer src="script.js?v=20260910b"></script>
+    <script defer src="contact-form.js?v=20260909c"></script>
+    <script type="text/plain" data-portfolio-group="dark" data-src="text-repel.js?v=20260909a"></script>
+    <script type="text/plain" data-portfolio-group="dark" data-src="qr-tree.js?v=20260909a"></script>
+    <script type="text/plain" data-portfolio-group="dark" data-script-type="module" data-src="philosophy-section.js?v=20260909a"></script>
+    <script type="text/plain" data-portfolio-group="dark" data-src="project-text-effects.js?v=20260909a"></script>
 
     <!-- 3D Room Mode lives on its own screen (world.html) -->
     <script>

@@ -37,8 +37,48 @@ class GameHub {
     }
     
     init() {
+        this.container.setAttribute('role', 'dialog');
+        this.container.setAttribute('aria-label', 'Developer games');
+        this.container.tabIndex = -1;
         this.showMenu();
         this.createFAB();
+        document.addEventListener('keydown', event => {
+            if (!this.container.classList.contains('active')) return;
+            const leaderboard = document.getElementById('leaderboardModal');
+            const dialog = leaderboard || this.container;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                if (leaderboard) {
+                    leaderboard.remove();
+                    (this.container.querySelector('.btn-view-leaderboard') || this.container).focus();
+                } else {
+                    this.hide();
+                }
+                return;
+            }
+            const card = event.target.closest('.game-card');
+            if (card && (event.key === 'Enter' || event.key === ' ')) {
+                event.preventDefault();
+                card.click();
+                return;
+            }
+            if (event.key !== 'Tab') return;
+            const controls = Array.from(dialog.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]'))
+                .filter(control => !control.matches(':disabled') && control.getClientRects().length);
+            const first = controls[0];
+            const last = controls[controls.length - 1];
+            const focused = document.activeElement;
+            if (!first) {
+                event.preventDefault();
+                this.container.focus();
+            } else if (focused === this.container || !dialog.contains(focused)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
+            } else if ((event.shiftKey && focused === first) || (!event.shiftKey && focused === last)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
+            }
+        });
     }
     
     showMenu() {
@@ -172,6 +212,11 @@ class GameHub {
                 </div>
             </div>
         `;
+        this.container.querySelectorAll('.game-card').forEach(card => {
+            card.setAttribute('role', 'button');
+            card.tabIndex = 0;
+        });
+        this.container.querySelector('.game-close')?.setAttribute('aria-label', 'Close games');
     }
     
     startGame(gameType) {
@@ -193,20 +238,33 @@ class GameHub {
         if (window.soundSystem) window.soundSystem.play('click');
     }
     
-    show() {
+    show(opener = document.activeElement) {
+        if (this.container.classList.contains('active')) return;
+        clearTimeout(this.hideTimer);
+        this.opener = opener;
+        this.background = Array.from(document.querySelectorAll('body > nav, body > section, body > footer, #commandPalette'))
+            .map(element => ({ element, inert: element.inert }));
+        this.background.forEach(({ element }) => { element.inert = true; });
+        this.container.setAttribute('aria-modal', 'true');
         this.container.classList.add('active');
         document.body.classList.add('game-center-open'); // hides the FAB while inside
+        this.container.focus();
         if (window.soundSystem) window.soundSystem.play('whoosh');
     }
     
     hide() {
         this.container.classList.remove('active');
         document.body.classList.remove('game-center-open');
+        this.container.setAttribute('aria-modal', 'false');
+        this.background?.forEach(({ element, inert }) => { element.inert = inert; });
+        this.background = null;
         if (this.currentGame) {
             this.currentGame.cleanup();
             this.currentGame = null;
         }
-        setTimeout(() => this.showMenu(), 300);
+        clearTimeout(this.hideTimer);
+        this.hideTimer = setTimeout(() => this.showMenu(), 300);
+        if (this.opener?.isConnected) this.opener.focus();
         if (window.soundSystem) window.soundSystem.play('click');
     }
     
@@ -284,8 +342,8 @@ class TypingGame {
             'for i in range(10): print(i * i)',
             'squares = [x ** 2 for x in range(20)]',
             'with open("data.csv") as f: rows = f.readlines()',
-            'import numpy as np; arr = np.zeros((3, 3))',
-            'df = pd.read_csv("sales.csv")',
+            'from sklearn.model_selection import train_test_split',
+            'model.fit(training_features, training_labels)',
             'SELECT name, email FROM users WHERE active = 1;',
             'UPDATE orders SET status = \'shipped\' WHERE id = 42;',
             'git checkout -b feature/login-page',
@@ -4573,19 +4631,22 @@ window.PathFinder = PathFinder;
 
 // Initialize game hub
 let gameHub;
-document.addEventListener('DOMContentLoaded', () => {
+window.initializeGameHub = function () {
+    if (gameHub) return gameHub;
     try {
         gameHub = new GameHub();
-        // console.log('✅ Game Hub initialized successfully!');
+        return gameHub;
     } catch (error) {
-        console.error('❌ Error initializing Game Hub:', error);
-        // Create FAB button anyway as fallback
-        createFallbackFAB();
+        if (window.portfolioMode.mode === 'dark') createFallbackFAB();
+        throw error;
     }
-});
+};
+
+if (window.portfolioMode.mode === 'dark') window.initializeGameHub();
 
 // Fallback FAB creation in case main initialization fails
 function createFallbackFAB() {
+    if (document.querySelector('.game-fab')) return;
     const fab = document.createElement('button');
     fab.className = 'game-fab glass-effect';
     fab.innerHTML = '<i class="fas fa-gamepad"></i>';

@@ -1,9 +1,145 @@
 ﻿# Interactive Portfolio Website
 
-A feature-rich personal portfolio built with vanilla JavaScript and modular scripts, featuring interactive 3D visuals, 11 mini-games with Firebase-powered global leaderboards, and a living 3D avatar character.
+A personal portfolio built with vanilla JavaScript and modular scripts, featuring distinct professional and creative experiences, 12 mini-games with Firebase-powered global leaderboards, and interactive 3D characters.
 
 ## Live Site
 - https://hitesh-joshi.netlify.app
+
+## Professional Light Experience
+
+Light mode has its own professional layout: the actual logo with a blue accent,
+an engineering introduction with a larger responsive portrait, selected work, separate employment/internship and
+education records, a four-part expertise bento grid, a searchable toolkit, compact
+credentials, and an unframed contact section. Feature development is explicit;
+the role is new features and bug fixes within the established PFM product, not
+creating the revenue system itself. PFM covers registration, advance slot booking,
+and final billing. The capability cards distinguish feature contributions from
+bug fixes and production support. All six project cards use matching media and content
+structure. The portfolio uses an actual screenshot; other cover photographs are
+clearly labelled project illustrations, not application screenshots.
+
+The professional palette uses one continuous premium Aurora surface with broad
+ice-blue, mint, and lavender mesh bands over a subtle 48px technical grid. Translucent
+glass panels, restrained blue/cyan card accents, blue-to-cyan gradient buttons,
+pale-blue selection states, and neutral gray text provide the product-dashboard
+hierarchy without alternating section bands or decorative gradient orbs. Geist and
+Geist Mono distinguish interface typography from technical status and metadata.
+Expertise and recognition/credentials use distinct bento layouts; project cards
+retain uniform sizing. The opening portrait is framed as a glass workspace beside a
+compact engineering summary that remains consistent across viewport sizes. A
+DOM-derived portfolio index reports
+six selected builds, four applied areas, and 37 toolkit items without fabricated
+GitHub activity or performance metrics.
+
+Mouse-driven card tilt is capped at 2.2 degrees
+with a three-pixel lift, resets on leave or mode changes, and is disabled for touch
+and reduced motion. Command controls use bounded three-pixel magnetic feedback.
+Project, toolkit, and credential filters use native View Transitions when available,
+with synchronous and reduced-motion fallbacks. Focus states retain visible borders
+and depth without requiring motion.
+Career entries have expandable responsibilities. Toolkit filters combine category,
+usage, and search, with expandable dates/context and readable full-width phone rows.
+Credentials can be filtered to completed courses or learning in progress.
+Light mode declares
+`color-scheme: only light` to opt out of browser automatic darkening. Browser
+extensions and accessibility contrast settings can still override page colors.
+Only when detectable browser dark recoloring is active does a footer notice appear. Dark computed
+surfaces trigger a higher-contrast professional palette; system forced colors remain
+under the user's control. Paint-only overrides cannot all be detected or bypassed.
+There is no permanent browser-settings message; a normal dark OS preference alone
+does not trigger the notice.
+
+The icon-only view control shows its destination: a magic wand while in Professional
+view, and a briefcase icon while in Creative view. Its tooltip and accessible name
+describe the switch; no mode name is printed in the button. Professional is the first-visit default, with the existing
+saved `theme` values retained. Its small logo intro lasts about 650ms, runs once per
+session, never blocks input, and is skipped with reduced motion. The existing custom
+cursor is enabled for fine mouse pointers in both views, with restrained trails in
+Professional; touch, forced-color and reduced-motion users keep a native cursor.
+Ambient scene effects remain Creative-only. Three.js/Chart.js dependencies do not load
+on a cold Professional visit at the top of the page.
+The light footer's Developer Games button loads the existing twelve-game hub and
+Firebase on demand. Dark keeps its floating games entry. Game rules and scores are
+unchanged. The separate 3D room is unchanged.
+
+The formal character shares the original footer's About, Quick Links, and Connect
+columns. There is no added biography, heading, character section, or action panel.
+It loads near the footer and reuses the existing idle, walk, wave and bow clips.
+The character is approximately 205px tall on desktop and 160px on phones. Its canvas
+spans the visible footer width; posed mesh bounds keep walking and greetings inside
+the viewport, with an eight-pixel safety margin for the final standing pose at either edge.
+Click open space to walk; click the character to alternate greetings. Arrow keys
+move, Enter waves/bows, and Escape pauses. Native CSS text flow makes room for the
+character without replacing or duplicating the original text and links. The original
+links remain clickable and available to assistive technology. Rendering stops at rest/offscreen/in Creative view. Reduced
+motion uses static poses and instant positioning. Failure leaves the footer text and
+links usable, with an optional retry.
+
+Project and certificate Preview controls open an accessible modal. Third-party iframe
+content loads only on the explicit Load live preview action and is unloaded on close.
+External pages may reject embedding through CSP/X-Frame-Options or require login;
+the original link always remains available. No preview bypasses those restrictions.
+
+### Contact Delivery Setup
+
+The form now posts to Netlify Forms instead of displaying a simulated success.
+It validates fields, prevents duplicate submissions, includes a honeypot, and keeps
+the message on failure. On Netlify it uses URL-encoded same-origin AJAX. The GitHub
+Pages mirror uses a native POST to the canonical Netlify success page, without a
+cross-origin AJAX assumption. A local static server does not deliver messages.
+
+Before enabling live delivery:
+1. Enable form detection in the Netlify site's Forms settings.
+2. Deploy the HTML containing the named `contact` form and `contact-success.html`.
+3. Configure form-submission email notifications to the intended recipient.
+4. Check the account's current Forms limits and spam settings.
+5. With the owner's approval, submit one deployed test and confirm receipt in both
+  Netlify and the recipient inbox. An HTTP acceptance is not proof of inbox delivery.
+
+No private email-service credentials are embedded in the client. Local automated
+tests mock submission responses and never send a live message.
+
+### Preview and Tests
+
+```sh
+npm install
+npx playwright install chromium
+npm run start
+npm run test:mode
+npm run test:portfolio
+```
+
+The preview server defaults to port 3000. Browser tests start their own static server
+on port 4173; that port must be free. Test screenshots and traces are written under
+`test-results/` and ignored by Git. Browser checks cover light loading, responsive
+navigation, filters, reduced motion, saved-mode switching, optional-script retries,
+game entry/back paths, and the existing room entry/exit. Game regression checks mock
+leaderboard reads and do not submit scores. Local tests do not prove email delivery.
+Additional checks cover the split career data, combined toolkit filters, unbroken
+technology names, credential states and links, factual dashboard metrics, bounded
+tilt and magnetic controls, View Transition fallbacks, continuous Aurora surfaces,
+browser color overrides, formal-character edge pixels and actions, and form failure
+states. The current suite contains 52 Playwright scenarios and six mode-controller
+tests.
+
+The repository intentionally remains a no-build HTML/CSS/JavaScript application.
+The Next.js/Tailwind portion of the visual brief was not introduced because the
+current canonical DOM, classic game scope, Creative-mode lifecycle, and Netlify/GitHub
+Pages mirrors are already integrated and tested. `professional-dashboard.css` is the
+light-only product-design layer: it centralizes dashboard variables, Geist typography,
+the Aurora/grid shell, glass materials, responsive workspace rules, and progressive
+interaction enhancements. A future framework migration should be treated as a
+separate architecture project rather than mixed into a visual redesign.
+
+`portfolio-mode.js` owns early mode selection, ordered optional script groups, and
+effect lifecycle registration. `professional.js` reuses the existing project nodes
+and restores their original order in dark mode. `experience-data.js` supplies both
+career presenters; `professional-sections.js` derives toolkit and credential views
+from existing data. The professional stylesheets scope the new presentation to
+light. `professional-appearance.js` handles detectable dark color overrides,
+`professional-character.js` and `footer-text-flow.js` own the footer interaction,
+`professional-previews.js` owns opt-in external previews, and `contact-form.js`
+handles form states. The feature details below describe the existing dark site.
 
 ---
 

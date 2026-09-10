@@ -16,6 +16,7 @@ class ShaderBackground {
         this.time = 0;
         this.mouse = { x: 0.5, y: 0.5 };
         this.isVisible = true;
+        this.rafId = null;
         
         this.init();
     }
@@ -161,8 +162,20 @@ class ShaderBackground {
         return shader;
     }
     
+    pause() {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+    }
+
+    resume() {
+        if (!this.gl) return;
+        this.resize();
+        this.animate();
+    }
+
     animate() {
-        if (!this.isVisible) return;
+        this.pause();
+        if (!this.gl || !this.isVisible || !window.portfolioMode.effectsEnabled) return;
         
         this.time += 0.01;
         
@@ -178,11 +191,9 @@ class ShaderBackground {
         // Draw
         this.gl.drawArrays(this.gl.TRIANGLE_STRIP, 0, 4);
         
-        requestAnimationFrame(() => this.animate());
+        this.rafId = requestAnimationFrame(() => this.animate());
     }
 }
 
 // Initialize shader background
-document.addEventListener('DOMContentLoaded', () => {
-    new ShaderBackground();
-});
+window.portfolioMode.registerEffect('shader', () => new ShaderBackground());

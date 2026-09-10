@@ -155,10 +155,9 @@ class TextRepel {
     }
 
     animate() {
-        if (document.hidden) {
-            this.rafId = requestAnimationFrame(() => this.animate());
-            return;
-        }
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+        if (!window.portfolioMode.effectsEnabled) return;
         this.rafId = requestAnimationFrame(() => this.animate());
 
         const magneticRadius = 120;
@@ -222,15 +221,29 @@ class TextRepel {
         }
     }
 
+    pause() {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+        for (const character of this.chars) {
+            character.currentX = 0;
+            character.currentY = 0;
+            character.targetX = 0;
+            character.targetY = 0;
+            character.el.style.removeProperty('transform');
+        }
+    }
+
+    resume() {
+        this.animate();
+    }
+
     destroy() {
-        if (this.rafId) cancelAnimationFrame(this.rafId);
+        this.pause();
     }
 }
 
 // Initialize after DOM is ready
-document.addEventListener('DOMContentLoaded', () => {
-    // Small delay to ensure other scripts have set up the DOM
-    setTimeout(() => {
-        window.textRepel = new TextRepel();
-    }, 100);
+window.portfolioMode.registerEffect('text-repel', () => {
+    window.textRepel = new TextRepel();
+    return window.textRepel;
 });

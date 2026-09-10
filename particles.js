@@ -12,6 +12,7 @@ class ParticleNetwork {
         this.mouse = { x: null, y: null, radius: 150 };
         this.isVisible = true;
         this.isLightTheme = false;
+        this.rafId = null;
         
         this.init();
     }
@@ -133,8 +134,19 @@ class ParticleNetwork {
         }
     }
     
+    pause() {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+    }
+
+    resume() {
+        this.resize();
+        this.animate();
+    }
+
     animate() {
-        if (!this.isVisible) return;
+        this.pause();
+        if (!this.isVisible || !window.portfolioMode.effectsEnabled) return;
         
         // Cache theme check once per frame
         this.isLightTheme = document.body.classList.contains('light-theme');
@@ -151,11 +163,9 @@ class ParticleNetwork {
         // Draw connections
         this.drawConnections();
         
-        requestAnimationFrame(() => this.animate());
+        this.rafId = requestAnimationFrame(() => this.animate());
     }
 }
 
 // Initialize particle network when DOM is loaded
-document.addEventListener('DOMContentLoaded', () => {
-    new ParticleNetwork();
-});
+window.portfolioMode.registerEffect('particles', () => new ParticleNetwork());

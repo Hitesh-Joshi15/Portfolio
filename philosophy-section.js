@@ -7,6 +7,7 @@ import {
     prepareWithSegments,
     layoutNextLine
 } from 'https://esm.sh/@chenglou/pretext@0.0.4';
+import { retargetAvatarClip } from './avatar-animation.js';
 
 // ===================================
 // PHILOSOPHY TEXT
@@ -45,6 +46,7 @@ class PhilosophySection {
         this.isVisible = false;
         this.wasVisible = false; // track scroll-away-and-back
         this.rafId = null;
+        this.ready = false;
         this.clock = new THREE.Clock();
 
         // Avatar state
@@ -123,16 +125,8 @@ class PhilosophySection {
 
         // Prepare pretext after fonts are ready
         await document.fonts.ready;
-        this.prepareText();
-
-        // Resize container to fit all text
-        this.resizeToFitText();
-
-        // Hide loading
-        if (this.loadingEl) this.loadingEl.classList.add('hidden');
-
-        // Start render loop
-        this.animate();
+        this.ready = true;
+        if (window.portfolioMode.effectsEnabled) this.resume();
     }
 
     // ===================================
@@ -839,72 +833,7 @@ class PhilosophySection {
 
     // Retarget a Mixamo FBX clip to work with Avaturn GLB skeleton
     retargetClip(clip, boneMap) {
-        const newTracks = [];
-
-        for (const track of clip.tracks) {
-            // Track names look like: "mixamorig:Hips.position" or "mixamorig:Spine.quaternion"
-            const dotIndex = track.name.indexOf('.');
-            if (dotIndex === -1) {
-                newTracks.push(track);
-                continue;
-            }
-
-            const bonePart = track.name.substring(0, dotIndex);
-            const propPart = track.name.substring(dotIndex); // e.g. ".quaternion", ".position"
-
-            // Strip mixamorig prefix to get base name
-            const baseName = bonePart.replace(/^mixamorig[:\.]?/i, '');
-
-            // Try to find matching bone in GLB
-            let targetBone = boneMap[baseName.toLowerCase()];
-
-            if (!targetBone) {
-                // Try without the prefix — maybe the names already match
-                // Also try common Avaturn naming patterns
-                const altNames = [
-                    baseName,
-                    baseName.replace('Left', 'Left_'),
-                    baseName.replace('Right', 'Right_'),
-                ];
-                for (const alt of altNames) {
-                    if (boneMap[alt.toLowerCase()]) {
-                        targetBone = boneMap[alt.toLowerCase()];
-                        break;
-                    }
-                }
-            }
-
-            if (targetBone) {
-                // Clone track with new name targeting our skeleton
-                const newTrack = track.clone();
-                newTrack.name = targetBone + propPart;
-
-                // Mixamo FBX uses centimeters, Avaturn GLB uses meters.
-                // Scale all position tracks by 0.01 to convert cm → m.
-                if (propPart === '.position') {
-                    const vals = newTrack.values;
-                    const isHips = baseName.toLowerCase() === 'hips';
-                    // First pass: scale cm → m
-                    for (let i = 0; i < vals.length; i++) {
-                        vals[i] *= 0.01;
-                    }
-                    // Second pass: strip forward root motion from Hips
-                    // Lock Z to first-frame value (prevents forward drift)
-                    // Keep X (natural walking sway) and Y (vertical bobbing)
-                    if (isHips && vals.length >= 3) {
-                        const baseZ = vals[2];
-                        for (let i = 0; i < vals.length; i += 3) {
-                            vals[i + 2] = baseZ;   // Lock Z (no forward drift)
-                        }
-                    }
-                }
-
-                newTracks.push(newTrack);
-            }
-            // Skip tracks we can't map — partial animation is fine
-        }
-
-        return new THREE.AnimationClip(clip.name, clip.duration, newTracks);
+        return retargetAvatarClip(clip, boneMap);
     }
 
     // Crossfade between animation actions
@@ -1967,6 +1896,7 @@ class PhilosophySection {
     // THEME TOGGLE
     // ===================================
     async onThemeChange() {
+        if (window.portfolioMode.mode !== 'dark' || !this.isLightTheme) return;
         this.isLightTheme = document.body.classList.contains('light-theme');
 
         // Update accent light
@@ -2048,6 +1978,7 @@ class PhilosophySection {
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(() => {
+                if (!window.portfolioMode.effectsEnabled || !this.ready) return;
                 this.setupSizes();
                 this.renderer.setSize(this.width, this.height);
                 this.camera.aspect = this.width / this.height;
@@ -2072,9 +2003,10 @@ class PhilosophySection {
     setupIntersectionObserver() {
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
-                const nowVisible = entry.isIntersecting;
-                this.onVisibilityChange(nowVisible);
+                const nowVisible = entry.isIntersecting && window.portfolioMode.effectsEnabled;
+                if (this.ready && window.portfolioMode.effectsEnabled) this.onVisibilityChange(nowVisible);
                 this.isVisible = nowVisible;
+                if (nowVisible) this.animate();
             });
         }, { threshold: 0.05 });
 
@@ -2084,10 +2016,33 @@ class PhilosophySection {
     // ===================================
     // MAIN ANIMATION LOOP
     // ===================================
-    animate() {
-        this.rafId = requestAnimationFrame(() => this.animate());
+    pause() {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+        this.clock.stop();
+        clearTimeout(this.animLockTimer);
+        this.animLocked = false;
+    }
 
-        if (!this.isVisible) return;
+    resume() {
+        if (!this.ready) return;
+        this.setupSizes();
+        this.renderer.setSize(this.width, this.height);
+        this.camera.aspect = this.width / this.height;
+        this.camera.updateProjectionMatrix();
+        this.computeVisibleBounds();
+        this.prepareText();
+        this.resizeToFitText();
+        if (this.loadingEl) this.loadingEl.classList.add('hidden');
+        this.clock.start();
+        this.animate();
+    }
+
+    animate() {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+        if (!this.ready || !this.isVisible || !window.portfolioMode.effectsEnabled) return;
+        this.rafId = requestAnimationFrame(() => this.animate());
 
         const delta = this.clock.getDelta();
         const time = this.clock.getElapsedTime();
@@ -2118,14 +2073,7 @@ class PhilosophySection {
 // ===================================
 // INITIALIZE
 // ===================================
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-        setTimeout(() => {
-            window.philosophySection = new PhilosophySection();
-        }, 300);
-    });
-} else {
-    setTimeout(() => {
-        window.philosophySection = new PhilosophySection();
-    }, 300);
-}
+window.portfolioMode.registerEffect('philosophy-avatar', () => {
+    window.philosophySection = new PhilosophySection();
+    return window.philosophySection;
+});

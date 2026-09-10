@@ -176,13 +176,14 @@ class LoaderAnimation {
 
         this.lastFrameTime = performance.now();
         this.animate();
+        if (window.portfolioLoaderSkipRequested) {
+            window.portfolioLoaderSkipRequested = false;
+            queueMicrotask(() => this.startTransition());
+        }
     }
 
     applyPersistedThemeClass() {
-        const savedTheme = localStorage.getItem('theme');
-        if (savedTheme === 'light') {
-            document.body.classList.add('light-theme');
-        }
+        window.portfolioMode.attachBody();
     }
 
     refreshThemePalette() {
@@ -331,19 +332,6 @@ class LoaderAnimation {
         if (e) {
             e.preventDefault();
             e.stopPropagation();
-        }
-
-        if (!this.assetsReady) {
-            this.startTransition();
-            return;
-        }
-
-        const logoPauseEnd = this.phaseDurations[0] + this.phaseDurations[1];
-        if (this.elapsed < logoPauseEnd) {
-            const jumpTo = logoPauseEnd + this.phaseDurations[2] * 0.65;
-            this.logoGateBypassed = true; // deliberate jump past the logo gate
-            this.sequenceStartTime = performance.now() - jumpTo;
-            return;
         }
 
         this.startTransition();
@@ -514,6 +502,7 @@ class LoaderAnimation {
         this.logoLoadFailed = false;
 
         const tryLoad = (index) => {
+            if (this.done) return;
             if (index >= sources.length) {
                 this.logoLoadFailed = true;
                 return;
@@ -522,6 +511,7 @@ class LoaderAnimation {
             const img = new Image();
             img.decoding = 'async';
             img.onload = () => {
+                if (this.done) return;
                 this.logoImage = img;
                 this.logoLoadFailed = false;
                 if (!this.assetsReady) {
@@ -539,7 +529,7 @@ class LoaderAnimation {
     }
 
     startSequence() {
-        if (this.started) return;
+        if (this.started || this.done) return;
         this.assetsReady = true;
         this.started = true;
         this.sequenceStartTime = performance.now();
@@ -1278,7 +1268,24 @@ class LoaderAnimation {
         this.drawRepelField();
     }
 
+    pause() {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+        if (window.portfolioMode.mode === 'light' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            this.done = true;
+            this.loaderEl.classList.add('hidden');
+            document.body.classList.remove('loading-active');
+            this.cleanup();
+        }
+    }
+
+    resume() {
+        if (!this.done) this.animate();
+    }
+
     animate() {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
         if (this.done || !this.isVisible) return;
 
         if (this.loaderEl.classList.contains('hidden')) {
@@ -1406,14 +1413,7 @@ class LoaderAnimation {
     }
 }
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-        requestAnimationFrame(() => {
-            window.loaderAnimation = new LoaderAnimation();
-        });
-    });
-} else {
-    requestAnimationFrame(() => {
-        window.loaderAnimation = new LoaderAnimation();
-    });
-}
+window.portfolioMode.registerEffect('intro-loader', () => {
+    window.loaderAnimation = new LoaderAnimation();
+    return window.loaderAnimation;
+});

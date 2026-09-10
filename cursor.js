@@ -18,21 +18,43 @@ class CustomCursor {
         this.followerX = 0;
         this.followerY = 0;
         this.rotation = 0;
+        this.rafId = null;
+        this.pointerSeen = false;
+        this.eligibilityPreferences = [
+            window.matchMedia('(prefers-reduced-motion: reduce)'),
+            window.matchMedia('(hover: hover) and (pointer: fine)'),
+            window.matchMedia('(forced-colors: active)')
+        ];
+        this.onEligibilityChange = () => {
+            if (window.portfolioMode.cursorEnabled) this.resume();
+            else this.pause();
+        };
+        this.onPreviewOpen = () => this.pause();
+        this.onPreviewClose = () => {
+            this.pointerSeen = false;
+            if (window.portfolioMode.cursorEnabled) this.resume();
+        };
         
         this.init();
     }
     
     init() {
         this.applyCursorStyle(this.currentStyle);
+        this.eligibilityPreferences.forEach(preference => preference.addEventListener('change', this.onEligibilityChange));
+        document.addEventListener('portfolio:previewopen', this.onPreviewOpen);
+        document.addEventListener('portfolio:previewclose', this.onPreviewClose);
         
         // Track mouse movement
         document.addEventListener('mousemove', (e) => {
+            if (!window.portfolioMode.cursorEnabled || document.body.classList.contains('portfolio-preview-open')) return;
+            this.pointerSeen = true;
+            document.body.classList.add('custom-cursor-ready');
             this.mouseX = e.clientX;
             this.mouseY = e.clientY;
             
             // Create trail particles at intervals
             this.trailInterval++;
-            if (this.trailInterval % 2 === 0) {
+            if (this.trailInterval % (window.portfolioMode.mode === 'light' ? 5 : 2) === 0) {
                 this.createTrailParticle(e.clientX, e.clientY);
             }
         });
@@ -54,6 +76,7 @@ class CustomCursor {
         
         // Click effect
         document.addEventListener('mousedown', () => {
+            if (!window.portfolioMode.cursorEnabled) return;
             this.cursor.classList.add('click');
             this.createClickEffect(this.mouseX, this.mouseY);
         });
@@ -67,6 +90,7 @@ class CustomCursor {
         
         // Add keyboard shortcut to cycle cursor styles (Alt + C)
         document.addEventListener('keydown', (e) => {
+            if (!window.portfolioMode.cursorEnabled) return;
             if (e.altKey && e.key === 'c') {
                 e.preventDefault();
                 this.cycleCursorStyle();
@@ -145,6 +169,7 @@ class CustomCursor {
     }
     
     showNotification(text) {
+        if (!window.portfolioMode.cursorEnabled || window.portfolioMode.mode === 'light') return;
         const notification = document.createElement('div');
         notification.className = 'cursor-notification';
         notification.textContent = text;
@@ -263,7 +288,26 @@ class CustomCursor {
         setTimeout(() => ripple.remove(), 600);
     }
     
+    pause() {
+        document.body.classList.remove('custom-cursor-ready');
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+        clearTimeout(this.hintTimer);
+        clearInterval(this.hintWait);
+        this.particles.splice(0).forEach(particle => particle.remove());
+        document.querySelectorAll('.cursor-notification, .cursor-click-ripple').forEach(element => element.remove());
+    }
+
+    resume() {
+        if (document.body.classList.contains('portfolio-preview-open')) return;
+        if (this.pointerSeen) document.body.classList.add('custom-cursor-ready');
+        this.animate();
+    }
+
     animate() {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+        if (!window.portfolioMode.cursorEnabled) return;
         // Smooth cursor movement
         this.cursorX += (this.mouseX - this.cursorX) * 0.25;
         this.cursorY += (this.mouseY - this.cursorY) * 0.25;
@@ -278,7 +322,7 @@ class CustomCursor {
         this.cursor.style.transform = `translate(${this.cursorX}px, ${this.cursorY}px) rotate(${this.rotation}deg)`;
         this.follower.style.transform = `translate(${this.followerX}px, ${this.followerY}px)`;
         
-        requestAnimationFrame(() => this.animate());
+        this.rafId = requestAnimationFrame(() => this.animate());
     }
 }
 
@@ -860,11 +904,11 @@ style.textContent = `
 document.head.appendChild(style);
 
 // Initialize cursor when DOM is loaded
-document.addEventListener('DOMContentLoaded', () => {
+window.portfolioMode.registerEffect('cursor', () => {
     const cursor = new CustomCursor();
 
     // Add hint about cursor switching
-    setTimeout(() => {
+    cursor.hintTimer = setTimeout(() => {
         const showHint = () => cursor.showNotification('Tip: Press Alt+C to change cursor style!');
         if (!document.body.classList.contains('loading-active')) {
             showHint();
@@ -872,11 +916,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Wait for loader to finish before showing hint.
-        const waitId = setInterval(() => {
+        cursor.hintWait = setInterval(() => {
             if (!document.body.classList.contains('loading-active')) {
-                clearInterval(waitId);
+                clearInterval(cursor.hintWait);
                 showHint();
             }
         }, 250);
     }, 3000);
-});    
+    return cursor;
+}, { modes: ['light', 'dark'], pointer: true });

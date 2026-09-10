@@ -123,9 +123,14 @@
             this.animStart = 0;
             this.visible = false;
             this.raf = null;
+            this.originalImageStyle = this.img.style.cssText;
+            this.originalCaption = this.caption?.textContent;
 
             const src = new Image();
-            src.onload = () => { try { this._build(src); } catch (e) { console.warn('QR tree disabled:', e); } };
+            src.onload = () => {
+                this.sourceImage = src;
+                if (window.portfolioMode.effectsEnabled) this.resume();
+            };
             src.src = this.img.currentSrc || this.img.src;
         }
 
@@ -467,11 +472,37 @@
                 : 'Scan for vCard · click for the tree';
         }
 
-        _start() { if (this.raf === null) this.raf = requestAnimationFrame((t) => this._tick(t)); }
+        pause() {
+            this._stop();
+            if (!this.img) return;
+            this.img.style.cssText = this.originalImageStyle;
+            if (this.renderer) this.renderer.domElement.style.display = 'none';
+            if (this.caption) this.caption.textContent = this.originalCaption;
+        }
+
+        resume() {
+            if (!this.renderer && this.sourceImage) {
+                try { this._build(this.sourceImage); }
+                catch (error) { console.warn('QR tree disabled:', error); }
+            }
+            if (!this.renderer) return;
+            this.img.style.cssText = this.originalImageStyle + ';position:absolute;inset:0;pointer-events:none;transition:opacity .45s ease;';
+            this.img.style.opacity = this.state === 'qr' ? '1' : '0';
+            this.renderer.domElement.style.display = 'block';
+            this._setCaption();
+            this._start();
+        }
+
+        _start() {
+            if (this.renderer && this.visible && this.raf === null && window.portfolioMode.effectsEnabled) {
+                this.raf = requestAnimationFrame((time) => this._tick(time));
+            }
+        }
         _stop() { if (this.raf !== null) { cancelAnimationFrame(this.raf); this.raf = null; } }
 
         _tick(now) {
             this.raf = null;
+            if (!window.portfolioMode.effectsEnabled) return;
             const animating = this.state === 'toQR' || this.state === 'toTree';
 
             if (animating) {
@@ -533,9 +564,8 @@
 
     function boot() {
         const card = document.querySelector('.qr-card');
-        if (card) new QrTree3D(card);
+        return card ? new QrTree3D(card) : {};
     }
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-    else boot();
+    window.portfolioMode.registerEffect('qr-tree', boot);
 })();

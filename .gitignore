@@ -19,6 +19,8 @@ npm-debug.log*
 # Temporary files
 *.tmp
 .cache/
+test-results/
+playwright-report/
 
 # Build outputs (if any)
 dist/

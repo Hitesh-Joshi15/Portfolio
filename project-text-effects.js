@@ -8,6 +8,8 @@ class ProjectTextEffects {
     constructor() {
         this.revealed = new Set();
         this.morphIntervals = [];
+        this.revealTimeouts = [];
+        this.suspended = false;
         this.init();
     }
 
@@ -39,18 +41,20 @@ class ProjectTextEffects {
         // Observe cards
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
-                if (entry.isIntersecting && !this.revealed.has(entry.target)) {
+                if (window.portfolioMode.effectsEnabled && entry.isIntersecting && !this.revealed.has(entry.target)) {
                     this.revealed.add(entry.target);
                     this.revealCard(entry.target);
                 }
             });
         }, { threshold: 0.2, rootMargin: '0px 0px -50px 0px' });
 
+        this.observer = observer;
         cards.forEach(card => observer.observe(card));
     }
 
     prepRevealElement(el, mode) {
         const text = el.textContent.trim();
+        el.dataset.revealOriginal = text;
         el.innerHTML = '';
         el.classList.add('scroll-reveal-container');
 
@@ -85,13 +89,13 @@ class ProjectTextEffects {
             const delay = unit.classList.contains('reveal-char')
                 ? i * 30   // 30ms per character for titles
                 : i * 40;  // 40ms per word for descriptions
-            setTimeout(() => unit.classList.add('revealed'), delay);
+            this.revealTimeouts.push(setTimeout(() => unit.classList.add('revealed'), delay));
         });
 
         // Tags pop in after text
         const tagDelay = units.length * 30 + 100;
         tags.forEach((tag, i) => {
-            setTimeout(() => tag.classList.add('revealed'), tagDelay + i * 80);
+            this.revealTimeouts.push(setTimeout(() => tag.classList.add('revealed'), tagDelay + i * 80));
         });
     }
 
@@ -126,12 +130,40 @@ class ProjectTextEffects {
             if (!card) return;
 
             card.addEventListener('mouseenter', () => {
+                if (!window.portfolioMode.effectsEnabled) return;
                 this.morphText(title, alternate);
             });
 
             card.addEventListener('mouseleave', () => {
+                if (!window.portfolioMode.effectsEnabled) return;
                 this.morphText(title, original);
             });
+        });
+    }
+
+    pause() {
+        this.suspended = true;
+        this.observer.disconnect();
+        this.revealTimeouts.splice(0).forEach(timeout => clearTimeout(timeout));
+        document.querySelectorAll('.project-title').forEach(title => {
+            title._morphTimeout?.forEach(timeout => clearTimeout(timeout));
+            title.classList.remove('morphing');
+        });
+        document.querySelectorAll('[data-reveal-original]').forEach(element => {
+            element.textContent = element.dataset.revealOriginal.replace(/\u00a0/g, ' ');
+        });
+    }
+
+    resume() {
+        if (!this.suspended) return;
+        this.suspended = false;
+        document.querySelectorAll('.project-card').forEach(card => {
+            this.prepRevealElement(card.querySelector('.project-title'), 'char');
+            this.prepRevealElement(card.querySelector('.project-description'), 'word');
+            if (this.revealed.has(card)) {
+                card.querySelectorAll('.reveal-unit, .scroll-reveal-item').forEach(element => element.classList.add('revealed'));
+            }
+            this.observer.observe(card);
         });
     }
 
@@ -195,8 +227,7 @@ class ProjectTextEffects {
 }
 
 // Initialize after DOM ready
-document.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => {
-        window.projectTextEffects = new ProjectTextEffects();
-    }, 200);
+window.portfolioMode.registerEffect('project-text', () => {
+    window.projectTextEffects = new ProjectTextEffects();
+    return window.projectTextEffects;
 });

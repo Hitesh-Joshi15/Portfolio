@@ -5,7 +5,9 @@
   "main": "index.html",
   "scripts": {
     "start": "live-server --port=3000 --open=/index.html",
-    "serve": "http-server -p 3000 -o"
+    "serve": "http-server -p 3000 -o",
+    "test:mode": "node --test tests/mode-bootstrap.test.cjs",
+    "test:portfolio": "playwright test"
   },
   "keywords": [
     "portfolio",
@@ -17,6 +19,7 @@
   "author": "",
   "license": "MIT",
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "http-server": "^14.1.1",
     "live-server": "^1.2.2"
   }
