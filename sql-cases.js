@@ -1,6 +1,6 @@
 // ===================================
 // SQL DETECTIVE — TUTORIALS & CASE FILES
-// Used by SQLDetective (typing-game.js). Loaded before it in index.html.
+// Used by SQLDetective (games/sql-detective.js). GameHub loads it just before that file.
 //
 // Shape: { id, title, brief, lesson?, question, answer, hint,
 //          par, parQueries, tables }

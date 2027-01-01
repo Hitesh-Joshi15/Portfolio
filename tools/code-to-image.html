@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code to Image: Make Code Screenshots | Free Tools</title>
+    <meta name="description" content="Turn code into a polished image. Pick a theme, background and window style, then download a PNG or SVG or copy it. Runs in your browser.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/code-to-image.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Code to Image: Make Code Screenshots">
+    <meta property="og:description" content="Make code screenshots with themes, gradients, line numbers and syntax colours. Export PNG or SVG. Everything runs in your browser.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/code-to-image.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Code to Image: Make Code Screenshots">
+    <meta name="twitter:description" content="Make code screenshots with themes, gradients, line numbers and syntax colours. Export PNG or SVG. Everything runs in your browser.">
+    <meta name="twitter:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+    <style>
+        .cti-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-areas: "code preview" "style preview"; gap: 18px; align-items: start; }
+        .cti-layout > .t-card { margin-top: 0; }
+        .cti-code { grid-area: code; }
+        .cti-style { grid-area: style; }
+        .cti-preview { grid-area: preview; }
+        .cti-code textarea { min-height: 240px; white-space: pre; overflow: auto; }
+        .cti-code .t-field { min-width: 0; }
+        .cti-group { border: 0; margin: 0; padding: 0; min-width: 0; }
+        .cti-group legend { padding: 0; margin-bottom: 8px; font-size: 0.88rem; font-weight: 700; color: var(--t-muted); }
+        .cti-swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .cti-swatch { position: relative; display: block; cursor: pointer; }
+        .cti-swatch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+        .cti-chip { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; border: 2px solid var(--t-border); border-radius: 8px; font-size: 0.9rem; font-weight: 700; }
+        .cti-dot { width: 40px; padding: 0; border-radius: 50%; }
+        .cti-checks { display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: center; }
+        .cti-swatch input:checked + .cti-chip { border-color: var(--t-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-primary) 30%, transparent); }
+        .cti-swatch input:focus-visible + .cti-chip { outline: 2px solid var(--t-primary); outline-offset: 2px; }
+        .cti-none { background-image: linear-gradient(45deg, var(--t-checker) 25%, transparent 25%, transparent 75%, var(--t-checker) 75%), linear-gradient(45deg, var(--t-checker) 25%, transparent 25%, transparent 75%, var(--t-checker) 75%); background-size: 12px 12px; background-position: 0 0, 6px 6px; background-color: var(--t-surface); }
+        .cti-ranges { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 18px; }
+        .cti-ranges .t-field, .cti-style .t-fields .t-field { min-width: 0; }
+        .cti-cols { width: 110px; flex: none; }
+        .cti-stage { display: flex; min-height: 180px; max-height: min(60vh, 560px); padding: 14px; overflow: auto; border: 1px solid var(--t-border); border-radius: var(--t-radius); background-color: var(--t-surface-2); }
+        .cti-stage canvas { display: block; flex: none; max-width: 100%; height: auto; margin: auto; }
+        .cti-empty { margin: auto; color: var(--t-muted); font-weight: 600; text-align: center; }
+        .cti-export { align-items: flex-end; }
+        .cti-export .t-field { min-width: 0; width: 92px; }
+        @media (max-width: 960px) {
+            .cti-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "code" "preview" "style"; }
+        }
+        @media (min-width: 961px) and (min-height: 700px) {
+            .cti-preview { position: sticky; top: 80px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Code to image</nav>
+        <h1>Code to image</h1>
+        <p class="t-lead">Paste your code, choose a theme and background, and get a clean screenshot you can download as a PNG or SVG, or copy straight to the clipboard.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> Your code is drawn in your browser. Nothing is uploaded.</p>
+
+        <div class="cti-layout">
+            <section class="t-card t-stack cti-code" aria-labelledby="code-title">
+                <h2 id="code-title">1. Your code</h2>
+                <div class="t-fields">
+                    <div class="t-field">
+                        <label for="language">Language</label>
+                        <select id="language"></select>
+                    </div>
+                    <div class="t-field grow">
+                        <label for="winTitle">Window title (optional)</label>
+                        <input type="text" id="winTitle" maxlength="80" placeholder="index.js" autocomplete="off" spellcheck="false">
+                    </div>
+                </div>
+                <div class="t-field">
+                    <label for="code">Code</label>
+                    <textarea id="code" class="t-code" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste or type your code here"></textarea>
+                </div>
+                <div class="t-actions">
+                    <button class="t-btn small" id="loadSample" type="button"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Load an example</button>
+                    <button class="t-btn small" id="clearCode" type="button"><i class="fas fa-eraser" aria-hidden="true"></i> Clear</button>
+                </div>
+            </section>
+
+            <section class="t-card t-stack cti-style" aria-labelledby="style-title">
+                <h2 id="style-title">2. Style</h2>
+                <fieldset class="cti-group">
+                    <legend>Theme</legend>
+                    <div class="cti-swatches" id="themes"></div>
+                </fieldset>
+                <fieldset class="cti-group">
+                    <legend>Background</legend>
+                    <div class="cti-swatches" id="backgrounds"></div>
+                </fieldset>
+                <div class="t-fields">
+                    <div class="t-field">
+                        <label for="solidColor">Solid colour</label>
+                        <input type="color" id="solidColor" value="#4f46e5">
+                    </div>
+                    <div class="t-field">
+                        <label for="chrome">Window</label>
+                        <select id="chrome">
+                            <option value="mac" selected>macOS buttons</option>
+                            <option value="none">No title bar</option>
+                        </select>
+                    </div>
+                    <div class="t-field">
+                        <label for="tabSize">Tab width</label>
+                        <select id="tabSize">
+                            <option value="2">2 spaces</option>
+                            <option value="4" selected>4 spaces</option>
+                            <option value="8">8 spaces</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="cti-ranges">
+                    <div class="t-field">
+                        <label for="padding">Padding: <span id="paddingVal">56</span> px</label>
+                        <input type="range" id="padding" min="0" max="128" step="4" value="56">
+                    </div>
+                    <div class="t-field">
+                        <label for="radius">Corner radius: <span id="radiusVal">12</span> px</label>
+                        <input type="range" id="radius" min="0" max="32" step="1" value="12">
+                    </div>
+                    <div class="t-field">
+                        <label for="fontSize">Font size: <span id="fontSizeVal">14</span> px</label>
+                        <input type="range" id="fontSize" min="10" max="28" step="1" value="14">
+                    </div>
+                </div>
+                <div class="cti-checks">
+                    <label class="t-check"><input type="checkbox" id="shadow" checked> Shadow</label>
+                    <label class="t-check"><input type="checkbox" id="lineNumbers" checked> Line numbers</label>
+                    <label class="t-check"><input type="checkbox" id="wrap"> Wrap long lines</label>
+                    <div class="t-field cti-cols">
+                        <label for="wrapCols">Wrap at</label>
+                        <input type="number" id="wrapCols" min="20" max="200" step="1" value="80" inputmode="numeric" disabled>
+                    </div>
+                </div>
+                <p class="t-hint">Wrap width is in characters (20 to 200). Without wrapping, lines longer than 300 characters are cut.</p>
+            </section>
+
+            <section class="t-card t-stack cti-preview" aria-labelledby="preview-title">
+                <h2 id="preview-title">3. Preview and export</h2>
+                <div class="cti-stage" id="stage" tabindex="0" role="region" aria-label="Image preview, scrollable">
+                    <canvas id="canvas" role="img" aria-label="Preview image of your code"></canvas>
+                    <p class="cti-empty" id="emptyMsg" hidden>Add some code to see the preview.</p>
+                </div>
+                <p class="t-hint" id="sizeInfo"></p>
+                <div class="t-fields cti-export">
+                    <div class="t-field">
+                        <label for="scale">PNG size</label>
+                        <select id="scale">
+                            <option value="1">1x</option>
+                            <option value="2" selected>2x</option>
+                            <option value="3">3x</option>
+                        </select>
+                    </div>
+                    <button class="t-btn primary" id="downloadPng" type="button"><i class="fas fa-download" aria-hidden="true"></i> Download PNG</button>
+                    <button class="t-btn" id="downloadSvg" type="button"><i class="fas fa-vector-square" aria-hidden="true"></i> Download SVG</button>
+                    <button class="t-btn" id="copyImage" type="button"><i class="fas fa-copy" aria-hidden="true"></i> Copy image</button>
+                </div>
+                <p class="t-status" id="status" role="status" aria-live="polite"></p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Your code never leaves this page.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/code-to-image.js"></script>
+</body>
+</html>

@@ -6,24 +6,72 @@
     position: fixed;
     inset: 0;
     z-index: 9998;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 16px;
+    display: grid;
+    place-items: center;
     pointer-events: none;
-    background: var(--bg-secondary);
+    background:
+        radial-gradient(ellipse 60% 46% at 50% 44%, var(--primary-soft), transparent 74%),
+        var(--bg-secondary);
     color: var(--text-primary);
-    font: 700 22px var(--font-primary);
-    animation: professional-welcome 650ms ease-out both;
+    animation: professional-intro-out 675ms ease-out both;
 }
 
 .professional-intro[hidden] {
     display: none;
 }
 
-@keyframes professional-welcome {
-    0%, 40% { opacity: 1; }
+.professional-intro-brand {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+}
+
+body.light-theme .professional-intro .logo-monogram {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 8px;
+    animation: professional-intro-mark 330ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.professional-intro-name {
+    font: 700 26px/1.2 var(--font-primary);
+    letter-spacing: 0.01em;
+    animation: professional-intro-rise 300ms 70ms ease-out both;
+}
+
+.professional-intro-role {
+    color: var(--text-secondary);
+    font: 600 12px/1.4 var(--font-secondary);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    animation: professional-intro-rise 300ms 140ms ease-out both;
+}
+
+.professional-intro-rule {
+    width: 72px;
+    height: 2px;
+    margin-top: 12px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+    transform-origin: center;
+    animation: professional-intro-line 380ms 100ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+
+@keyframes professional-intro-out {
+    0%, 68% { opacity: 1; }
     100% { opacity: 0; }
+}
+
+@keyframes professional-intro-mark {
+    from { opacity: 0; transform: scale(0.86); }
+}
+
+@keyframes professional-intro-rise {
+    from { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes professional-intro-line {
+    from { opacity: 0; transform: scaleX(0); }
 }
 
 body.light-theme .cursor,
@@ -193,7 +241,7 @@ body.light-theme .appearance-notice button {
     }
 }
 
-body.light-theme :is(.cursor-notification, #particleCanvas, #shaderCanvas, #loader, .nav-dots, .scroll-progress, .three-container, .sound-toggle, .game-fab) {
+body.light-theme :is(.cursor-notification, #particleCanvas, #shaderCanvas, #loader, .nav-dots, .scroll-progress, .three-container, .sound-toggle) {
     display: none !important;
 }
 
@@ -251,6 +299,9 @@ body.light-theme .logo {
     gap: 10px;
     font-size: 16px;
     color: var(--text-primary);
+    /* Only shrinks when the row is too tight, so the menu button never leaves the screen. */
+    flex-shrink: 1;
+    min-width: 0;
 }
 
 body.light-theme .logo-monogram {
@@ -294,6 +345,9 @@ body.light-theme .logo-monogram img {
 body.light-theme .logo-text {
     background: none;
     -webkit-text-fill-color: currentColor;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 body.light-theme :is(.logo-bracket, .nav-secondary, .cmd-btn) {
@@ -864,17 +918,8 @@ body.light-theme #openGames {
     background: transparent;
     color: var(--primary-color);
     font: 600 15px var(--font-secondary);
+    text-decoration: none;
     cursor: pointer;
-}
-
-body.light-theme #openGames:disabled {
-    cursor: progress;
-    opacity: 0.65;
-}
-
-body.light-theme #gamesLoadStatus {
-    color: var(--text-secondary);
-    font-size: 14px;
 }
 
 @media (max-width: 860px) {
@@ -1115,5 +1160,16 @@ body.light-theme #gamesLoadStatus {
 
     body.light-theme .intro-context p + p {
         font-size: 12px;
+    }
+}
+
+@media (max-width: 340px) {
+    body.light-theme .logo {
+        gap: 5px;
+    }
+
+    body.light-theme .logo-monogram {
+        width: 34px;
+        height: 34px;
     }
 }

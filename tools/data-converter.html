@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON, CSV and YAML Converter | Free Tools</title>
+    <meta name="description" content="Convert JSON, CSV, TSV and YAML in any direction. Flatten nested data, auto-detect delimiters and see exact error locations. Private, in your browser.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/data-converter.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="JSON, CSV and YAML Converter">
+    <meta property="og:description" content="Convert between JSON, CSV, TSV and YAML. Runs in your browser.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/data-converter.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="JSON, CSV and YAML Converter">
+    <meta name="twitter:description" content="Convert between JSON, CSV, TSV and YAML. Runs in your browser.">
+    <meta name="twitter:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+    <style>
+        .dc-pane { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+        .dc-pane-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+        .dc-pane-head label { font-size: 0.88rem; font-weight: 700; color: var(--t-muted); }
+        .dc-pane.is-over textarea { border-color: var(--t-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-primary) 22%, transparent); }
+        .dc-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+        .dc-status .t-status { margin: 0; overflow-wrap: anywhere; }
+        .dc-checks { display: flex; flex-wrap: wrap; gap: 0 22px; }
+    </style>
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / JSON, CSV &amp; YAML converter</nav>
+        <h1>JSON, CSV &amp; YAML converter</h1>
+        <p class="t-lead">Convert between JSON, CSV (or TSV) and YAML in any direction. Nested data can be flattened into columns and rebuilt again, and errors point to the exact line and column.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> Your data is converted on your device and never uploaded.</p>
+
+        <div class="t-card t-stack">
+            <div class="t-fields">
+                <div class="t-field">
+                    <label for="from">From</label>
+                    <select id="from">
+                        <option value="auto" selected>Auto-detect</option>
+                        <option value="json">JSON</option>
+                        <option value="csv">CSV / TSV</option>
+                        <option value="yaml">YAML</option>
+                    </select>
+                </div>
+                <button class="t-btn" id="swap" type="button" aria-label="Swap input and output" title="Swap input and output"><i class="fas fa-right-left" aria-hidden="true"></i></button>
+                <div class="t-field">
+                    <label for="to">To</label>
+                    <select id="to">
+                        <option value="json">JSON</option>
+                        <option value="csv" selected>CSV / TSV</option>
+                        <option value="yaml">YAML</option>
+                    </select>
+                </div>
+                <div class="t-field">
+                    <label for="indent">Indent (JSON, YAML)</label>
+                    <select id="indent">
+                        <option value="2" selected>2 spaces</option>
+                        <option value="4">4 spaces</option>
+                        <option value="tab">Tabs (JSON only)</option>
+                    </select>
+                </div>
+                <div class="t-field">
+                    <label for="inDelimiter">CSV input delimiter</label>
+                    <select id="inDelimiter">
+                        <option value="auto" selected>Auto-detect</option>
+                        <option value=",">Comma ( , )</option>
+                        <option value=";">Semicolon ( ; )</option>
+                        <option value="&#9;">Tab (TSV)</option>
+                        <option value="|">Pipe ( | )</option>
+                    </select>
+                </div>
+                <div class="t-field">
+                    <label for="outDelimiter">CSV output delimiter</label>
+                    <select id="outDelimiter">
+                        <option value="," selected>Comma ( , )</option>
+                        <option value=";">Semicolon ( ; )</option>
+                        <option value="&#9;">Tab (TSV)</option>
+                        <option value="|">Pipe ( | )</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="dc-checks">
+                <label class="t-check"><input type="checkbox" id="header" checked> First row is a header</label>
+                <label class="t-check"><input type="checkbox" id="flatten" checked> Flatten nested data to a.b columns</label>
+                <label class="t-check"><input type="checkbox" id="unflatten"> Rebuild nested data from a.b columns</label>
+                <label class="t-check"><input type="checkbox" id="infer" checked> Detect numbers, true/false and null</label>
+            </div>
+            <p class="t-hint">Without a header row, CSV is read and written as plain rows. Type detection only converts values that survive a round trip, so codes like 007 and very long IDs stay text.</p>
+
+            <div class="t-split">
+                <div class="dc-pane" id="inputPane">
+                    <div class="dc-pane-head">
+                        <label for="input">Input</label>
+                        <button class="t-btn small" id="openFile" type="button"><i class="fas fa-folder-open" aria-hidden="true"></i> Open file</button>
+                        <input type="file" id="fileInput" accept=".json,.csv,.tsv,.yaml,.yml,.txt,text/plain,application/json" hidden>
+                    </div>
+                    <textarea id="input" class="t-code" wrap="off" spellcheck="false" placeholder="Paste JSON, CSV or YAML here, or drop a file onto this box"></textarea>
+                </div>
+                <div class="dc-pane">
+                    <div class="dc-pane-head">
+                        <label for="output">Output</label>
+                        <button class="t-btn small" id="clear" type="button"><i class="fas fa-eraser" aria-hidden="true"></i> Clear input</button>
+                    </div>
+                    <textarea id="output" class="t-code" wrap="off" spellcheck="false" readonly></textarea>
+                </div>
+            </div>
+
+            <div class="dc-status">
+                <p class="t-status" id="status" role="status" aria-live="polite"></p>
+                <button class="t-btn small" id="goto" type="button" hidden><i class="fas fa-location-crosshairs" aria-hidden="true"></i> Show in input</button>
+            </div>
+            <div class="t-actions">
+                <button class="t-btn primary" id="copy" type="button" disabled><i class="fas fa-copy" aria-hidden="true"></i> Copy output</button>
+                <button class="t-btn" id="download" type="button" disabled><i class="fas fa-download" aria-hidden="true"></i> Download</button>
+                <button class="t-btn" id="sample" type="button"><i class="fas fa-flask" aria-hidden="true"></i> Try a sample</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. YAML support by js-yaml, downloaded only when needed.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/data-converter.js"></script>
+</body>
+</html>

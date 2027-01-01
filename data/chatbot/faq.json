@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "1.0.0",
+  "visibility": "public",
+  "lastVerified": "2026-09-10",
+  "entries": [
+    {
+      "id": "faq.profile-summary",
+      "intent": "profile_summary",
+      "question": "Who is Hitesh Joshi?",
+      "answer": "Hitesh Joshi is an Associate Software Engineer at Altera Digital Health in Vadodara. He works on product features, bug fixes, backend APIs, and AI workflow integrations, and is pursuing an Executive M.Tech in AI & ML at IIIT Vadodara alongside his full-time role.",
+      "sourceRefs": ["profile.hitesh-joshi", "experience.altera-associate", "education.mtech-ai-ml"],
+      "suggested": true
+    },
+    {
+      "id": "faq.current-role",
+      "intent": "current_role",
+      "question": "What does Hitesh do in his current role?",
+      "answer": "Hitesh contributes new features, production bug fixes, REST APIs, interface improvements, and AI workflow integrations within Altera Digital Health's established Patient Financial Manager product.",
+      "sourceRefs": ["experience.altera-associate"],
+      "suggested": true
+    },
+    {
+      "id": "faq.pfm-context",
+      "intent": "pfm_context",
+      "question": "What is Hitesh's PFM experience?",
+      "answer": "PFM is an established healthcare revenue-management product covering patient registration, advance slot booking, and final billing. Hitesh enhances and maintains the product; he does not claim to have created or architected it as a whole.",
+      "sourceRefs": ["experience.altera-associate"],
+      "suggested": false
+    },
+    {
+      "id": "faq.work-impact",
+      "intent": "work_contributions",
+      "question": "What has Hitesh contributed at work?",
+      "answer": "His public portfolio reports 50+ production bugs resolved, 40+ user stories delivered, and approximately 30 new functionalities, alongside frontend, backend, API, and AI workflow work. These are self-reported portfolio figures and should not be extrapolated.",
+      "sourceRefs": ["experience.altera-associate"],
+      "suggested": true
+    },
+    {
+      "id": "faq.ai-work",
+      "intent": "ai_work",
+      "question": "How does Hitesh use AI?",
+      "answer": "Hitesh has designed and integrated AI workflows using MATCHA AI with multi-model support including ChatGPT and Gemini. He also studies machine learning, deep learning, generative AI, and LLM-based systems in his Executive M.Tech program.",
+      "sourceRefs": ["experience.altera-associate", "education.mtech-ai-ml", "skill.matcha-ai", "skill.llm-integration"],
+      "suggested": true
+    },
+    {
+      "id": "faq.education",
+      "intent": "education",
+      "question": "What is Hitesh studying?",
+      "answer": "Hitesh is pursuing an Executive M.Tech in AI & ML at IIIT Vadodara from July 2026 to July 2028 alongside full-time engineering work. He completed a B.Tech in Computer Science & Engineering with an 8.22/10 CGPA.",
+      "sourceRefs": ["education.mtech-ai-ml", "education.btech-cse"],
+      "suggested": true
+    },
+    {
+      "id": "faq.projects",
+      "intent": "projects_overview",
+      "question": "What projects are featured?",
+      "answer": "The portfolio features six projects: this interactive portfolio, Handwritten Digit Recognition, ParkSpot, DTOY, Virtual Meetup, and an E-Commerce learning project. Only the portfolio cover is a confirmed application screenshot; the other covers are labeled illustrations.",
+      "sourceRefs": ["project.portfolio", "project.digit-recognition", "project.parkspot", "project.dtoy", "project.virtual-meetup", "project.ecommerce"],
+      "suggested": true
+    },
+    {
+      "id": "faq.portfolio-project",
+      "intent": "project_portfolio",
+      "question": "How was this portfolio built?",
+      "answer": "The portfolio is a no-build HTML, CSS, and JavaScript application with distinct Professional and Creative presentations, lazy-loaded Three.js and game dependencies, Firebase leaderboards, Netlify Forms integration, accessibility controls, and automated Playwright coverage.",
+      "sourceRefs": ["project.portfolio"],
+      "suggested": true
+    },
+    {
+      "id": "faq.digit-project",
+      "intent": "project_digit_recognition",
+      "question": "Tell me about the digit-recognition project.",
+      "answer": "It was Hitesh's final-year project: a convolutional neural network for handwritten digit classification using pooling and dropout. A public live demo and project-specific source link are not currently published in the portfolio.",
+      "sourceRefs": ["project.digit-recognition", "education.btech-cse"],
+      "suggested": false
+    },
+    {
+      "id": "faq.skills",
+      "intent": "skills",
+      "question": "What technologies does Hitesh use?",
+      "answer": "Current areas include Python, JavaScript, HTML/CSS, MUMPS, Node.js, REST APIs, JSON, Cache and IRIS tools, LLM integration, machine-learning algorithms, Scikit-learn, Jupyter Notebook, Anaconda, and Google Colab. The data distinguishes current, occasional, exploring, and past experience.",
+      "sourceRefs": ["skill.python", "skill.javascript", "skill.mumps", "skill.nodejs", "skill.rest-apis", "skill.scikit-learn", "skill.jupyter", "skill.anaconda", "skill.colab"],
+      "suggested": true
+    },
+    {
+      "id": "faq.learning",
+      "intent": "current_learning",
+      "question": "What is Hitesh currently learning?",
+      "answer": "Hitesh is exploring Kali Linux and Big Data fundamentals. Ubuntu is used occasionally while learning Big Data tooling. Big Data is explicitly not presented as a current specialization.",
+      "sourceRefs": ["skill.kali", "skill.big-data", "skill.ubuntu"],
+      "suggested": false
+    },
+    {
+      "id": "faq.achievements",
+      "intent": "achievements",
+      "question": "What recognitions has Hitesh received?",
+      "answer": "Public recognitions include winning the Google DSC WOW AR/VR Track, earning second rank in the Pro-Coder coding competition, and reaching the Uber HackTag semifinals.",
+      "sourceRefs": ["recognition.dsc-wow-ar-vr", "recognition.pro-coder-second", "recognition.uber-hacktag-semifinalist"],
+      "suggested": false
+    },
+    {
+      "id": "faq.contact",
+      "intent": "contact",
+      "question": "How can I contact Hitesh?",
+      "answer": "Use the portfolio contact form, email hiteshjoshi1503@gmail.com, or connect through LinkedIn at linkedin.com/in/hitesh-joshi15.",
+      "sourceRefs": ["profile.hitesh-joshi"],
+      "suggested": true
+    },
+    {
+      "id": "faq.resume",
+      "intent": "resume",
+      "question": "Where can I find Hitesh's resume?",
+      "answer": "The Download Resume action in the portfolio opens the current public resume PDF.",
+      "sourceRefs": ["profile.hitesh-joshi"],
+      "suggested": false
+    }
+  ]
+}

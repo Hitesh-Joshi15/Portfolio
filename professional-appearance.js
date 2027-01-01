@@ -32,7 +32,7 @@
         const darkSurface = !forced && (isDarkSurface(document.querySelector('.hero')) || isDarkSurface(document.body));
         if (darkSurface) root.dataset.browserPalette = 'dark';
         notice.hidden = forced || !(extension || darkSurface);
-        message.textContent = 'Your browser is applying dark colors to the Professional view.';
+        message.textContent = 'Your browser is applying dark colors to the Formal view.';
     }
 
     function scheduleCheck() {

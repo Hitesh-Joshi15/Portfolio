@@ -26,7 +26,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
     <style>
         /* Structural sizing inline so the canvas measures correctly on first boot,
            before the lazy world/world.css arrives. */
@@ -37,15 +37,23 @@
 <body>
     <div id="world3d"></div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" integrity="sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E" crossorigin="anonymous"></script>
+    <script defer src="ui-sounds.js?v=20261231c"></script>
     <script type="module">
         import { bootWorld } from './world/index.js';
 
         const exitToSite = () => window.location.replace('./index.html');
 
         bootWorld(document.getElementById('world3d'), { onExit: exitToSite })
-            .then((app) => { if (!app) exitToSite(); }) // boot failed (e.g. CDN blocked) — go home
+            .then((app) => {
+                if (!app) return exitToSite(); // boot failed (e.g. CDN blocked) — go home
+                // Dev-only room editor: world.html?edit on a local server, never on the live site.
+                if (new URLSearchParams(location.search).has('edit') && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+                    import('./world/editor.js').then((m) => m.startEditor(app))
+                        .catch((err) => console.error('[World] editor failed:', err));
+                }
+            })
             .catch((err) => { console.error('[World] boot error:', err); exitToSite(); });
     </script>
     <noscript>This 3D experience needs JavaScript. <a href="./index.html">Back to the main site</a>.</noscript>

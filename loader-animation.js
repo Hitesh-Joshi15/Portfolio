@@ -3,6 +3,9 @@
 // Edge Scatter -> Logo -> Hitesh Joshi
 // ===================================
 
+const NAME_TEXT = 'Hitesh Joshi';
+const NAME_FONT = '"Dancing Script", "Segoe Script", "Brush Script MT", cursive';
+
 class LoaderAnimation {
     constructor() {
         this.canvas = document.getElementById('loaderCanvas');
@@ -42,6 +45,24 @@ class LoaderAnimation {
         this.liteMode = false; // flips on when frames run long (low-spec machines)
         this.frameCostAccum = 0;
         this.frameCostSamples = 0;
+        // Adaptive particle quality: measured over the first ~40 frames of the show.
+        const cores = navigator.hardwareConcurrency || 8;
+        const memory = navigator.deviceMemory || 8;
+        this.lowEndDevice = cores <= 4 || memory <= 4;
+        this.qualityScale = 1;
+        this.activeCount = 0; // particles currently simulated/drawn (first N of the buffers)
+        this.keepCount = 0; // particles beyond this index are shrinking out
+        this.retireFade = 1;
+        this.adaptFrames = 0;
+        this.adaptAccum = 0;
+        this.adaptRounds = 0;
+        this.frameCount = 0;
+        this.lastAudioUpdateAt = 0;
+        // Sand sound follows only grains the cursor is pushing: summed speed per simulated grain
+        // (a slow hover ≈ 0.002, a sweep through the name ≈ 0.05+). Formation itself is silent.
+        this.audioDisturbScale = 0.03;
+        this.disturbSpeed = 0;
+        this.disturbX = 0;
 
         this.phaseDurations = [1500, 700, 760, 7600];
         this.sequenceDuration = this.phaseDurations.reduce((acc, ms) => acc + ms, 0);
@@ -72,15 +93,6 @@ class LoaderAnimation {
         this.finalHoldAccumMs = 0;
         this.lastHoldUpdateAt = 0;
         this.dissolveStartAt = Infinity;
-        this.logoCuePlayed = false;
-        this.nameCuePlayed = false;
-        this.pointerMotionEnergy = 0;
-        this.pointerDown = false;
-        this.pointerTravelSinceDown = 0;
-        this.motionSoundSuppressUntil = 0;
-        this.lastLoaderMotionSoundAt = 0;
-        this.prevPointerX = null;
-        this.prevPointerY = null;
 
         this.currentStage = -1;
         this.stageProgress = 0;
@@ -118,6 +130,34 @@ class LoaderAnimation {
         this.offsetY = null;
         this.offsetZ = null;
 
+        // Fine-sand grain variation + batched drawing buffers.
+        this.push = null;
+        this.spin = null;
+        this.dragMul = null;
+        this.springMul = null;
+        this.sparkPhase = null;
+        this.screenX = null;
+        this.screenY = null;
+        this.screenS = null;
+        this.drawOrder = null;
+        this.bucketStart = null;
+        this.colorBuckets = 8;
+        this.alphaLevels = [0.62, 0.86, 1];
+        this.coreStyles = [];
+        this.haloStyles = [];
+        this.sparkStyle = '#ffffff';
+        this.bgCache = null;
+
+        // Legibility of the formed logo/name: grains that have locked onto their
+        // target grow to fill their cell, go full alpha and sit over a faint glow.
+        this.lock = null;
+        this.essentialShare = 0.8; // grains spread evenly over the shape; the rest are random fill
+        this.lockedSideMax = 3.4;
+        this.glowLayers = { logo: null, name: null };
+        this.glowStyles = ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'];
+        this.glowLogo = 0;
+        this.glowName = 0;
+
         this.startX = null;
         this.startY = null;
         this.startZ = null;
@@ -136,7 +176,6 @@ class LoaderAnimation {
         this.handleSkipClick = this.handleSkipClick.bind(this);
         this.handleThemeMutation = this.handleThemeMutation.bind(this);
         this.handlePointerDown = this.handlePointerDown.bind(this);
-        this.handlePointerUp = this.handlePointerUp.bind(this);
         this.handlePointerMove = this.handlePointerMove.bind(this);
         this.handlePointerLeave = this.handlePointerLeave.bind(this);
 
@@ -158,12 +197,10 @@ class LoaderAnimation {
         document.addEventListener('visibilitychange', this.handleVisibility);
         this.loaderEl.addEventListener('click', this.handleSkipClick);
         this.canvas.addEventListener('pointerdown', this.handlePointerDown);
-        this.canvas.addEventListener('pointerup', this.handlePointerUp);
         this.canvas.addEventListener('pointermove', this.handlePointerMove);
         this.canvas.addEventListener('pointerleave', this.handlePointerLeave);
         this.canvas.addEventListener('pointercancel', this.handlePointerLeave);
         this.loaderEl.addEventListener('pointerdown', this.handlePointerDown);
-        this.loaderEl.addEventListener('pointerup', this.handlePointerUp);
         this.loaderEl.addEventListener('pointermove', this.handlePointerMove);
         this.loaderEl.addEventListener('pointerleave', this.handlePointerLeave);
 
@@ -173,6 +210,7 @@ class LoaderAnimation {
         // Start sequence only after logo target is ready (or timeout fallback),
         // so particles do not jump between temporary and final shapes.
         this.loadAssets();
+        this.loadNameFont();
 
         this.lastFrameTime = performance.now();
         this.animate();
@@ -192,6 +230,28 @@ class LoaderAnimation {
         this.secondaryColor = this.parseColor(styles.getPropertyValue('--secondary-color').trim(), [82, 0, 255]);
         this.bgColor = this.parseColor(styles.getPropertyValue('--bg-primary').trim(), [10, 10, 15]);
         this.textSecondaryColor = this.parseColor(styles.getPropertyValue('--text-secondary').trim(), [184, 184, 209]);
+        this.buildParticleStyles();
+        this.bgCache = null;
+    }
+
+    // Pre-built fill styles so the frame loop never builds colour strings.
+    buildParticleStyles() {
+        const buckets = this.colorBuckets;
+        const levels = this.alphaLevels;
+        this.coreStyles = [];
+        this.haloStyles = [];
+        for (let c = 0; c < buckets; c++) {
+            const color = this.mixColor(this.primaryColor, this.secondaryColor, 0.15 + ((c + 0.5) / buckets) * 0.72);
+            const rgb = `${color[0]}, ${color[1]}, ${color[2]}`;
+            this.haloStyles.push(`rgba(${rgb}, 0.08)`);
+            for (let a = 0; a < levels.length; a++) {
+                this.coreStyles.push(`rgba(${rgb}, ${levels[a]})`);
+            }
+        }
+        const spark = this.mixColor(this.primaryColor, [255, 255, 255], 0.6);
+        this.sparkStyle = `rgba(${spark[0]}, ${spark[1]}, ${spark[2]}, 0.95)`;
+        const glow = this.mixColor(this.primaryColor, this.secondaryColor, 0.4);
+        this.glowStyles = [`rgba(${glow[0]}, ${glow[1]}, ${glow[2]}, 0.2)`, `rgba(${glow[0]}, ${glow[1]}, ${glow[2]}, 0.06)`];
     }
 
     parseColor(value, fallback) {
@@ -254,46 +314,13 @@ class LoaderAnimation {
     }
 
     handlePointerDown() {
-        this.pointerDown = true;
-        this.pointerMotionEnergy = 0;
-        this.pointerTravelSinceDown = 0;
-        this.motionSoundSuppressUntil = performance.now() + 260;
-
         // Unlock audio context silently on first user gesture.
         if (window.soundSystem && typeof window.soundSystem.unlockAudio === 'function') {
             window.soundSystem.unlockAudio();
         }
     }
 
-    handlePointerUp() {
-        this.pointerDown = false;
-        this.pointerTravelSinceDown = 0;
-        this.motionSoundSuppressUntil = Math.max(this.motionSoundSuppressUntil || 0, performance.now() + 180);
-    }
-
     handlePointerMove(e) {
-        if (this.prevPointerX !== null && this.prevPointerY !== null) {
-            const dx = e.clientX - this.prevPointerX;
-            const dy = e.clientY - this.prevPointerY;
-            const speed = Math.sqrt(dx * dx + dy * dy);
-            this.pointerMotionEnergy = Math.min(32, this.pointerMotionEnergy + speed * 0.18);
-            if (this.pointerDown) {
-                this.pointerTravelSinceDown += speed;
-            }
-
-            const now = performance.now();
-            const suppressUntil = this.motionSoundSuppressUntil || 0;
-            const lastSoundAt = this.lastLoaderMotionSoundAt || 0;
-            const meaningfulPointerTravel = !this.pointerDown || this.pointerTravelSinceDown > 14;
-
-            if (!this.transitionStarted && !this.pointerDown && now >= suppressUntil && meaningfulPointerTravel && speed > 0.3 && now - lastSoundAt >= 60 && window.soundSystem) {
-                window.soundSystem.play('loaderMotion', { cooldownMs: 60 });
-                this.lastLoaderMotionSoundAt = now;
-            }
-        }
-
-        this.prevPointerX = e.clientX;
-        this.prevPointerY = e.clientY;
         this.mouseActive = true;
         this.mouseX = e.clientX;
         this.mouseY = e.clientY;
@@ -301,10 +328,6 @@ class LoaderAnimation {
 
     handlePointerLeave() {
         this.mouseActive = false;
-        this.pointerDown = false;
-        this.pointerTravelSinceDown = 0;
-        this.prevPointerX = null;
-        this.prevPointerY = null;
         this.mouseX = -9999;
         this.mouseY = -9999;
     }
@@ -353,19 +376,22 @@ class LoaderAnimation {
         this.canvas.style.width = `${this.width}px`;
         this.canvas.style.height = `${this.height}px`;
         this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+        this.bgCache = null;
 
         this.particleCount = this.getParticleBudget();
     }
 
     getParticleBudget() {
         const mobileLike = this.width < 768;
+        let budget = 6000;
 
         if (mobileLike) {
-            if (this.width * this.height < 400000) return 1800;
-            return 2300;
+            budget = this.width * this.height < 400000 ? 2400 : 3000;
         }
 
-        return 3500;
+        // Fewer, still fine grains on low-core / low-memory devices.
+        if (this.lowEndDevice) budget = Math.round(budget * 0.7);
+        return budget;
     }
 
     initParticleBuffers() {
@@ -389,6 +415,16 @@ class LoaderAnimation {
         this.startY = new Float32Array(n);
         this.startZ = new Float32Array(n);
 
+        this.push = new Float32Array(n);
+        this.spin = new Float32Array(n);
+        this.dragMul = new Float32Array(n);
+        this.springMul = new Float32Array(n);
+        this.sparkPhase = new Uint8Array(n);
+        this.screenX = new Float32Array(n);
+        this.screenY = new Float32Array(n);
+        this.screenS = new Float32Array(n);
+        this.lock = new Float32Array(n);
+        const bucketOf = new Uint8Array(n);
         for (let i = 0; i < n; i++) {
             let sx = 0;
             let sy = 0;
@@ -433,13 +469,41 @@ class LoaderAnimation {
             this.vy[i] = 0;
             this.vz[i] = 0;
 
-            this.size[i] = 1.2 + Math.random() * 1.2;
+            // Fine sand: mostly tiny grains with the odd larger one.
+            const grain = Math.random();
+            this.size[i] = 0.6 + grain * grain * 0.8;
             this.seedMix[i] = Math.random();
             this.seedPhase[i] = Math.random() * Math.PI * 2;
             this.offsetX[i] = 0;
             this.offsetY[i] = 0;
             this.offsetZ[i] = 0;
+
+            // Per-grain mass/drag/spring/deflection so pushed or dispersing grains fan out.
+            const mass = 0.7 + grain * grain * 0.4 + Math.random() * 0.35;
+            this.push[i] = (0.75 + Math.random() * 0.5) / mass;
+            this.spin[i] = (Math.random() - 0.5) * 0.7;
+            this.dragMul[i] = 0.965 + Math.random() * 0.06;
+            this.springMul[i] = 0.88 + Math.random() * 0.24;
+            this.sparkPhase[i] = (Math.random() * 256) | 0;
+
+            const colorBucket = Math.min(this.colorBuckets - 1, Math.floor(this.seedMix[i] * this.colorBuckets));
+            const shade = Math.random();
+            const alphaLevel = shade < 0.22 ? 0 : (shade < 0.72 ? 1 : 2);
+            bucketOf[i] = colorBucket * this.alphaLevels.length + alphaLevel;
         }
+
+        // Group grains by fill style once (counting sort) so drawing needs ~30 style changes.
+        const bucketCount = this.colorBuckets * this.alphaLevels.length;
+        this.bucketStart = new Int32Array(bucketCount + 1);
+        for (let i = 0; i < n; i++) this.bucketStart[bucketOf[i] + 1]++;
+        for (let b = 0; b < bucketCount; b++) this.bucketStart[b + 1] += this.bucketStart[b];
+        const fill = this.bucketStart.slice(0, bucketCount);
+        this.drawOrder = new Uint32Array(n);
+        for (let i = 0; i < n; i++) this.drawOrder[fill[bucketOf[i]]++] = i;
+
+        this.activeCount = Math.max(1, Math.floor(n * this.qualityScale));
+        this.keepCount = this.activeCount;
+        this.retireFade = 1;
     }
 
     initAmbientParticles() {
@@ -543,16 +607,46 @@ class LoaderAnimation {
 
         const safeLogoPoints = logoPoints.length > 0 ? logoPoints : this.createFallbackLogoPoints();
 
-        const fullNamePoints = this.sampleTextPoints('Hitesh Joshi', {
+        this.targets.logo = this.buildTargetSet(safeLogoPoints, 3.2);
+        this.buildNameTargets();
+        this.buildGlowLayers();
+    }
+
+    buildNameTargets() {
+        const points = this.sampleTextPoints(NAME_TEXT, {
             maxWidthRatio: 0.78,
-            maxHeightRatio: 0.2,
-            weight: 800,
+            maxHeightRatio: 0.24,
+            weight: 700,
+            family: NAME_FONT,
             yOffset: 0
         });
+        this.targets.name = this.buildTargetSet(points, 1.8);
+    }
 
-        this.targets.logo = this.buildTargetSet(safeLogoPoints, 3.2);
-        this.targets.name = this.buildTargetSet(fullNamePoints, 1.8);
+    // Cursive name face (subset to the name's glyphs only). Until it arrives the name is
+    // sampled from a system script font; if it lands before the name stage, re-sample.
+    loadNameFont() {
+        if (!document.fonts || typeof document.fonts.load !== 'function') return;
 
+        const apply = () => {
+            document.fonts.load(`700 64px ${NAME_FONT}`, NAME_TEXT).then((faces) => {
+                if (this.done || !faces || !faces.length || !this.targets.name || this.currentStage >= 2) return;
+                this.buildNameTargets();
+                this.glowLayers.name = this.buildGlowLayer(this.targets.name);
+            }).catch(() => {});
+        };
+
+        if (document.querySelector('link[data-loader-font]')) {
+            apply();
+            return;
+        }
+
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = `https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap&text=${encodeURIComponent(NAME_TEXT)}`;
+        link.dataset.loaderFont = '1';
+        link.onload = apply;
+        document.head.appendChild(link);
     }
 
     sampleLogoPointsFromImage(image) {
@@ -684,23 +778,152 @@ class LoaderAnimation {
         return result;
     }
 
+    // Even ("stratified") target assignment: the shape is cut into cells sized so that
+    // ~80% of the grains get one cell each, handed out coarse-to-fine (Bayer order) so any
+    // prefix of grains still covers the whole shape evenly. The remaining grains are random
+    // fill at the end of the index range, so adaptive quality retires them first and the
+    // logo/name never thins out.
     buildTargetSet(points, depthSpan) {
         const n = this.particleCount;
         const outX = new Float32Array(n);
         const outY = new Float32Array(n);
         const outZ = new Float32Array(n);
-
-        const total = Math.max(1, points.length);
+        const total = points.length;
 
         for (let i = 0; i < n; i++) {
-            const idx = (i * 73 + (i % 17) * 19) % total;
-            const point = points[idx % total] || { x: 0, y: 0 };
-            outX[i] = point.x;
-            outY[i] = point.y;
             outZ[i] = (this.seedMix[i] - 0.5) * depthSpan;
         }
+        if (!total) return { x: outX, y: outY, z: outZ, spacing: 0, essential: 0 };
 
-        return { x: outX, y: outY, z: outZ };
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+        for (let j = 0; j < total; j++) {
+            const p = points[j];
+            if (p.x < minX) minX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y > maxY) maxY = p.y;
+        }
+        const spanX = Math.max(1e-3, maxX - minX);
+        const spanY = Math.max(1e-3, maxY - minY);
+        const want = Math.max(1, Math.min(total, Math.floor(n * this.essentialShare)));
+
+        // Size the cells so that about `want` of them contain ink.
+        let cell = Math.sqrt((spanX * spanY) / want);
+        for (let iter = 0; iter < 8; iter++) {
+            const gw = Math.floor(spanX / cell) + 1;
+            const seen = new Uint8Array(gw * (Math.floor(spanY / cell) + 1));
+            let occupied = 0;
+            for (let j = 0; j < total; j++) {
+                const p = points[j];
+                const g = Math.floor((p.y - minY) / cell) * gw + Math.floor((p.x - minX) / cell);
+                if (!seen[g]) {
+                    seen[g] = 1;
+                    occupied++;
+                }
+            }
+            if (Math.abs(occupied - want) <= want * 0.02) break;
+            if (occupied < want && occupied >= total * 0.98) break; // every point already has its own cell
+            const next = cell * Math.max(0.6, Math.min(1.6, Math.sqrt(occupied / want)));
+            if ((spanX / next) * (spanY / next) > 3000000) break;
+            cell = next;
+        }
+
+        // One point per cell: the one nearest a slightly jittered cell centre.
+        const gw = Math.floor(spanX / cell) + 1;
+        const gh = Math.floor(spanY / cell) + 1;
+        const cells = gw * gh;
+        const best = new Int32Array(cells).fill(-1);
+        const bestD = new Float32Array(cells);
+        const jit = new Float32Array(cells * 2);
+        for (let g = 0; g < jit.length; g++) jit[g] = (Math.random() - 0.5) * 0.44;
+        for (let j = 0; j < total; j++) {
+            const p = points[j];
+            const gx = Math.floor((p.x - minX) / cell);
+            const gy = Math.floor((p.y - minY) / cell);
+            const g = gy * gw + gx;
+            const dx = p.x - (minX + (gx + 0.5 + jit[g * 2]) * cell);
+            const dy = p.y - (minY + (gy + 0.5 + jit[g * 2 + 1]) * cell);
+            const d = dx * dx + dy * dy;
+            if (best[g] < 0 || d < bestD[g]) {
+                best[g] = j;
+                bestD[g] = d;
+            }
+        }
+
+        // Coarse-to-fine order (4x4 Bayer rank), shuffled within each rank.
+        const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+        const rankStart = new Int32Array(17);
+        let occupied = 0;
+        for (let g = 0; g < cells; g++) {
+            if (best[g] < 0) continue;
+            rankStart[bayer[(Math.floor(g / gw) & 3) * 4 + ((g % gw) & 3)] + 1]++;
+            occupied++;
+        }
+        for (let r = 0; r < 16; r++) rankStart[r + 1] += rankStart[r];
+        const fillAt = rankStart.slice(0, 16);
+        const order = new Int32Array(occupied);
+        for (let g = 0; g < cells; g++) {
+            if (best[g] < 0) continue;
+            order[fillAt[bayer[(Math.floor(g / gw) & 3) * 4 + ((g % gw) & 3)]]++] = g;
+        }
+        for (let r = 0; r < 16; r++) {
+            const from = rankStart[r];
+            for (let k = rankStart[r + 1] - 1; k > from; k--) {
+                const swap = from + Math.floor(Math.random() * (k - from + 1));
+                const tmp = order[k];
+                order[k] = order[swap];
+                order[swap] = tmp;
+            }
+        }
+
+        const essential = Math.min(n, occupied);
+        for (let i = 0; i < essential; i++) {
+            const p = points[best[order[i]]];
+            outX[i] = p.x;
+            outY[i] = p.y;
+        }
+        for (let i = essential; i < n; i++) {
+            const p = points[Math.floor(Math.random() * total)];
+            outX[i] = p.x;
+            outY[i] = p.y;
+        }
+
+        return { x: outX, y: outY, z: outZ, spacing: cell, essential };
+    }
+
+    // Faint glow plate under the formed logo/name: two batched path fills (a wide faint
+    // pass and a tighter one) at the coarse lattice of the target cells. The first quarter
+    // of the even cover (Bayer ranks 0-3) is a lattice at 2x the grain spacing and the
+    // first sixteenth (rank 0) one at 4x, so a few hundred rects cover the whole shape.
+    buildGlowLayers() {
+        this.glowLayers.logo = this.buildGlowLayer(this.targets.logo);
+        this.glowLayers.name = this.buildGlowLayer(this.targets.name);
+    }
+
+    buildGlowLayer(set) {
+        if (!set || !set.x || !(set.spacing > 0) || !set.essential) return null;
+
+        const count = Math.max(1, Math.floor(set.essential / 4));
+        const xs = new Float32Array(count);
+        const ys = new Float32Array(count);
+        for (let i = 0; i < count; i++) {
+            const scale = this.fov / (set.z[i] + this.cameraZ);
+            xs[i] = this.centerX + set.x[i] * scale;
+            ys[i] = this.centerY + set.y[i] * scale;
+        }
+
+        const spacing = set.spacing * (this.fov / this.cameraZ); // grain spacing on screen (CSS px)
+        return {
+            x: xs,
+            y: ys,
+            count,
+            outerCount: Math.max(1, Math.floor(count / 4)),
+            inner: spacing * 3,
+            outer: spacing * 6.5
+        };
     }
 
     getStageData(elapsedMs) {
@@ -774,7 +997,7 @@ class LoaderAnimation {
             this.logoPinStartedAt = 0;
 
             // Reduce carry-over momentum so logo can lock quickly and cleanly.
-            for (let i = 0; i < this.particleCount; i++) {
+            for (let i = 0; i < this.activeCount; i++) {
                 this.vx[i] *= 0.35;
                 this.vy[i] *= 0.35;
                 this.vz[i] *= 0.35;
@@ -809,8 +1032,27 @@ class LoaderAnimation {
         const logo = this.targets.logo;
         const name = this.targets.name;
         let repelApplied = false;
+        const count = this.activeCount;
+        // Per-grain variation is skipped while the logo locks so the mark stays crisp.
+        const vary = stage !== 1;
+        const morphK = stage === 2 ? this.easeInOutCubic(progress) : 0;
+        const dissolving = stage === finalStageIndex && Number.isFinite(this.dissolveStartAt) && this.now > this.dissolveStartAt;
+        const dissolveD = dissolving ? Math.min(1, (this.now - this.dissolveStartAt) / Math.max(1, this.finalDissolveMs)) : 0;
+        const vx = this.vx;
+        const vy = this.vy;
+        const vz = this.vz;
+        const px = this.px;
+        const py = this.py;
+        const pz = this.pz;
+        const lock = this.lock;
+        const lockRise = Math.min(1, 0.12 * stepMul);
+        const lockFall = Math.min(1, 0.3 * stepMul);
+        const settleName = stage === finalStageIndex && !dissolving;
+        let lockSum = 0;
+        let disturbSpeed = 0;
+        let disturbX = 0;
 
-        for (let i = 0; i < this.particleCount; i++) {
+        for (let i = 0; i < count; i++) {
             let tx = 0;
             let ty = 0;
             let tz = 0;
@@ -824,7 +1066,7 @@ class LoaderAnimation {
                 ty = logo.y[i];
                 tz = logo.z[i];
             } else if (stage === 2) {
-                const k = this.easeInOutCubic(progress);
+                const k = morphK;
                 tx = logo.x[i] * (1 - k) + name.x[i] * k;
                 ty = logo.y[i] * (1 - k) + name.y[i] * k;
                 tz = logo.z[i] * (1 - k) + name.z[i] * k;
@@ -833,8 +1075,8 @@ class LoaderAnimation {
                 ty = name.y[i];
                 tz = name.z[i];
 
-                if (Number.isFinite(this.dissolveStartAt) && this.now > this.dissolveStartAt) {
-                    const d = Math.min(1, (this.now - this.dissolveStartAt) / Math.max(1, this.finalDissolveMs));
+                if (dissolving) {
+                    const d = dissolveD;
                     const radial = 0.22 + this.seedMix[i] * 0.28;
                     tx += name.x[i] * radial * d;
                     ty += name.y[i] * radial * d;
@@ -845,16 +1087,21 @@ class LoaderAnimation {
             }
 
             // ParticleText-style spring attraction toward current target.
-            this.vx[i] += (tx - this.px[i]) * spring * stepMul;
-            this.vy[i] += (ty - this.py[i]) * spring * stepMul;
-            this.vz[i] += (tz - this.pz[i]) * spring * stepMul;
+            const dx = tx - px[i];
+            const dy = ty - py[i];
+            const onTarget = !dissolving && dx * dx + dy * dy < 6.25 && vx[i] * vx[i] + vy[i] * vy[i] < 1;
+            let pushed = false;
+            const k = vary ? spring * this.springMul[i] * stepMul : spring * stepMul;
+            vx[i] += dx * k;
+            vy[i] += dy * k;
+            vz[i] += (tz - pz[i]) * k;
 
             if (interactionStage) {
-                const zPos = this.pz[i] + this.cameraZ;
+                const zPos = pz[i] + this.cameraZ;
                 if (zPos > 20) {
                     const scale = this.fov / (this.fov + zPos);
-                    const sx = this.centerX + this.px[i] * scale;
-                    const sy = this.centerY + this.py[i] * scale;
+                    const sx = this.centerX + px[i] * scale;
+                    const sy = this.centerY + py[i] * scale;
 
                     const rdx = sx - this.mouseX;
                     const rdy = sy - this.mouseY;
@@ -862,22 +1109,76 @@ class LoaderAnimation {
 
                     if (d2 > 1 && d2 < this.repelRadius2) {
                         const d = Math.sqrt(d2);
-                        const mag = this.repelForce * (1 - d / this.repelRadius) * 5;
-                        this.vx[i] += (rdx / d) * mag * stepMul;
-                        this.vy[i] += (rdy / d) * mag * stepMul;
+                        const mag = this.repelForce * (1 - d / this.repelRadius) * 5 * this.push[i] * stepMul;
+                        const nx = rdx / d;
+                        const ny = rdy / d;
+                        const sp = this.spin[i];
+                        // Radial push plus a per-grain sideways deflection so grains fan out.
+                        vx[i] += (nx - ny * sp) * mag;
+                        vy[i] += (ny + nx * sp) * mag;
                         repelApplied = true;
+                        pushed = true;
                     }
                 }
             }
 
-            this.vx[i] *= damping;
-            this.vy[i] *= damping;
-            this.vz[i] *= damping;
+            const damp = vary ? Math.min(0.97, damping * this.dragMul[i]) : damping;
+            vx[i] *= damp;
+            vy[i] *= damp;
+            vz[i] *= damp;
 
-            this.px[i] += this.vx[i] * stepMul;
-            this.py[i] += this.vy[i] * stepMul;
-            this.pz[i] += this.vz[i] * stepMul;
+            if (pushed) {
+                const speed = Math.sqrt(vx[i] * vx[i] + vy[i] * vy[i]);
+                disturbSpeed += speed;
+                disturbX += px[i] * speed;
+            }
+
+            if (vary) {
+                // Fast grains get a tiny random kick, scaled by speed, to break up blobs.
+                const sp2 = vx[i] * vx[i] + vy[i] * vy[i];
+                if (sp2 > 4) {
+                    const j = Math.sqrt(sp2) * 0.08;
+                    vx[i] += (Math.random() - 0.5) * j;
+                    vy[i] += (Math.random() - 0.5) * j;
+                }
+            }
+
+            // Grains resting on their target "lock in": they grow to fill their cell and
+            // go full alpha (see drawParticles); moving or pushed grains stay fine sand.
+            const locked = onTarget && !pushed;
+            let L = lock[i];
+            L += ((locked ? 1 : 0) - L) * (locked ? lockRise : lockFall);
+            lock[i] = L;
+            lockSum += L;
+
+            if (settleName && locked) {
+                // Tighter final settle for the name: less residual wobble, crisper letters.
+                vx[i] *= 0.8;
+                vy[i] *= 0.8;
+                px[i] += dx * 0.1;
+                py[i] += dy * 0.1;
+            }
+
+            px[i] += vx[i] * stepMul;
+            py[i] += vy[i] * stepMul;
+            pz[i] += vz[i] * stepMul;
         }
+
+        if (this.keepCount < this.activeCount) {
+            // Adaptive quality: shrink surplus grains out, then stop simulating them.
+            this.retireFade -= 0.06 * stepMul;
+            if (this.retireFade <= 0) {
+                this.activeCount = this.keepCount;
+                this.retireFade = 1;
+            }
+        }
+
+        // The glow under the logo/name follows how many grains have locked in.
+        this.disturbSpeed = disturbSpeed;
+        this.disturbX = disturbX;
+        const formed = count > 0 ? Math.max(0, Math.min(1, (lockSum / count - 0.35) / 0.5)) : 0;
+        this.glowLogo = this.easeLevel(this.glowLogo, stage <= 1 ? formed : 0, stepMul);
+        this.glowName = this.easeLevel(this.glowName, settleName ? formed : 0, stepMul);
 
         if (stage === 1) {
             this.updateLogoFormationState(logo);
@@ -885,7 +1186,7 @@ class LoaderAnimation {
             if (this.logoIsStable) {
                 // Snap onto exact logo positions so the mark is unmistakably formed.
                 const snap = 0.34;
-                for (let i = 0; i < this.particleCount; i++) {
+                for (let i = 0; i < this.activeCount; i++) {
                     this.px[i] += (logo.x[i] - this.px[i]) * snap;
                     this.py[i] += (logo.y[i] - this.py[i]) * snap;
                     this.pz[i] += (logo.z[i] - this.pz[i]) * snap;
@@ -911,7 +1212,6 @@ class LoaderAnimation {
                 this.nameFullyFormedAt = 0;
                 this.nameFormationStableFrames = 0;
                 this.nameIsStable = false;
-                this.nameCuePlayed = false;
                 this.finalHoldAccumMs = 0;
                 this.lastHoldUpdateAt = this.now;
                 this.dissolveStartAt = Infinity;
@@ -942,7 +1242,22 @@ class LoaderAnimation {
             this.startTransition();
         }
 
+        this.updateMotionAudio();
         this.updateAmbient(dt);
+    }
+
+    // Feeds the soft "sand" blend from the grains the cursor is pushing (≤30 Hz), so the
+    // sound starts when the pointer disturbs the name and fades out when it stops.
+    updateMotionAudio() {
+        const loaderAudio = window.soundSystem && window.soundSystem.loader;
+        if (!loaderAudio || this.transitionStarted || this.now - this.lastAudioUpdateAt < 33) return;
+        this.lastAudioUpdateAt = this.now;
+
+        const sum = this.disturbSpeed;
+        const level = 1 - Math.exp(-(sum / Math.max(1, this.activeCount)) / this.audioDisturbScale);
+        const energy = Math.max(0, (level - 0.05) / 0.95);
+        const pan = sum > 0 ? Math.max(-1, Math.min(1, this.disturbX / sum / Math.max(1, this.width * 0.5))) : 0;
+        loaderAudio.update(energy, pan);
     }
 
     updateAmbient(dt) {
@@ -1004,11 +1319,11 @@ class LoaderAnimation {
     updateNameFormationState(nameTarget) {
         if (!nameTarget || !this.px) return;
 
-        const stride = Math.max(1, Math.floor(this.particleCount / 180));
+        const stride = Math.max(1, Math.floor(this.activeCount / 180));
         let sumDistSq = 0;
         let samples = 0;
 
-        for (let i = 0; i < this.particleCount; i += stride) {
+        for (let i = 0; i < this.activeCount; i += stride) {
             const dx = this.px[i] - nameTarget.x[i];
             const dy = this.py[i] - nameTarget.y[i];
             const dz = this.pz[i] - nameTarget.z[i];
@@ -1038,12 +1353,12 @@ class LoaderAnimation {
     updateLogoFormationState(logoTarget) {
         if (!logoTarget || !this.px) return;
 
-        const stride = Math.max(1, Math.floor(this.particleCount / 280));
+        const stride = Math.max(1, Math.floor(this.activeCount / 280));
         let sumDistSq = 0;
         let inToleranceCount = 0;
         let samples = 0;
 
-        for (let i = 0; i < this.particleCount; i += stride) {
+        for (let i = 0; i < this.activeCount; i += stride) {
             const dx = this.px[i] - logoTarget.x[i];
             const dy = this.py[i] - logoTarget.y[i];
             const dz = this.pz[i] - logoTarget.z[i];
@@ -1089,20 +1404,26 @@ class LoaderAnimation {
 
     drawBackground() {
         const ctx = this.ctx;
+        // Gradients are rebuilt only on resize/theme change, not every frame.
+        if (!this.bgCache) {
+            const gradA = ctx.createRadialGradient(this.width * 0.2, this.height * 0.16, 0, this.width * 0.2, this.height * 0.16, this.width * 0.8);
+            gradA.addColorStop(0, `rgba(${this.primaryColor[0]}, ${this.primaryColor[1]}, ${this.primaryColor[2]}, 0.12)`);
+            gradA.addColorStop(1, 'rgba(0,0,0,0)');
+            const gradB = ctx.createRadialGradient(this.width * 0.82, this.height * 0.84, 0, this.width * 0.82, this.height * 0.84, this.width * 0.9);
+            gradB.addColorStop(0, `rgba(${this.secondaryColor[0]}, ${this.secondaryColor[1]}, ${this.secondaryColor[2]}, 0.1)`);
+            gradB.addColorStop(1, 'rgba(0,0,0,0)');
+            this.bgCache = {
+                base: `rgb(${this.bgColor[0]}, ${this.bgColor[1]}, ${this.bgColor[2]})`,
+                gradA,
+                gradB
+            };
+        }
 
-        ctx.fillStyle = `rgb(${this.bgColor[0]}, ${this.bgColor[1]}, ${this.bgColor[2]})`;
+        ctx.fillStyle = this.bgCache.base;
         ctx.fillRect(0, 0, this.width, this.height);
-
-        const gradA = ctx.createRadialGradient(this.width * 0.2, this.height * 0.16, 0, this.width * 0.2, this.height * 0.16, this.width * 0.8);
-        gradA.addColorStop(0, `rgba(${this.primaryColor[0]}, ${this.primaryColor[1]}, ${this.primaryColor[2]}, 0.12)`);
-        gradA.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = gradA;
+        ctx.fillStyle = this.bgCache.gradA;
         ctx.fillRect(0, 0, this.width, this.height);
-
-        const gradB = ctx.createRadialGradient(this.width * 0.82, this.height * 0.84, 0, this.width * 0.82, this.height * 0.84, this.width * 0.9);
-        gradB.addColorStop(0, `rgba(${this.secondaryColor[0]}, ${this.secondaryColor[1]}, ${this.secondaryColor[2]}, 0.1)`);
-        gradB.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = gradB;
+        ctx.fillStyle = this.bgCache.gradB;
         ctx.fillRect(0, 0, this.width, this.height);
     }
 
@@ -1176,53 +1497,168 @@ class LoaderAnimation {
         }
     }
 
+    // World-space cell size of the shape the grains are locking onto. Widened when
+    // adaptive quality has retired grains so the logo/name stays solid.
+    getLockedSpacing() {
+        const logo = this.targets.logo;
+        const name = this.targets.name;
+        if (!logo || !name) return 0;
+
+        let spacing = logo.spacing;
+        let essential = logo.essential;
+        if (this.currentStage === 2) {
+            const k = this.easeInOutCubic(this.stageProgress);
+            spacing = logo.spacing + (name.spacing - logo.spacing) * k;
+            essential = k < 0.5 ? logo.essential : name.essential;
+        } else if (this.currentStage >= 3) {
+            spacing = name.spacing;
+            essential = name.essential;
+        }
+
+        const effective = this.keepCount + (this.activeCount - this.keepCount) * this.retireFade;
+        if (effective > 0 && effective < essential) {
+            spacing *= Math.min(1.5, Math.sqrt(essential / effective));
+        }
+        return spacing;
+    }
+
+    drawGlowLayer(layer, level, alpha) {
+        if (!layer || level <= 0.01) return;
+        const ctx = this.ctx;
+        const xs = layer.x;
+        const ys = layer.y;
+        ctx.globalAlpha = Math.min(1, level * alpha);
+
+        let s = layer.outer;
+        let h = s * 0.5;
+        ctx.beginPath();
+        for (let i = 0; i < layer.outerCount; i++) ctx.rect(xs[i] - h, ys[i] - h, s, s);
+        ctx.fillStyle = this.glowStyles[1];
+        ctx.fill();
+
+        s = layer.inner;
+        h = s * 0.5;
+        ctx.beginPath();
+        for (let i = 0; i < layer.count; i++) ctx.rect(xs[i] - h, ys[i] - h, s, s);
+        ctx.fillStyle = this.glowStyles[0];
+        ctx.fill();
+    }
+
     drawParticles() {
-        if (!this.px) return;
+        if (!this.px || !this.drawOrder) return;
 
         const ctx = this.ctx;
         const alpha = this.getParticleAlpha();
         if (alpha <= 0.01) return;
 
-        for (let i = 0; i < this.particleCount; i++) {
-            const zPos = this.pz[i] + this.cameraZ;
-            if (zPos <= 10) continue;
+        const count = this.activeCount;
+        const keep = this.keepCount;
+        const fade = this.retireFade;
+        const px = this.px;
+        const py = this.py;
+        const pz = this.pz;
+        const size = this.size;
+        const lock = this.lock;
+        const sxs = this.screenX;
+        const sys = this.screenY;
+        const sss = this.screenS;
+        const maxX = this.width + 20;
+        const maxY = this.height + 20;
+        const lockedK = this.getLockedSpacing();
+        const lockedMax = this.lockedSideMax;
 
-            const scale = this.fov / zPos;
-            const sx = this.centerX + this.px[i] * scale;
-            const sy = this.centerY + this.py[i] * scale;
+        this.drawGlowLayer(this.glowLayers.logo, this.glowLogo, alpha);
+        this.drawGlowLayer(this.glowLayers.name, this.glowName, alpha);
 
-            if (sx < -20 || sy < -20 || sx > this.width + 20 || sy > this.height + 20) continue;
-
-            const mixShift = 0.04 * Math.sin(this.now * 0.0011 + this.seedPhase[i]);
-            const mix = Math.max(0, Math.min(1, 0.15 + this.seedMix[i] * 0.72 + mixShift));
-            const color = this.mixColor(this.primaryColor, this.secondaryColor, mix);
-
-            const size = this.size[i] * Math.max(0.55, scale);
-            const glowEvery = (i % (this.liteMode ? 21 : 7)) === 0;
-            const pAlpha = Math.min(1, alpha * (0.68 + scale * 0.4));
-
-            if (glowEvery) {
-                const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, size * 2.2);
-                glow.addColorStop(0, `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${pAlpha * 0.24})`);
-                glow.addColorStop(1, `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0)`);
-                ctx.fillStyle = glow;
-                ctx.beginPath();
-                ctx.arc(sx, sy, size * 2.2, 0, Math.PI * 2);
-                ctx.fill();
+        // Projection pass (screenS = 0 marks culled grains).
+        for (let i = 0; i < count; i++) {
+            const zPos = pz[i] + this.cameraZ;
+            if (zPos <= 10) {
+                sss[i] = 0;
+                continue;
             }
 
-            ctx.fillStyle = `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${pAlpha})`;
+            const scale = this.fov / zPos;
+            const sx = this.centerX + px[i] * scale;
+            const sy = this.centerY + py[i] * scale;
+
+            if (sx < -20 || sy < -20 || sx > maxX || sy > maxY) {
+                sss[i] = 0;
+                continue;
+            }
+
+            // Square with the same area as the grain's disc (side = r * sqrt(pi)).
+            let side = size[i] * (scale > 0.55 ? scale : 0.55) * 1.77;
+            const L = lock[i];
+            if (L > 0.02 && lockedK > 0) {
+                // Locked grains grow to ~0.8-1.1x their cell so the shape reads as solid.
+                let full = lockedK * scale * (0.78 + (size[i] - 0.6) * 0.375);
+                if (full > lockedMax) full = lockedMax;
+                if (full > side) side += (full - side) * L;
+            }
+            if (i >= keep) side *= fade;
+            sxs[i] = sx;
+            sys[i] = sy;
+            sss[i] = side;
+        }
+
+        // Batched fills: one path per colour/brightness bucket instead of per-grain arcs.
+        // Locked grains skip the dim levels and join the full-alpha path of their colour.
+        const order = this.drawOrder;
+        const starts = this.bucketStart;
+        const levels = this.alphaLevels.length;
+        const top = levels - 1;
+        const haloEvery = this.liteMode ? 21 : 7;
+        ctx.globalAlpha = Math.min(1, alpha);
+
+        for (let c = 0; c < this.colorBuckets; c++) {
+            const from = starts[c * levels];
+            const to = starts[(c + 1) * levels];
+
+            // Faint halo on a few grains keeps the original soft glow.
             ctx.beginPath();
-            ctx.arc(sx, sy, size, 0, Math.PI * 2);
+            for (let k = from; k < to; k++) {
+                const i = order[k];
+                if (i >= count || i % haloEvery !== 0) continue;
+                const s = sss[i];
+                if (s <= 0) continue;
+                const h = s * 2.6;
+                ctx.rect(sxs[i] - h * 0.5, sys[i] - h * 0.5, h, h);
+            }
+            ctx.fillStyle = this.haloStyles[c];
             ctx.fill();
 
-            if (!this.liteMode) {
-                ctx.fillStyle = `rgba(255,255,255,${pAlpha * 0.18})`;
+            for (let a = 0; a < levels; a++) {
+                const b = c * levels + a;
                 ctx.beginPath();
-                ctx.arc(sx, sy, size * 0.28, 0, Math.PI * 2);
+                const bucketFrom = a === top ? from : starts[b];
+                for (let k = bucketFrom, end = starts[b + 1]; k < end; k++) {
+                    const i = order[k];
+                    if (i >= count) continue;
+                    const s = sss[i];
+                    if (s <= 0) continue;
+                    if (k < starts[b] ? lock[i] <= 0.5 : (a !== top && lock[i] > 0.5)) continue;
+                    ctx.rect(sxs[i] - s * 0.5, sys[i] - s * 0.5, s, s);
+                }
+                ctx.fillStyle = this.coreStyles[b];
                 ctx.fill();
             }
         }
+
+        // Sand sparkle: a rotating ~1% of grains catch the light for a few frames.
+        const tick = this.frameCount >> 2;
+        const spark = this.sparkPhase;
+        ctx.beginPath();
+        for (let i = 0; i < count; i++) {
+            if (((spark[i] + tick) & 127) !== 0) continue;
+            const s = sss[i];
+            if (s <= 0) continue;
+            ctx.rect(sxs[i] - s * 0.5, sys[i] - s * 0.5, s, s);
+        }
+        ctx.fillStyle = this.sparkStyle;
+        ctx.fill();
+
+        ctx.globalAlpha = 1;
     }
 
     drawRepelField() {
@@ -1302,8 +1738,40 @@ class LoaderAnimation {
         this.update(dt);
         this.draw();
         this._notePerf(rawDt);
+        this._adaptQuality(rawDt);
+        this.frameCount++;
 
         this.rafId = requestAnimationFrame(() => this.animate());
+    }
+
+    // Adaptive particle quality: if the first ~40 frames of the show average
+    // more than 20 ms, simulate/draw fewer grains (surplus grains shrink out).
+    _adaptQuality(rawDt) {
+        if (this.adaptRounds < 0 || !this.assetsReady || this.transitionStarted || rawDt > 100) return;
+        if (this.keepCount < this.activeCount) return; // let a running retire finish first
+
+        this.adaptFrames++;
+        if (this.adaptFrames <= 4) return; // warm-up frames
+        this.adaptAccum += rawDt;
+        if (this.adaptFrames < 40) return;
+
+        const avg = this.adaptAccum / (this.adaptFrames - 4);
+        this.adaptFrames = 0;
+        this.adaptAccum = 0;
+
+        if (avg <= 20) {
+            this.adaptRounds = -1; // fast enough: stop measuring
+            return;
+        }
+
+        this.adaptRounds = this.adaptRounds >= 1 ? -1 : this.adaptRounds + 1;
+        const factor = Math.max(0.6, Math.min(0.85, 16.7 / avg));
+        this.qualityScale = Math.max(0.45, this.qualityScale * factor);
+        const target = Math.max(Math.min(600, this.particleCount), Math.floor(this.particleCount * this.qualityScale));
+        if (target < this.keepCount) {
+            this.keepCount = target;
+            this.retireFade = 1;
+        }
     }
 
     // Rolling frame-cost check: consistently slow frames flip on lite mode
@@ -1339,6 +1807,7 @@ class LoaderAnimation {
         if (this.transitionStarted || this.done) return;
 
         this.transitionStarted = true;
+        window.soundSystem?.loader?.stop?.();
 
         this.loaderEl.classList.add('loader-dissolving');
 
@@ -1351,6 +1820,8 @@ class LoaderAnimation {
     }
 
     cleanup() {
+        window.soundSystem?.loader?.stop?.();
+
         if (this.rafId) {
             cancelAnimationFrame(this.rafId);
             this.rafId = null;
@@ -1365,7 +1836,6 @@ class LoaderAnimation {
 
         if (this.canvas) {
             this.canvas.removeEventListener('pointerdown', this.handlePointerDown);
-            this.canvas.removeEventListener('pointerup', this.handlePointerUp);
             this.canvas.removeEventListener('pointermove', this.handlePointerMove);
             this.canvas.removeEventListener('pointerleave', this.handlePointerLeave);
             this.canvas.removeEventListener('pointercancel', this.handlePointerLeave);
@@ -1373,7 +1843,6 @@ class LoaderAnimation {
 
         if (this.loaderEl) {
             this.loaderEl.removeEventListener('pointerdown', this.handlePointerDown);
-            this.loaderEl.removeEventListener('pointerup', this.handlePointerUp);
             this.loaderEl.removeEventListener('pointermove', this.handlePointerMove);
             this.loaderEl.removeEventListener('pointerleave', this.handlePointerLeave);
         }
@@ -1404,6 +1873,24 @@ class LoaderAnimation {
         this.startX = null;
         this.startY = null;
         this.startZ = null;
+        this.push = null;
+        this.spin = null;
+        this.dragMul = null;
+        this.springMul = null;
+        this.sparkPhase = null;
+        this.screenX = null;
+        this.screenY = null;
+        this.screenS = null;
+        this.lock = null;
+        this.glowLayers = { logo: null, name: null };
+        this.drawOrder = null;
+        this.bucketStart = null;
+        this.bgCache = null;
+    }
+
+    easeLevel(value, goal, stepMul) {
+        const rate = goal > value ? 0.07 : 0.16;
+        return value + (goal - value) * Math.min(1, rate * stepMul);
     }
 
     easeInOutCubic(t) {

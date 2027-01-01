@@ -3,7 +3,7 @@
 // An isometric voxel tree on a small island: the plaza TILES ARE THE QR
 // CODE, and the leaves share the QR's own colors — the code is literally
 // the tree seen from above. Clicking flies the camera to a top-down view
-// (the tree fades) and the crisp qr-code.png crossfades on top so
+// (the tree fades) and the crisp qr-code.webp crossfades on top so
 // scanning always works. No JS / no WebGL → the plain <img> stays.
 // ===================================
 

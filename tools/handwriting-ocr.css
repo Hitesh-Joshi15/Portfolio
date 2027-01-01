@@ -1,0 +1,55 @@
+.t-split > .t-card + .t-card { margin-top: 0; }
+
+.h-lines {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.h-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--t-border);
+    border-radius: 10px;
+    background: var(--t-surface);
+}
+
+.h-line.is-active,
+.h-line:focus-within {
+    border-color: var(--t-primary);
+}
+
+.h-line.is-skipped { opacity: 0.55; }
+
+.h-thumb {
+    grid-column: 1 / -1;
+    display: block;
+    max-width: 100%;
+    height: 44px;
+    object-fit: contain;
+    object-position: left center;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1px solid var(--t-border);
+}
+
+.h-line-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+
+.h-line-main label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--t-muted);
+}
+
+.h-line textarea {
+    min-height: 40px;
+    resize: none;
+    overflow: hidden;
+}
+
+.h-skip { align-self: end; font-size: 0.9rem; }

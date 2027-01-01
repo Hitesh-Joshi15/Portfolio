@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Compressor &amp; Converter: JPG, PNG, WebP, AVIF | Free Tools</title>
+    <meta name="description" content="Compress, resize and convert images to JPG, PNG, WebP or AVIF in bulk. Free, with no upload: images are processed in your browser.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/image-converter.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Image Compressor &amp; Converter">
+    <meta property="og:description" content="Compress, resize and convert images in your browser. No uploads.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/image-converter.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Image compressor &amp; converter</nav>
+        <h1>Image compressor &amp; converter</h1>
+        <p class="t-lead">Make images smaller, resize them, or convert between JPG, PNG, WebP and AVIF. Works on many images at once.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> Images are processed on your device and never uploaded.</p>
+
+        <div class="t-card t-stack">
+            <label class="t-drop" id="drop">
+                <i class="fas fa-cloud-arrow-up" aria-hidden="true"></i>
+                <strong>Drop images here, paste, or click to choose</strong>
+                <span>JPG, PNG, WebP, AVIF, GIF (first frame), BMP or SVG</span>
+                <input type="file" id="fileInput" accept="image/*" multiple>
+            </label>
+
+            <div class="t-fields">
+                <div class="t-field">
+                    <label for="format">Output format</label>
+                    <select id="format">
+                        <option value="auto">Same as original</option>
+                        <option value="image/jpeg">JPG</option>
+                        <option value="image/webp" selected>WebP (smallest, widely supported)</option>
+                        <option value="image/png">PNG (lossless)</option>
+                        <option value="image/avif">AVIF</option>
+                    </select>
+                </div>
+                <div class="t-field grow" id="qualityField">
+                    <label for="quality">Quality: <span id="qualityValue">80</span>%</label>
+                    <input type="range" id="quality" min="10" max="100" value="80">
+                </div>
+                <div class="t-field">
+                    <label for="maxSide">Max width/height (px)</label>
+                    <input type="number" id="maxSide" min="16" max="16000" step="1" placeholder="Keep original">
+                </div>
+                <div class="t-field" id="bgField" hidden>
+                    <label for="bgColor">Fill transparency with</label>
+                    <input type="color" id="bgColor" value="#ffffff">
+                </div>
+            </div>
+            <p class="t-hint" id="formatHint"></p>
+
+            <div class="t-actions">
+                <button class="t-btn primary" id="run" type="button" disabled><i class="fas fa-bolt" aria-hidden="true"></i> Compress / convert</button>
+                <button class="t-btn" id="downloadAll" type="button" hidden><i class="fas fa-file-zipper" aria-hidden="true"></i> Download all (ZIP)</button>
+                <button class="t-btn danger" id="clear" type="button" hidden><i class="fas fa-trash" aria-hidden="true"></i> Clear</button>
+            </div>
+            <p class="t-status" id="status" role="status" aria-live="polite"></p>
+            <ul class="t-list" id="list"></ul>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Your files never leave your device.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/image-converter.js"></script>
+</body>
+</html>

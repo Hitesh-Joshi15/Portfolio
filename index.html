@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <script src="portfolio-mode.js?v=20260909d"></script>
+    <script src="portfolio-mode.js?v=20261231a"></script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
     <script>
@@ -50,27 +50,29 @@
     <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png"> 
     <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png"> 
     <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
-    <link rel="preload" href="styles.css?v=20260909c" as="style">
-    <link rel="stylesheet" href="styles.css?v=20260909c">
-    <link rel="stylesheet" href="professional.css?v=20260909f">
+    <link rel="preload" href="styles.css?v=20261231c" as="style">
+        <link rel="stylesheet" href="styles.css?v=20261231c">
+        <link rel="stylesheet" href="professional.css?v=20261231b">
     <link rel="stylesheet" href="professional-sections.css?v=20260909f">
     <link rel="stylesheet" href="professional-previews.css?v=20260910c">
     <link rel="stylesheet" href="professional-footer.css?v=20260909f">
     <link rel="stylesheet" href="professional-dashboard.css?v=20260910b">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Manrope:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'">
 </head>
 <body>
     <script>window.portfolioMode.attachBody();</script>
     <div class="professional-intro" id="professionalIntro" aria-hidden="true" hidden>
-        <span class="logo-monogram"><img src="images/loader-logo.png" alt="" width="52" height="52"></span>
-        <span>Hitesh Joshi</span>
+        <div class="professional-intro-brand">
+            <span class="logo-monogram"><img src="images/loader-logo.png" alt="" width="64" height="64"></span>
+            <span class="professional-intro-name">Hitesh Joshi</span>
+            <span class="professional-intro-role">Software Engineer</span>
+            <span class="professional-intro-rule"></span>
+        </div>
     </div>
-    <script src="professional-intro.js?v=20260909d"></script>
+    <script src="professional-intro.js?v=20261229a"></script>
     <!-- Custom Cursor -->
     <div class="cursor"></div>
     <div class="cursor-follower"></div>
@@ -81,15 +83,12 @@
     <!-- Shader Background -->
     <canvas id="shaderCanvas"></canvas>
 
-    <!-- Typing Game Modal -->
-    <div id="typingGame" class="game-modal"></div>
-
     <!-- Loading Screen -->
     <div id="loader" class="loader">
         <canvas id="loaderCanvas" class="loader-canvas"></canvas>
         <div class="loader-skip-hint">Click to skip</div>
     </div>
-    <script type="text/plain" data-portfolio-group="dark" data-src="loader-animation.js?v=20260910b"></script>
+    <script type="text/plain" data-portfolio-group="dark" data-src="loader-animation.js?v=20261231a"></script>
 
     <!-- Command Palette -->
     <div id="commandPalette" class="command-palette">
@@ -122,11 +121,14 @@
             </ul>
             <div class="nav-controls">
                 <button class="theme-toggle" id="themeToggle" title="Switch portfolio view" aria-label="Switch portfolio view">
-                    <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>
+                    <i class="fas fa-palette" aria-hidden="true"></i>
                 </button>
                 <button class="cmd-btn" title="Command Palette (Ctrl+K)">
                     <i class="fas fa-terminal"></i>
                 </button>
+                <a class="world-btn tools-btn" href="tools/" title="Tools, AI, news and games" aria-label="Tools, AI, news and games">
+                    <i class="fas fa-shapes" aria-hidden="true"></i>
+                </a>
                 <button class="world-btn" id="enterWorld" title="Enter 3D Room">
                     <i class="fas fa-vr-cardboard"></i>
                 </button>
@@ -161,7 +163,7 @@
         <div class="hero-content">
             <div class="professional-only intro-visual">
                 <figure class="intro-portrait">
-                    <img src="images/hitesh-1.png" alt="Hitesh Joshi" width="500" height="500" decoding="async" fetchpriority="high">
+                    <img src="images/hitesh-1.webp" alt="Hitesh Joshi" width="500" height="500" decoding="async" fetchpriority="high">
                 </figure>
             </div>
             <div class="professional-only intro-context">
@@ -242,8 +244,8 @@
                     <div class="image-wrapper glass-effect">
                         <div class="profile-img">
                             <div class="holographic-border"></div>
-                            <img src="images/hitesh-1.png" alt="Hitesh Joshi" class="profile-image active">
-                            <img src="images/hitesh-2.png" alt="Hitesh Joshi" class="profile-image">
+                            <img src="images/hitesh-1.webp" alt="Hitesh Joshi" class="profile-image active">
+                            <img src="images/hitesh-2.webp" alt="Hitesh Joshi" class="profile-image" width="500" height="500" loading="lazy" decoding="async">
                         </div>
                         <div class="floating-icons">
                             <i class="fab fa-html5"></i>
@@ -374,10 +376,10 @@
                 <!-- Project 1 -->
                 <div class="project-card glass-effect" data-tilt data-project="digit-recognition" data-category="ai" data-project-kind="Machine learning">
                     <div class="project-image project-carousel">
-                        <img src="images/projects/digit-recognition-1.jpg" alt="Digit Recognition 1" class="carousel-image active" loading="lazy">
-                        <img src="images/projects/digit-recognition-2.jpg" alt="Digit Recognition 2" class="carousel-image" loading="lazy">
-                        <img src="images/projects/digit-recognition-3.jpg" alt="Digit Recognition 3" class="carousel-image" loading="lazy">
-                        <img src="images/projects/digit-recognition-4.jpg" alt="Digit Recognition 4" class="carousel-image" loading="lazy">
+                        <img src="images/projects/digit-recognition-1.webp" alt="Digit Recognition 1" class="carousel-image active" loading="lazy">
+                        <img src="images/projects/digit-recognition-2.webp" alt="Digit Recognition 2" class="carousel-image" loading="lazy">
+                        <img src="images/projects/digit-recognition-3.webp" alt="Digit Recognition 3" class="carousel-image" loading="lazy">
+                        <img src="images/projects/digit-recognition-4.webp" alt="Digit Recognition 4" class="carousel-image" loading="lazy">
                         <div class="carousel-indicators">
                             <span class="indicator active" data-index="0"></span>
                             <span class="indicator" data-index="1"></span>
@@ -407,10 +409,10 @@
                 <!-- Project 2 -->
                 <div class="project-card glass-effect" data-tilt data-project="dtoy" data-category="immersive" data-project-kind="Award-winning project">
                     <div class="project-image project-carousel">
-                        <img src="images/projects/dtoy-vr-1.jpg" alt="DTOY VR 1" class="carousel-image active" loading="lazy">
-                        <img src="images/projects/dtoy-vr-2.jpg" alt="DTOY VR 2" class="carousel-image" loading="lazy">
-                        <img src="images/projects/dtoy-vr-3.jpg" alt="DTOY VR 3" class="carousel-image" loading="lazy">
-                        <img src="images/projects/dtoy-vr-4.jpg" alt="DTOY VR 4" class="carousel-image" loading="lazy">
+                        <img src="images/projects/dtoy-vr-1.webp" alt="DTOY VR 1" class="carousel-image active" loading="lazy">
+                        <img src="images/projects/dtoy-vr-2.webp" alt="DTOY VR 2" class="carousel-image" loading="lazy">
+                        <img src="images/projects/dtoy-vr-3.webp" alt="DTOY VR 3" class="carousel-image" loading="lazy">
+                        <img src="images/projects/dtoy-vr-4.webp" alt="DTOY VR 4" class="carousel-image" loading="lazy">
                         <div class="carousel-indicators">
                             <span class="indicator active" data-index="0"></span>
                             <span class="indicator" data-index="1"></span>
@@ -440,10 +442,10 @@
                 <!-- Project 3 -->
                 <div class="project-card glass-effect" data-tilt data-project="virtual-meetup" data-category="immersive" data-project-kind="Virtual collaboration">
                     <div class="project-image project-carousel">
-                        <img src="images/projects/virtual-meetup-1.jpg" alt="Virtual Meetup 1" class="carousel-image active" loading="lazy">
-                        <img src="images/projects/virtual-meetup-2.jpg" alt="Virtual Meetup 2" class="carousel-image" loading="lazy">
-                        <img src="images/projects/virtual-meetup-3.jpg" alt="Virtual Meetup 3" class="carousel-image" loading="lazy">
-                        <img src="images/projects/virtual-meetup-4.jpg" alt="Virtual Meetup 4" class="carousel-image" loading="lazy">
+                        <img src="images/projects/virtual-meetup-1.webp" alt="Virtual Meetup 1" class="carousel-image active" loading="lazy">
+                        <img src="images/projects/virtual-meetup-2.webp" alt="Virtual Meetup 2" class="carousel-image" loading="lazy">
+                        <img src="images/projects/virtual-meetup-3.webp" alt="Virtual Meetup 3" class="carousel-image" loading="lazy">
+                        <img src="images/projects/virtual-meetup-4.webp" alt="Virtual Meetup 4" class="carousel-image" loading="lazy">
                         <div class="carousel-indicators">
                             <span class="indicator active" data-index="0"></span>
                             <span class="indicator" data-index="1"></span>
@@ -473,10 +475,10 @@
                 <!-- Project 4 -->
                 <div class="project-card glass-effect" data-tilt data-project="parkspot" data-category="web" data-project-kind="Full-stack application" data-preview-viewport="desktop">
                     <div class="project-image project-carousel">
-                        <img src="images/projects/parkspot-1.jpg" alt="ParkSpot 1" class="carousel-image active" loading="lazy">
-                        <img src="images/projects/parkspot-2.jpg" alt="ParkSpot 2" class="carousel-image" loading="lazy">
-                        <img src="images/projects/parkspot-3.jpg" alt="ParkSpot 3" class="carousel-image" loading="lazy">
-                        <img src="images/projects/parkspot-4.jpg" alt="ParkSpot 4" class="carousel-image" loading="lazy">
+                        <img src="images/projects/parkspot-1.webp" alt="ParkSpot 1" class="carousel-image active" loading="lazy">
+                        <img src="images/projects/parkspot-2.webp" alt="ParkSpot 2" class="carousel-image" loading="lazy">
+                        <img src="images/projects/parkspot-3.webp" alt="ParkSpot 3" class="carousel-image" loading="lazy">
+                        <img src="images/projects/parkspot-4.webp" alt="ParkSpot 4" class="carousel-image" loading="lazy">
                         <div class="carousel-indicators">
                             <span class="indicator active" data-index="0"></span>
                             <span class="indicator" data-index="1"></span>
@@ -507,13 +509,13 @@
                 <!-- Project 5 -->
                 <div class="project-card glass-effect" data-tilt data-project="portfolio" data-category="web" data-project-kind="Interactive web experience" data-repository="https://github.com/Hitesh-Joshi15/Portfolio">
                     <figure class="professional-only project-preview">
-                        <img src="images/projects/professional/portfolio-dark.png" alt="The interactive portfolio in dark mode, with the developer introduction and Three.js scene" width="1440" height="900" loading="lazy" decoding="async">
+                        <img src="images/projects/professional/portfolio-dark.webp" alt="The interactive portfolio in dark mode, with the developer introduction and Three.js scene" width="1440" height="900" loading="lazy" decoding="async">
                     </figure>
                     <div class="project-image project-carousel">
-                        <img src="images/projects/portfolio-1.jpg" alt="Portfolio 1" class="carousel-image active" loading="lazy">
-                        <img src="images/projects/portfolio-2.jpg" alt="Portfolio 2" class="carousel-image" loading="lazy">
-                        <img src="images/projects/portfolio-3.jpg" alt="Portfolio 3" class="carousel-image" loading="lazy">
-                        <img src="images/projects/portfolio-4.jpg" alt="Portfolio 4" class="carousel-image" loading="lazy">
+                        <img src="images/projects/portfolio-1.webp" alt="Portfolio 1" class="carousel-image active" loading="lazy">
+                        <img src="images/projects/portfolio-2.webp" alt="Portfolio 2" class="carousel-image" loading="lazy">
+                        <img src="images/projects/portfolio-3.webp" alt="Portfolio 3" class="carousel-image" loading="lazy">
+                        <img src="images/projects/portfolio-4.webp" alt="Portfolio 4" class="carousel-image" loading="lazy">
                         <div class="carousel-indicators">
                             <span class="indicator active" data-index="0"></span>
                             <span class="indicator" data-index="1"></span>
@@ -544,10 +546,10 @@
                 <!-- Project 6 -->
                 <div class="project-card glass-effect" data-tilt data-project="e-commerce" data-category="web" data-project-kind="Frontend learning project">
                     <div class="project-image project-carousel">
-                        <img src="images/projects/e-commerce-1.jpg" alt="E-Commerce 1" class="carousel-image active" loading="lazy">
-                        <img src="images/projects/e-commerce-2.jpg" alt="E-Commerce 2" class="carousel-image" loading="lazy">
-                        <img src="images/projects/e-commerce-3.jpg" alt="E-Commerce 3" class="carousel-image" loading="lazy">
-                        <img src="images/projects/e-commerce-4.jpg" alt="E-Commerce 4" class="carousel-image" loading="lazy">
+                        <img src="images/projects/e-commerce-1.webp" alt="E-Commerce 1" class="carousel-image active" loading="lazy">
+                        <img src="images/projects/e-commerce-2.webp" alt="E-Commerce 2" class="carousel-image" loading="lazy">
+                        <img src="images/projects/e-commerce-3.webp" alt="E-Commerce 3" class="carousel-image" loading="lazy">
+                        <img src="images/projects/e-commerce-4.webp" alt="E-Commerce 4" class="carousel-image" loading="lazy">
                         <div class="carousel-indicators">
                             <span class="indicator active" data-index="0"></span>
                             <span class="indicator" data-index="1"></span>
@@ -1060,7 +1062,7 @@
                     </div>
                     <div class="contact-card glass-effect qr-card">
                         <div class="qr-code">
-                            <img src="images/qr-code.png" alt="Scan QR Code for vCard" loading="lazy" style="width: 100%; height: 100%; object-fit: contain; border-radius: 10px;">
+                            <img src="images/qr-code.webp" alt="Scan QR Code for vCard" loading="lazy" style="width: 100%; height: 100%; object-fit: contain; border-radius: 10px;">
                         </div>
                         <p>Scan for vCard</p>
                         <a href="contact.vcf" download="Hitesh_Joshi_Contact.vcf" class="download-vcard" style="margin-top: 8px; font-size: 0.9rem; color: var(--primary-color); text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
@@ -1088,7 +1090,7 @@
                     </div>
                     <div class="form-group">
                         <label for="message">Message</label>
-                        <textarea id="message" name="message" rows="5" required maxlength="5000"></textarea>
+                        <textarea id="message" name="message" rows="5" required minlength="10" maxlength="5000"></textarea>
                         <span class="input-focus"></span>
                     </div>
                     <button type="submit" class="btn btn-primary" id="contactSubmit">
@@ -1140,9 +1142,8 @@
                     <p id="browserAppearanceMessage"></p>
                     <button type="button" id="useSiteDarkMode">Use Creative view</button>
                 </div>
-                <div class="professional-only professional-extras">
-                    <button type="button" id="openGames"><i class="fas fa-gamepad" aria-hidden="true"></i> Developer games <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
-                    <p id="gamesLoadStatus" role="status" aria-live="polite"></p>
+                <div class="professional-extras">
+                    <a href="tools/games.html" id="openGames"><i class="fas fa-gamepad" aria-hidden="true"></i> Developer games <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                 </div>
                 <p>&copy; 2026 Hitesh Joshi. Rendering ideas into immersive experiences.</p>
             </div>
@@ -1150,45 +1151,34 @@
     </footer>
 
     <!-- Optional groups are loaded in order by portfolio-mode.js. -->
-    <script type="text/plain" data-portfolio-group="three" data-src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script type="text/plain" data-portfolio-group="three" data-src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-    <script type="text/plain" data-portfolio-group="three" data-src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
-    <script type="text/plain" data-portfolio-group="three" data-src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
-    <script type="text/plain" data-portfolio-group="character" data-script-type="module" data-src="professional-character.js?v=20260910b"></script>
-    <script type="text/plain" data-portfolio-group="charts" data-src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
-    
-    <!-- Firebase SDKs -->
-    <script type="text/plain" data-portfolio-group="games" data-src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script type="text/plain" data-portfolio-group="games" data-src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-    <script type="text/plain" data-portfolio-group="games" data-src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script type="text/plain" data-portfolio-group="games" data-src="firebase-config.js"></script>
+    <script type="text/plain" data-portfolio-group="three" data-src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" data-integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+    <script type="text/plain" data-portfolio-group="three" data-src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" data-integrity="sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E" crossorigin="anonymous"></script>
+    <script type="text/plain" data-portfolio-group="three" data-src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js" data-integrity="sha384-DT0Ls0mO7JmjTnT+oBuMhEJzYJO1zUqzuuMXNdnOmOQRIpN2BgSjvBV/j50NngIT" crossorigin="anonymous"></script>
+    <script type="text/plain" data-portfolio-group="three" data-src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js" data-integrity="sha384-2p/UEtsvNhL+wOAYuEC0nPIxmadBIxZnUrgBcwTle8Ur/abmFqGeiNvkFDHGocOM" crossorigin="anonymous"></script>
+    <script type="text/plain" data-portfolio-group="character" data-script-type="module" data-src="professional-character.js?v=20261231a"></script>
+    <script type="text/plain" data-portfolio-group="charts" data-src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js" data-integrity="sha384-9MhbyIRcBVQiiC7FSd7T38oJNj2Zh+EfxS7/vjhBi4OOT78NlHSnzM31EZRWR1LZ" crossorigin="anonymous"></script>
     
     <script type="text/plain" data-portfolio-group="dark" data-src="shader-background.js?v=20260909a"></script>
     <script type="text/plain" data-portfolio-group="dark" data-src="particles.js?v=20260909a"></script>
     <script defer src="cursor.js?v=20260910b"></script>
-    <script type="text/plain" data-portfolio-group="dark" data-src="sound-system.js?v=20260909a"></script>
     <script defer src="experience-data.js?v=20260909e"></script>
-    <script defer src="timeline.js?v=20260909c"></script>
+    <script defer src="timeline.js?v=20261231a"></script>
     <script type="text/plain" data-portfolio-group="dark" data-src="three-scene.js?v=20260909a"></script>
-    <script type="text/plain" data-portfolio-group="games" data-src="highscore-manager.js"></script>
-    <script type="text/plain" data-portfolio-group="games" data-src="quiz-questions.js?v=20260910b"></script>
-    <script type="text/plain" data-portfolio-group="games" data-src="terminal-tasks.js"></script>
-    <script type="text/plain" data-portfolio-group="games" data-src="sql-cases.js"></script>
-    <script type="text/plain" data-portfolio-group="games" data-src="css-targets.js"></script>
-    <script type="text/plain" data-portfolio-group="games" data-src="word-tetris.js"></script>
-    <script type="text/plain" data-portfolio-group="games" data-src="typing-game.js?v=20260910b"></script>
     <script defer src="certifications.js"></script>
     <script defer src="skills-data.js?v=20260910b"></script>
     <script defer src="professional-sections.js?v=20260910b"></script>
-    <script defer src="professional.js?v=20260910a"></script>
+    <script defer src="professional.js?v=20261231b"></script>
     <script defer src="professional-previews.js?v=20260910c"></script>
     <script defer src="professional-appearance.js?v=20260909d"></script>
-    <script defer src="script.js?v=20260910b"></script>
-    <script defer src="contact-form.js?v=20260909c"></script>
+    <script defer src="ui-sounds.js?v=20261231c"></script>
+    <script defer src="script.js?v=20261231b"></script>
+    <script defer src="contact-form.js?v=20261231a"></script>
     <script type="text/plain" data-portfolio-group="dark" data-src="text-repel.js?v=20260909a"></script>
     <script type="text/plain" data-portfolio-group="dark" data-src="qr-tree.js?v=20260909a"></script>
-    <script type="text/plain" data-portfolio-group="dark" data-script-type="module" data-src="philosophy-section.js?v=20260909a"></script>
+    <script type="text/plain" data-portfolio-group="dark" data-script-type="module" data-src="philosophy-section.js?v=20261231a"></script>
     <script type="text/plain" data-portfolio-group="dark" data-src="project-text-effects.js?v=20260909a"></script>
+
+    <script type="module" src="chat-widget.js?v=20261229a"></script>
 
     <!-- 3D Room Mode lives on its own screen (world.html) -->
     <script>

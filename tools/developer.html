@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Developer Tools: JSON, Regex, Diff, QR, Passwords | Hitesh Joshi</title>
+    <meta name="description" content="Free developer tools that run in your browser: JSON, CSV and YAML converter, formatter, regex tester, text diff, Markdown editor, QR codes, password generator and code to image.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/developer.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Free Developer Tools | Hitesh Joshi">
+    <meta property="og:description" content="Converters, formatters, regex, diff, QR and password tools that run on your device.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/developer.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Developer</nav>
+        <h1>Developer tools</h1>
+        <p class="t-lead">Convert and format data, test regular expressions, compare text, write Markdown, make or scan QR codes, generate passwords and turn code into images. Nothing leaves your browser.</p>
+
+        <div class="t-grid">
+            <a class="t-tool-card" href="formatter.html">
+                <i class="fas fa-code" aria-hidden="true"></i>
+                <strong>SQL &amp; JSON formatter</strong>
+                <span>Beautify, minify and validate JSON. Format SQL for 10+ dialects.</span>
+            </a>
+            <a class="t-tool-card" href="data-converter.html">
+                <i class="fas fa-right-left" aria-hidden="true"></i>
+                <strong>JSON, CSV &amp; YAML converter</strong>
+                <span>Convert between JSON, CSV/TSV and YAML, with flattening, delimiter detection and clear errors.</span>
+            </a>
+            <a class="t-tool-card" href="regex-tester.html">
+                <i class="fas fa-asterisk" aria-hidden="true"></i>
+                <strong>Regex tester</strong>
+                <span>Test JavaScript regex live: highlighted matches, groups, replace preview and a cheat sheet.</span>
+            </a>
+            <a class="t-tool-card" href="text-diff.html">
+                <i class="fas fa-code-compare" aria-hidden="true"></i>
+                <strong>Text diff checker</strong>
+                <span>Compare two texts by line, word or character with side-by-side or inline highlights.</span>
+            </a>
+            <a class="t-tool-card" href="markdown-preview.html">
+                <i class="fas fa-hashtag" aria-hidden="true"></i>
+                <strong>Markdown editor</strong>
+                <span>Write Markdown with a live, sanitised preview, then copy the HTML or download .md or .html.</span>
+            </a>
+            <a class="t-tool-card" href="code-to-image.html">
+                <i class="fas fa-laptop-code" aria-hidden="true"></i>
+                <strong>Code to image</strong>
+                <span>Turn code into a polished screenshot with themes and backgrounds. Download PNG or SVG.</span>
+            </a>
+            <a class="t-tool-card" href="qr-generator.html">
+                <i class="fas fa-qrcode" aria-hidden="true"></i>
+                <strong>QR code generator</strong>
+                <span>Links, text, Wi-Fi logins, contacts and more. Download PNG or SVG.</span>
+            </a>
+            <a class="t-tool-card" href="qr-scanner.html">
+                <i class="fas fa-camera" aria-hidden="true"></i>
+                <strong>QR code scanner</strong>
+                <span>Scan QR codes from your camera or an image and see what they hold before you open anything.</span>
+            </a>
+            <a class="t-tool-card" href="password-generator.html">
+                <i class="fas fa-key" aria-hidden="true"></i>
+                <strong>Password generator</strong>
+                <span>Strong random passwords, passphrases and PINs with an entropy meter. Nothing is stored.</span>
+            </a>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Open-source libraries do the heavy lifting; your data stays on your device.</span>
+            <a href="../index.html#contact">Suggest a tool</a>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initPage } from './js/common.js';
+        initPage();
+    </script>
+</body>
+</html>

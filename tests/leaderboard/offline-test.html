@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Leaderboard offline test</title>
+    <link rel="stylesheet" href="../../styles.css">
+    <style>
+        body { margin: 16px; font: 14px/1.45 system-ui, sans-serif; background: #10131a; color: #dde3ee; }
+        h1 { font-size: 18px; }
+        table { border-collapse: collapse; margin: 12px 0; }
+        th, td { border: 1px solid #39414f; padding: 3px 9px; text-align: left; }
+        .ok { color: #6fd08c; } .fail { color: #ff7b7b; } .note { color: #e3c16f; }
+        #sandbox { position: absolute; left: -9999px; width: 480px; }
+    </style>
+</head>
+<body>
+    <h1>Leaderboard offline test</h1>
+    <p>Runs the real <code>highscore-manager.js</code> against <code>records.json</code> served by a fake Firestore. Nothing is sent anywhere.</p>
+    <pre id="summary">running…</pre>
+    <table id="games"></table>
+    <pre id="problems"></pre>
+    <div id="sandbox"></div>
+    <script src="../../highscore-manager.js"></script>
+    <script>
+    (async () => {
+        const failures = [], notes = [];
+        let checks = 0;
+        const check = (ok, msg) => { checks++; if (!ok) failures.push(msg); };
+        const sleep = ms => new Promise(r => setTimeout(r, ms));
+        const LOWER = new Set(['memoryGame', 'reactionGame', 'fridayDeploy']);
+        // Same labels the games pass to HighScoreManager (word-tetris.js, games/tic-tac-overflow.js).
+        const VARIANTS = {
+            wordTetris: ['Normal · Infinite', 'Normal · Timed', 'Hard · Infinite', 'Hard · Timed'],
+            ticTacOverflow: ['Overflow', 'Slide'].flatMap(rule => ['Easy', 'Medium', 'Hard'].map(d => `${rule} · ${d}`))
+        };
+        const managerFor = game => new HighScoreManager(game, LOWER.has(game) ? 'lower' : 'higher', VARIANTS[game] ? { variants: VARIANTS[game] } : {});
+        const result = { checks: 0, failures, notes, games: {}, missingData: false };
+
+        // ---- 1. name filter: common Indian names must pass, abuse must still be caught ----
+        const probe = new HighScoreManager('snake');
+        for (const name of ['Harshit Agarwal', 'Akshita Rao', 'Kshitij Patil', 'Ishita Sen', 'Nishita Shah', 'Poornima Iyer', 'Manish Tiwari', 'Ashish Nehra', 'Nishant Kumar', 'Rishabh Pant', 'Shivam Dube', 'Kirandeep Kaur', 'Sandeep Singh', 'Virendra Sehwag']) {
+            check(probe._displayName(name) === name, `name filter rejects a normal name: ${name}`);
+        }
+        for (const name of ['shit', 'sh1t', 'Sh!t', 'f*ck', 'f.u.c.k', 'fuck', 'madarchod', 'bhenchod', 'bakchod', 'gandu', 'bitch', 'Harshit Shit', 'Ish it', '<b>x</b>']) {
+            check(name.startsWith('<') ? !probe._displayName(name).includes('<') : probe._displayName(name) === 'Anonymous', `name filter lets through: ${name}`);
+        }
+
+        // ---- 2. data ----
+        let data, players;
+        try {
+            const [recordsRes, playersRes] = await Promise.all([fetch('records.json'), fetch('players.json')]);
+            if (!recordsRes.ok || !playersRes.ok) throw new Error('missing');
+            data = await recordsRes.json();
+            players = await playersRes.json();
+        } catch {
+            result.missingData = true;
+            failures.push('records.json / players.json not found. Run: node tests/leaderboard/generate-test-data.mjs');
+        }
+
+        if (data) {
+            const { records, meta } = data;
+            const byGame = {};
+            for (const r of records) (byGame[r.game] ||= []).push(r);
+            check(Object.keys(byGame).length === 18, `expected 18 games, found ${Object.keys(byGame).length}`);
+
+            // Fake Firestore with the only query shape the manager uses. Ties order by doc id in the
+            // same direction as the sort, as Firestore does.
+            window.firebaseDB = {
+                collection: () => ({
+                    doc: game => ({
+                        collection: () => {
+                            let dir = 'asc', n = Infinity;
+                            const q = {
+                                orderBy: (_field, d) => { dir = d; return q; },
+                                limit: k => { n = k; return q; },
+                                get: async () => {
+                                    const sign = dir === 'asc' ? 1 : -1;
+                                    const docs = [...(byGame[game] || [])]
+                                        .sort((a, b) => sign * (a.data.score - b.data.score) || sign * (a.id < b.id ? -1 : 1))
+                                        .slice(0, n)
+                                        .map(r => ({ id: r.id, data: () => ({ ...r.data, timestamp: { toDate: () => new Date(r.data.timestamp) } }) }));
+                                    return { empty: !docs.length, docs, forEach: cb => docs.forEach(cb) };
+                                }
+                            };
+                            return q;
+                        }
+                    })
+                })
+            };
+
+            // identities: one userId <-> one name, consistent across games
+            const nameOf = new Map(), idOf = new Map();
+            for (const r of records) {
+                const { userId, playerName } = r.data;
+                check(!nameOf.has(userId) || nameOf.get(userId) === playerName, `${userId} uses two names`);
+                check(!idOf.has(playerName) || idOf.get(playerName) === userId, `${playerName} uses two userIds`);
+                nameOf.set(userId, playerName); idOf.set(playerName, userId);
+            }
+            check(nameOf.size === 50, `expected 50 players, found ${nameOf.size}`);
+            check(records.every(r => r.data.gameVersion === meta.marker.gameVersion && r.data.userId.startsWith(meta.marker.userIdPrefix) && r.id.startsWith(meta.marker.docIdPrefix)), 'a record is missing its test marker');
+            const days = new Set(records.map(r => r.data.timestamp.slice(0, 10)));
+            check(days.size >= 25, `timestamps only cover ${days.size} days`);
+            check(records.every(r => Date.parse(r.data.timestamp) <= Date.now()), 'a timestamp is in the future');
+
+            // skill tiers should show up in the rankings
+            const tierOf = new Map(players.map(p => [p.id, p.tier]));
+            const sums = {};
+            for (const [game, rows] of Object.entries(byGame)) {
+                const order = [...rows].sort((a, b) => LOWER.has(game) ? a.data.score - b.data.score : b.data.score - a.data.score);
+                order.forEach((r, i) => {
+                    const t = (sums[tierOf.get(r.data.userId)] ||= { total: 0, n: 0 });
+                    t.total += i / Math.max(1, order.length - 1); t.n++;
+                });
+            }
+            const avg = t => sums[t].total / sums[t].n;
+            check(avg('top') < avg('skilled') && avg('skilled') < avg('average') && avg('average') < avg('beginner'),
+                `tiers do not rank in order (top ${avg('top').toFixed(2)}, skilled ${avg('skilled').toFixed(2)}, average ${avg('average').toFixed(2)}, beginner ${avg('beginner').toFixed(2)})`);
+
+            // ---- 3. per-game sorting, ranking, display, windows ----
+            const sandbox = document.getElementById('sandbox');
+            for (const [game, rows] of Object.entries(byGame)) {
+                const lower = LOWER.has(game);
+                const variants = VARIANTS[game] || null;
+                const mgr = managerFor(game);
+                const windowSize = variants ? 50 : 10;
+                const best = rows.map(r => r.data.score).sort((a, b) => lower ? a - b : b - a);
+                check(new Set(best).size >= 5, `${game}: scores barely vary`);
+
+                const top = await mgr.getTop10Scores(windowSize);
+                check(top.length === Math.min(windowSize, rows.length), `${game}: fetched ${top.length} rows`);
+                check(top.every((s, i) => s.score === best[i]), `${game}: the fetched rows are not the best ${windowSize} in order`);
+
+                // window / paging: a wider query must extend the narrower one without reordering
+                const deep = await mgr.getTop10Scores(50);
+                const pages = [];
+                for (let i = 0; i < deep.length; i += 10) pages.push(deep.slice(i, i + 10));
+                check(pages.flat().length === new Set(pages.flat().map(s => s.id)).size, `${game}: a row appears on two pages`);
+                check(pages.flat().every((s, i) => s.score === best[i]), `${game}: pages are not one continuous ranking`);
+                check((await mgr.getTop10Scores(10)).every((s, i) => s.id === deep[i].id), `${game}: top 10 is not the start of top 50`);
+
+                if (!variants) {
+                    sandbox.innerHTML = mgr._renderRows(top, null);
+                    const items = [...sandbox.querySelectorAll('.leaderboard-item')];
+                    check(items.length === top.length, `${game}: rendered ${items.length} rows`);
+                    items.forEach((el, i) => {
+                        const wantRank = ['🥇', '🥈', '🥉'][i] || String(i + 1);
+                        check(el.querySelector('.leaderboard-rank').textContent.trim() === wantRank, `${game} row ${i + 1}: rank shows "${el.querySelector('.leaderboard-rank').textContent.trim()}"`);
+                        check(el.querySelector('.leaderboard-score').textContent.trim() === String(top[i].score), `${game} row ${i + 1}: score text`);
+                        check(el.querySelector('.player-name').textContent.trim() === top[i].playerName, `${game} row ${i + 1}: name shows "${el.querySelector('.player-name').textContent.trim()}"`);
+                        check(el.querySelector('.player-date').textContent.trim() === top[i].date, `${game} row ${i + 1}: date text`);
+                        check(el.classList.contains('top-three') === (i < 3), `${game} row ${i + 1}: top-three styling`);
+                    });
+                } else {
+                    sandbox.innerHTML = mgr._renderGroupedList(top, null);
+                    const titles = [...sandbox.querySelectorAll('.leaderboard-section-title')].map(e => e.textContent.trim());
+                    const lists = [...sandbox.querySelectorAll('.leaderboard-list')];
+                    const covered = rows.length <= windowSize;
+                    if (!covered) notes.push(`${game}: ${rows.length} rows but the board only reads the top ${windowSize}, so a weaker category can be clipped`);
+                    variants.forEach(v => {
+                        const truth = rows.filter(r => r.data.variant === v).map(r => r.data.score).sort((a, b) => lower ? a - b : b - a).slice(0, 5);
+                        const at = titles.indexOf(v);
+                        if (truth.length === 0) check(at === -1, `${game}: section "${v}" should not be shown`);
+                        else if (covered) check(at !== -1, `${game}: section "${v}" missing`);
+                        if (at === -1) return;
+                        const shown = [...lists[at].querySelectorAll('.leaderboard-item')];
+                        check(shown.length <= 5, `${game} ${v}: ${shown.length} rows shown`);
+                        if (covered) check(shown.map(el => Number(el.querySelector('.leaderboard-score').textContent)).join() === truth.join(), `${game} ${v}: top 5 differs from the data`);
+                        shown.forEach((el, i) => {
+                            const wantRank = ['🥇', '🥈', '🥉'][i] || String(i + 1);
+                            check(el.querySelector('.leaderboard-rank').textContent.trim() === wantRank, `${game} ${v} row ${i + 1}: rank`);
+                            check(el.querySelector('.player-variant').textContent.trim() === v, `${game} ${v} row ${i + 1}: variant chip`);
+                            check(!el.querySelector('.player-name').textContent.startsWith('Anonymous'), `${game} ${v} row ${i + 1}: name hidden`);
+                        });
+                    });
+                }
+                result.games[game] = { rows: rows.length, players: new Set(rows.map(r => r.data.userId)).size, first: `${top[0].playerName} (${top[0].score})`, tenth: top[Math.min(9, top.length - 1)].score };
+            }
+
+            // ---- 4. the real modal, end to end ----
+            for (const [game, expectRows] of [['snake', 10], ['ticTacOverflow', null]]) {
+                const mgr = managerFor(game);
+                await mgr.showLeaderboard();
+                await sleep(800);
+                const modal = document.getElementById('leaderboardModal');
+                check(!!modal, `${game}: modal did not open`);
+                if (modal) {
+                    const shown = modal.querySelectorAll('.leaderboard-item').length;
+                    const want = expectRows ?? VARIANTS[game].reduce((n, v) => n + Math.min(5, byGame[game].filter(r => r.data.variant === v).length), 0);
+                    check(shown === want, `${game}: modal shows ${shown} rows, expected ${want}`);
+                    check(modal.querySelector('.leaderboard-game-title').textContent.trim() === mgr.getGameDisplayName(), `${game}: modal title`);
+                    modal.remove();
+                }
+            }
+        }
+
+        result.checks = checks;
+        window.__lbResult = result;
+        document.title = failures.length ? 'FAIL' : 'PASS';
+        document.getElementById('summary').innerHTML = `<span class="${failures.length ? 'fail' : 'ok'}">${failures.length ? 'FAIL' : 'PASS'}</span> — ${checks} checks, ${failures.length} failed`;
+        const head = '<tr><th>Game</th><th>Rows</th><th>Players</th><th>#1</th><th>10th</th></tr>';
+        document.getElementById('games').innerHTML = head + Object.entries(result.games).map(([g, v]) => `<tr><td>${g}</td><td>${v.rows}</td><td>${v.players}</td><td>${v.first}</td><td>${v.tenth}</td></tr>`).join('');
+        document.getElementById('problems').innerHTML = failures.map(f => `<span class="fail">✗ ${f.replace(/</g, '&lt;')}</span>`).concat(notes.map(n => `<span class="note">• ${n}</span>`)).join('\n');
+    })();
+    </script>
+</body>
+</html>

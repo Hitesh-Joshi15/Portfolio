@@ -1,6 +1,6 @@
 // ===================================
 // CSS BATTLE — TARGET BANK
-// Used by CSSBattle (typing-game.js). Loaded before it in index.html.
+// Used by CSSBattle (games/css-battle.js). GameHub loads it just before that file.
 //
 // Shape: { tier, title, brief, html, hint }
 // - tier: 1 easy (25 marks) | 2 medium (35) | 3 hard (40); each game deals

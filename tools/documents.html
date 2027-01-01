@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Document Tools: PDF, OCR, Redaction, Resume Check | Hitesh Joshi</title>
+    <meta name="description" content="Free document tools that run in your browser: merge, split and compress PDFs, images to PDF, OCR, chat with a PDF, redact personal data and check a resume. No uploads.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/documents.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Free Document Tools | Hitesh Joshi">
+    <meta property="og:description" content="PDF, OCR, redaction and resume tools that run on your device. No uploads, no sign-up.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/documents.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Documents</nav>
+        <h1>Document tools</h1>
+        <p class="t-lead">Work with PDFs and other documents: combine, split and shrink them, read scans, ask questions, hide personal details and check a resume. Your files stay on your device.</p>
+
+        <div class="t-grid">
+            <a class="t-tool-card" href="pdf-tools.html">
+                <i class="fas fa-file-pdf" aria-hidden="true"></i>
+                <strong>PDF merge, split &amp; compress</strong>
+                <span>Combine PDFs, extract or split pages, and make large PDFs smaller.</span>
+            </a>
+            <a class="t-tool-card" href="image-to-pdf.html">
+                <i class="fas fa-images" aria-hidden="true"></i>
+                <strong>Images to PDF</strong>
+                <span>Turn photos or scans into one PDF, with A4/Letter pages and margins.</span>
+            </a>
+            <a class="t-tool-card" href="ocr.html">
+                <i class="fas fa-font" aria-hidden="true"></i>
+                <strong>Image to text (OCR)</strong>
+                <span>Pull editable text out of screenshots, scans and photos in 12 languages.</span>
+            </a>
+            <a class="t-tool-card" href="chat-with-pdf.html">
+                <i class="fas fa-comments" aria-hidden="true"></i>
+                <strong>Chat with your PDF</strong>
+                <span>Ask questions about a PDF, Word or text file and get the matching passages with page numbers.</span>
+                <em class="t-tag">AI</em>
+            </a>
+            <a class="t-tool-card" href="pii-redactor.html">
+                <i class="fas fa-user-shield" aria-hidden="true"></i>
+                <strong>PII redactor</strong>
+                <span>Black out names, emails, phone numbers and IDs in text, images and PDFs.</span>
+            </a>
+            <a class="t-tool-card" href="resume-checker.html">
+                <i class="fas fa-file-circle-check" aria-hidden="true"></i>
+                <strong>Resume &amp; job match</strong>
+                <span>Score a resume against a job description and see the fixes that matter most.</span>
+                <em class="t-tag">AI</em>
+            </a>
+            <a class="t-tool-card" href="markdown-preview.html">
+                <i class="fas fa-hashtag" aria-hidden="true"></i>
+                <strong>Markdown editor</strong>
+                <span>Write Markdown with a live, sanitised preview, then copy the HTML or download .md or .html.</span>
+            </a>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Open-source libraries do the heavy lifting; your data stays on your device.</span>
+            <a href="../index.html#contact">Suggest a tool</a>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initPage } from './js/common.js';
+        initPage();
+    </script>
+</body>
+</html>

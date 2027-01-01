@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Diff Checker: Compare Two Texts | Free Tools</title>
+    <meta name="description" content="Compare two texts by line, word or character. Side-by-side and inline views, ignore options and a copyable unified diff. Private, in your browser.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/text-diff.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Text Diff Checker: Compare Two Texts">
+    <meta property="og:description" content="Compare two texts by line, word or character. Runs in your browser.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/text-diff.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Text Diff Checker: Compare Two Texts">
+    <meta name="twitter:description" content="Compare two texts by line, word or character. Runs in your browser.">
+    <meta name="twitter:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+    <style>
+        .td-pane { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+        .td-pane-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+        .td-pane-head label { font-size: 0.88rem; font-weight: 700; color: var(--t-muted); }
+        .td-pane textarea { min-height: 220px; }
+        .td-pane.is-over textarea { border-color: var(--t-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-primary) 22%, transparent); }
+        .td-meta { margin: 0; font-size: 0.8rem; color: var(--t-muted); }
+        .td-checks { display: flex; flex-wrap: wrap; gap: 0 22px; }
+        .td-checks .t-check:has(input:disabled) { opacity: 0.55; }
+        .td-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+        .td-head .t-section-title { margin: 0; }
+        .td-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+        .td-stat { padding: 2px 11px; border: 1px solid var(--t-border); border-radius: 999px; font-size: 0.85rem; font-weight: 700; color: var(--t-muted); }
+        .td-stat-add { color: var(--t-success); border-color: color-mix(in srgb, var(--t-success) 55%, transparent); }
+        .td-stat-del { color: var(--t-danger); border-color: color-mix(in srgb, var(--t-danger) 55%, transparent); }
+        .td-scroll { overflow: auto; max-height: 70vh; border: 1px solid var(--t-border); border-radius: 10px; background: var(--t-surface); }
+        .td-scroll.is-plain { max-height: none; overflow: visible; border: 0; background: none; }
+        .td-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-family: var(--t-font-mono); font-size: 0.85rem; line-height: 1.5; }
+        .td-side { min-width: 640px; }
+        .td-table td { padding: 1px 8px; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .td-table col.td-c-num { width: 3.6em; }
+        .td-table col.td-c-sign { width: 2.2em; }
+        .td-table td.td-num { padding: 1px 6px; text-align: right; color: var(--t-muted); user-select: none; }
+        .td-table td.td-sign { padding: 1px 0; text-align: center; font-weight: 700; user-select: none; }
+        .td-side td:nth-child(3) { border-left: 1px solid var(--t-border); }
+        .td-table td.td-add { background: color-mix(in srgb, var(--t-success) 16%, transparent); }
+        .td-table td.td-del { background: color-mix(in srgb, var(--t-danger) 16%, transparent); }
+        .td-table td.td-empty { background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--t-border) 55%, transparent) 6px 7px); }
+        .td-fold td { padding: 6px 8px; text-align: center; background: var(--t-surface-2); }
+        .td-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .td-col { min-width: 0; border: 1px solid var(--t-border); border-radius: 10px; overflow: hidden; background: var(--t-surface); }
+        .td-col-title { padding: 6px 12px; font-size: 0.8rem; font-weight: 700; color: var(--t-muted); background: var(--t-surface-2); border-bottom: 1px solid var(--t-border); }
+        .td-text { margin: 0; padding: 12px; font-family: var(--t-font-mono); font-size: 0.88rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .td-two .td-text { max-height: 60vh; overflow: auto; }
+        .td-single { max-height: 70vh; overflow: auto; border: 1px solid var(--t-border); border-radius: 10px; background: var(--t-surface); }
+        .td-text del, .td-text ins { border-radius: 3px; text-decoration-thickness: 2px; }
+        .td-text del { background: color-mix(in srgb, var(--t-danger) 24%, transparent); text-decoration-line: line-through; }
+        .td-text ins { background: color-mix(in srgb, var(--t-success) 24%, transparent); text-decoration-line: underline; }
+        @media (max-width: 760px) { .td-two { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Text diff checker</nav>
+        <h1>Text diff checker</h1>
+        <p class="t-lead">Paste or drop two texts to see exactly what changed, by line, word or character. Switch between side-by-side and inline views, ignore case or spacing, and copy the result as a unified diff.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> Your text is compared on your device and never uploaded.</p>
+
+        <div class="t-card t-stack">
+            <div class="t-fields">
+                <div class="t-field">
+                    <label for="mode">Compare by</label>
+                    <select id="mode">
+                        <option value="line" selected>Lines</option>
+                        <option value="word">Words</option>
+                        <option value="char">Characters</option>
+                    </select>
+                </div>
+                <div class="t-field">
+                    <span class="t-label" id="viewLabel">View</span>
+                    <div class="t-chips" role="group" aria-labelledby="viewLabel">
+                        <button class="t-chip" type="button" data-view="side" aria-pressed="true">Side by side</button>
+                        <button class="t-chip" type="button" data-view="inline" aria-pressed="false">Inline</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="td-checks">
+                <label class="t-check"><input type="checkbox" id="ignoreCase"> Ignore case</label>
+                <label class="t-check"><input type="checkbox" id="ignoreWs"> Ignore whitespace</label>
+                <label class="t-check"><input type="checkbox" id="ignoreBlank"> Ignore blank lines</label>
+                <label class="t-check"><input type="checkbox" id="showAll"> Show all unchanged lines</label>
+            </div>
+            <p class="t-hint">Ignore whitespace treats repeated spaces and tabs as equal and skips leading and trailing spaces. Blank lines can only be ignored when comparing by lines.</p>
+
+            <div class="t-split">
+                <div class="td-pane" id="paneA">
+                    <div class="td-pane-head">
+                        <label for="textA">Original</label>
+                        <button class="t-btn small" type="button" data-open><i class="fas fa-folder-open" aria-hidden="true"></i> Open file</button>
+                        <input type="file" id="fileA" hidden>
+                    </div>
+                    <textarea id="textA" class="t-code" spellcheck="false" placeholder="Paste the original text here, or drop a file onto this box"></textarea>
+                    <p class="td-meta" id="metaA">Empty</p>
+                </div>
+                <div class="td-pane" id="paneB">
+                    <div class="td-pane-head">
+                        <label for="textB">Changed</label>
+                        <button class="t-btn small" type="button" data-open><i class="fas fa-folder-open" aria-hidden="true"></i> Open file</button>
+                        <input type="file" id="fileB" hidden>
+                    </div>
+                    <textarea id="textB" class="t-code" spellcheck="false" placeholder="Paste the changed text here, or drop a file onto this box"></textarea>
+                    <p class="td-meta" id="metaB">Empty</p>
+                </div>
+            </div>
+
+            <div class="t-actions">
+                <button class="t-btn" id="swap" type="button"><i class="fas fa-right-left" aria-hidden="true"></i> Swap sides</button>
+                <button class="t-btn" id="sample" type="button"><i class="fas fa-flask" aria-hidden="true"></i> Try a sample</button>
+                <button class="t-btn" id="clear" type="button"><i class="fas fa-eraser" aria-hidden="true"></i> Clear both</button>
+            </div>
+        </div>
+
+        <div class="t-card t-stack">
+            <div class="td-head">
+                <h2 class="t-section-title">Differences</h2>
+                <div class="td-stats" id="stats" aria-hidden="true"></div>
+            </div>
+            <p class="t-status" id="status" role="status" aria-live="polite"></p>
+            <div class="td-scroll" id="scroll" role="region" aria-label="Differences" tabindex="0" hidden></div>
+            <div class="t-actions">
+                <button class="t-btn primary" id="copy" type="button" disabled><i class="fas fa-copy" aria-hidden="true"></i> Copy unified diff</button>
+                <button class="t-btn" id="download" type="button" disabled><i class="fas fa-download" aria-hidden="true"></i> Download .diff</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a></span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/text-diff.js"></script>
+</body>
+</html>

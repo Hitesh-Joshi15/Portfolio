@@ -20,13 +20,18 @@
  */
 
 const firebaseConfig = {
-    apiKey: "AIzaSyBH1pO0b-UYnYueP265JpysI2irCkfXIYc",                    // Public identifier for your Firebase project
+    apiKey: "AIzaSyBH1pO0b-UYnYueP265JpysI2irCkfXIYc",                    // Public identifier for your Firebase project  // gitleaks:allow
     authDomain: "portfolio-games-1532.firebaseapp.com",  // Domain for Firebase Authentication
     projectId: "portfolio-games-1532",                   // Your Firebase project ID
     storageBucket: "portfolio-games-1532.firebasestorage.app",   // Cloud Storage bucket
     messagingSenderId: "291696452903",            // For Firebase Cloud Messaging
     appId: "1:291696452903:web:afcf8fca1cb6e08ce73502"                            // Unique identifier for this app
 };
+
+// App Check (reCAPTCHA Enterprise, score-based) proves requests come from this site.
+// The site key is public. Enforce it for Firestore and Auth in the Firebase console only after
+// this build is live and the metrics show mostly verified requests. See FIREBASE_SETUP_GUIDE.md §11.
+const APP_CHECK_SITE_KEY = '6LeLbVQuAAAAAIMQ7UjEH7osghTvILwgTUfVDAA4';    // gitleaks:allow
 
 // Initialize Firebase
 // This creates a connection between your app and Firebase servers
@@ -38,6 +43,12 @@ try {
     if (typeof firebase !== 'undefined') {
         // Initialize the Firebase app with your configuration
         firebase.initializeApp(firebaseConfig);
+
+        // App Check first, so every Firestore/Auth request carries a token (auto-refreshed).
+        // Guarded so a missing App Check script never stops the leaderboards from loading.
+        if (typeof firebase.appCheck === 'function') {
+            firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY), true);
+        }
         
         // Get a reference to the Firestore database
         // Firestore is Firebase's NoSQL database (stores JSON-like documents)
@@ -111,50 +122,8 @@ try {
  * - PostgreSQL/MySQL (requires server, more complex setup)
  */
 
-// ===================================
-// FIRESTORE SECURITY RULES
-// ===================================
-
-/*
- * After setting up Firebase, go to Firestore Database → Rules tab
- * Replace default rules with this:
- * 
- * rules_version = '2';
- * service cloud.firestore {
- *   match /databases/{database}/documents {
- *     // Leaderboard scores
- *     match /leaderboards/{gameId}/scores/{scoreId} {
- *       // Anyone can read scores (public leaderboard)
- *       allow read: if true;
- *       
- *       // Only allow creating new scores (not updating/deleting existing ones)
- *       allow create: if request.resource.data.score is number
- *                     && request.resource.data.playerName is string
- *                     && request.resource.data.playerName.size() <= 50
- *                     && request.resource.data.score >= 0
- *                     && request.resource.data.score <= 100000;
- *       
- *       // Prevent updates and deletes (scores should be immutable)
- *       allow update, delete: if false;
- *     }
- *   }
- * }
- * 
- * WHAT THESE RULES DO:
- * - ✅ Anyone can READ scores (so leaderboard works for everyone)
- * - ✅ Anyone can CREATE new scores (so players can submit scores)
- * - ❌ Nobody can UPDATE or DELETE scores (prevent cheating)
- * - ✅ Score must be a number between 0-100,000 (catch invalid data)
- * - ✅ Player name must be a string, max 50 characters (prevent spam)
- * 
- * ADVANCED SECURITY (if you want to prevent cheating):
- * - Add Firebase Authentication (require sign-in)
- * - Add server-side validation (Cloud Functions)
- * - Rate limiting (prevent spam submissions)
- * - IP-based restrictions
- * 
- * For now, these basic rules are good enough for a portfolio project!
- */
+// Firestore security rules (per-game score limits, anonymous auth, immutable scores):
+// see FIREBASE_SETUP_GUIDE.md, section 6 "Recommended Firestore Rules".
 
 // Export the database reference so other files can use it
 window.firebaseDB = db;

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text to Speech: Natural AI Voices in Your Browser, Download as WAV | Free Tools</title>
+    <meta name="description" content="Turn text, documents and PDFs into spoken audio. Natural Kokoro AI voices run in your browser and can be downloaded as a WAV file, or use instant voices already installed on your device.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/text-to-speech.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Text to Speech">
+    <meta property="og:description" content="Natural AI voices that run on your device. Listen, or download the audio as a WAV file.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/text-to-speech.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Text to speech</nav>
+        <h1>Text to speech</h1>
+        <p class="t-lead">Listen to any text, document or PDF. Natural AI voices run on your device and give you an audio file to keep, or use the instant voices that are already installed.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> No account or API key. After the one-time voice download from the Hugging Face CDN, natural voices work without sending your text anywhere. Instant voices marked "online" are the exception, see below.</p>
+
+        <div class="t-card t-stack">
+            <h2>1. Your text</h2>
+            <div class="t-field">
+                <label for="text">Text to read aloud</label>
+                <textarea id="text" rows="9" placeholder="Type or paste text here, or open a file."></textarea>
+            </div>
+            <p class="t-status" id="count" aria-live="polite"></p>
+            <div class="t-actions">
+                <button class="t-btn" id="openFile" type="button"><i class="fas fa-folder-open" aria-hidden="true"></i> Read the text from a file</button>
+                <input type="file" id="fileInput" accept=".txt,.md,.markdown,.pdf,.docx,text/plain,text/markdown,application/pdf" hidden>
+                <button class="t-btn" id="sample" type="button"><i class="fas fa-lightbulb" aria-hidden="true"></i> Try a sample</button>
+                <button class="t-btn" id="clear" type="button" disabled><i class="fas fa-eraser" aria-hidden="true"></i> Clear</button>
+            </div>
+            <p class="t-hint">Files can be .txt, .md, .pdf or .docx. They are read on this device and are not uploaded.</p>
+            <p class="t-status" id="textStatus" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="t-card t-stack">
+            <h2>2. Natural voices (Kokoro)</h2>
+            <p class="t-note">Realistic English voices from the open Kokoro model. The first time, the voice model (about 90 MB) is downloaded and your browser keeps it for next time. Speech is generated on your CPU, sentence by sentence, and can take longer than the audio itself on slower devices. You get a WAV file you can play and download.</p>
+            <div class="t-fields">
+                <div class="t-field grow">
+                    <label for="voice">Voice</label>
+                    <select id="voice"></select>
+                </div>
+                <div class="t-field grow">
+                    <label for="speed">Speed: <output id="speedValue" for="speed">1.0×</output></label>
+                    <input type="range" id="speed" min="0.6" max="1.4" step="0.05" value="1">
+                </div>
+            </div>
+            <div class="t-actions">
+                <button class="t-btn primary" id="generate" type="button"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Generate speech</button>
+                <button class="t-btn danger" id="stop" type="button" hidden><i class="fas fa-stop" aria-hidden="true"></i> Stop</button>
+            </div>
+            <div class="t-progress" id="progress" hidden><div></div></div>
+            <p class="t-status" id="status" role="status" aria-live="polite">Press "Generate speech" to start. Natural voices speak English; for other languages use the instant voices below.</p>
+            <div class="t-stack" id="result" hidden>
+                <audio id="player" class="t-audio" controls aria-label="Generated speech"></audio>
+                <p class="t-hint" id="resultInfo"></p>
+                <div class="t-actions">
+                    <button class="t-btn" id="download" type="button"><i class="fas fa-download" aria-hidden="true"></i> Download .wav</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="t-card t-stack">
+            <h2>3. Instant browser voices</h2>
+            <p class="t-note">These are the voices built into your device and browser, in any language they support. There is nothing to download and they start straight away, but the audio plays through your speakers and cannot be saved as a file. Voices marked "online" are provided by your browser's cloud service, which receives the text it reads.</p>
+            <div class="t-fields">
+                <div class="t-field grow">
+                    <label for="sysVoice">Voice</label>
+                    <select id="sysVoice" disabled></select>
+                </div>
+                <div class="t-field grow">
+                    <label for="rate">Speed: <output id="rateValue" for="rate">1.0×</output></label>
+                    <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1">
+                </div>
+                <div class="t-field grow">
+                    <label for="pitch">Pitch: <output id="pitchValue" for="pitch">1.0</output></label>
+                    <input type="range" id="pitch" min="0.5" max="1.5" step="0.1" value="1">
+                </div>
+            </div>
+            <div class="t-actions">
+                <button class="t-btn primary" id="speak" type="button" disabled><i class="fas fa-play" aria-hidden="true"></i> Speak</button>
+                <button class="t-btn" id="pause" type="button" disabled><i class="fas fa-pause" aria-hidden="true"></i> Pause</button>
+                <button class="t-btn danger" id="sysStop" type="button" disabled><i class="fas fa-stop" aria-hidden="true"></i> Stop</button>
+            </div>
+            <p class="t-status" id="sysStatus" role="status" aria-live="polite">Checking the voices on this device…</p>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Natural voices by Kokoro-82M (Apache-2.0) and kokoro-js, run with ONNX Runtime Web. Instant voices come from your browser's Web Speech API.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/text-to-speech.js"></script>
+</body>
+</html>

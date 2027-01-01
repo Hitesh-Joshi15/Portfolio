@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON and SQL Formatter, Validator and Minifier | Free Tools</title>
+    <meta name="description" content="Format, validate and minify JSON with exact error locations. Beautify SQL for PostgreSQL, MySQL, SQL Server, Oracle and more. Private, because it runs in your browser.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/formatter.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="JSON and SQL Formatter">
+    <meta property="og:description" content="Format, validate and minify JSON and SQL in your browser.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/formatter.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / JSON &amp; SQL formatter</nav>
+        <h1>JSON &amp; SQL formatter</h1>
+        <p class="t-lead">Make messy JSON and SQL readable, find the exact line of a JSON error, or minify for production.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> Runs in your browser, so it's safe for API responses and queries with real data.</p>
+
+        <div class="t-card t-stack">
+            <div class="t-tabs" role="tablist" aria-label="Language">
+                <button class="t-tab" role="tab" id="tab-json" aria-controls="panel-json" aria-selected="true" type="button">JSON</button>
+                <button class="t-tab" role="tab" id="tab-sql" aria-controls="panel-sql" aria-selected="false" type="button" tabindex="-1">SQL</button>
+            </div>
+
+            <!-- JSON -->
+            <section class="t-stack" role="tabpanel" id="panel-json" aria-labelledby="tab-json">
+                <div class="t-fields">
+                    <div class="t-field">
+                        <label for="jsonIndent">Indent</label>
+                        <select id="jsonIndent">
+                            <option value="2" selected>2 spaces</option>
+                            <option value="4">4 spaces</option>
+                            <option value="tab">Tabs</option>
+                        </select>
+                    </div>
+                    <label class="t-check"><input type="checkbox" id="jsonSort"> Sort keys A–Z</label>
+                    <div class="t-actions">
+                        <button class="t-btn primary" id="jsonFormat" type="button"><i class="fas fa-align-left" aria-hidden="true"></i> Format</button>
+                        <button class="t-btn" id="jsonMinify" type="button"><i class="fas fa-compress" aria-hidden="true"></i> Minify</button>
+                        <button class="t-btn" id="jsonValidate" type="button"><i class="fas fa-check" aria-hidden="true"></i> Validate</button>
+                    </div>
+                </div>
+                <div class="t-split">
+                    <div class="t-field">
+                        <label for="jsonInput">Input</label>
+                        <textarea id="jsonInput" class="t-code" spellcheck="false" placeholder='{"paste": "your JSON here"}'></textarea>
+                    </div>
+                    <div class="t-field">
+                        <label for="jsonOutput">Output</label>
+                        <textarea id="jsonOutput" class="t-code" spellcheck="false" readonly></textarea>
+                    </div>
+                </div>
+                <p class="t-status" id="jsonStatus" role="status" aria-live="polite"></p>
+                <div class="t-actions">
+                    <button class="t-btn" id="jsonCopy" type="button" disabled><i class="fas fa-copy" aria-hidden="true"></i> Copy output</button>
+                    <button class="t-btn" id="jsonDownload" type="button" disabled><i class="fas fa-download" aria-hidden="true"></i> Download .json</button>
+                    <button class="t-btn" id="jsonSample" type="button"><i class="fas fa-flask" aria-hidden="true"></i> Try a sample</button>
+                </div>
+            </section>
+
+            <!-- SQL -->
+            <section class="t-stack" role="tabpanel" id="panel-sql" aria-labelledby="tab-sql" hidden>
+                <div class="t-fields">
+                    <div class="t-field">
+                        <label for="sqlDialect">Dialect</label>
+                        <select id="sqlDialect">
+                            <option value="sql" selected>Standard SQL</option>
+                            <option value="postgresql">PostgreSQL</option>
+                            <option value="mysql">MySQL</option>
+                            <option value="mariadb">MariaDB</option>
+                            <option value="transactsql">SQL Server (T-SQL)</option>
+                            <option value="plsql">Oracle PL/SQL</option>
+                            <option value="sqlite">SQLite</option>
+                            <option value="bigquery">BigQuery</option>
+                            <option value="snowflake">Snowflake</option>
+                            <option value="redshift">Redshift</option>
+                            <option value="spark">Spark SQL</option>
+                            <option value="trino">Trino / Presto</option>
+                            <option value="db2">IBM Db2</option>
+                            <option value="hive">Hive</option>
+                        </select>
+                    </div>
+                    <div class="t-field">
+                        <label for="sqlCase">Keywords</label>
+                        <select id="sqlCase">
+                            <option value="upper" selected>UPPERCASE</option>
+                            <option value="lower">lowercase</option>
+                            <option value="preserve">Keep as typed</option>
+                        </select>
+                    </div>
+                    <div class="t-field">
+                        <label for="sqlIndent">Indent</label>
+                        <select id="sqlIndent">
+                            <option value="2" selected>2 spaces</option>
+                            <option value="4">4 spaces</option>
+                            <option value="tab">Tabs</option>
+                        </select>
+                    </div>
+                    <div class="t-actions">
+                        <button class="t-btn primary" id="sqlFormat" type="button"><i class="fas fa-align-left" aria-hidden="true"></i> Format</button>
+                        <button class="t-btn" id="sqlMinify" type="button"><i class="fas fa-compress" aria-hidden="true"></i> Single line</button>
+                    </div>
+                </div>
+                <div class="t-split">
+                    <div class="t-field">
+                        <label for="sqlInput">Input</label>
+                        <textarea id="sqlInput" class="t-code" spellcheck="false" placeholder="select * from users where id = 1"></textarea>
+                    </div>
+                    <div class="t-field">
+                        <label for="sqlOutput">Output</label>
+                        <textarea id="sqlOutput" class="t-code" spellcheck="false" readonly></textarea>
+                    </div>
+                </div>
+                <p class="t-status" id="sqlStatus" role="status" aria-live="polite"></p>
+                <div class="t-actions">
+                    <button class="t-btn" id="sqlCopy" type="button" disabled><i class="fas fa-copy" aria-hidden="true"></i> Copy output</button>
+                    <button class="t-btn" id="sqlDownload" type="button" disabled><i class="fas fa-download" aria-hidden="true"></i> Download .sql</button>
+                    <button class="t-btn" id="sqlSample" type="button"><i class="fas fa-flask" aria-hidden="true"></i> Try a sample</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. SQL formatting by sql-formatter.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/formatter.js"></script>
+</body>
+</html>

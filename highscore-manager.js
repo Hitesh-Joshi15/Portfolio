@@ -13,6 +13,29 @@ class HighScoreManager {
         this.variants = opts.variants || null; // e.g. mode/difficulty combos -> grouped leaderboard
     }
 
+    // localStorage/sessionStorage throw when the browser blocks site data; names and personal bests
+    // then live in memory for this page so the games still start and play.
+    static _storage(type) {
+        const stores = HighScoreManager._stores ||= {};
+        if (!stores[type]) {
+            try {
+                stores[type] = window[type];
+                stores[type].getItem('playerName');
+            } catch {
+                const memory = new Map();
+                stores[type] = {
+                    getItem: key => (memory.has(key) ? memory.get(key) : null),
+                    setItem: (key, value) => { memory.set(key, String(value)); },
+                    removeItem: key => { memory.delete(key); }
+                };
+            }
+        }
+        return stores[type];
+    }
+
+    get _local() { return HighScoreManager._storage('localStorage'); }
+    get _session() { return HighScoreManager._storage('sessionStorage'); }
+
     // Names live in shared Firestore + localStorage — strip HTML-significant
     // chars at the boundary so no template ever renders markup from a name.
     _sanitizeName(name) {
@@ -50,6 +73,15 @@ class HighScoreManager {
             'lode', 'gand', 'raand', 'chod', 'saala', 'saali'];
     }
 
+    static get _NAME_ALLOW() {
+        // Common Indian given names and surnames that contain a blocked substring ('shit' in Harshit, 'porn' in Poornima,
+        // 'randi' in Kirandip). A name word must equal one of these exactly to skip the substring check.
+        return ['harshit', 'harshita', 'harshith', 'akshit', 'akshita', 'akshith', 'kshitij', 'kshitiz',
+            'ishit', 'ishita', 'nishit', 'nishita', 'nishith', 'rishit', 'rishita', 'rishith',
+            'lakshit', 'lakshita', 'vanshita', 'anshita', 'yashita', 'poorna', 'poornima',
+            'kirandip', 'shitole'];
+    }
+
     // Lowercase + undo common leetspeak so 'F0¢k_U' style spellings match.
     // '*' is kept as a wildcard so self-censored names like 'f**k' match too.
     _normalizeForFilter(name) {
@@ -79,12 +111,13 @@ class HighScoreManager {
 
     _isNameClean(name) {
         const norm = this._normalizeForFilter(name);
-        const squashed = norm.replace(/[^a-z*]/g, '');                    // 'f.u.c.k' -> 'fuck'
+        const tokens = norm.split(/[^a-z*]+/).filter(Boolean);
+        const allowed = new Set(HighScoreManager._NAME_ALLOW);
+        const squashed = tokens.filter((t) => !allowed.has(t)).join('');  // 'f.u.c.k' -> 'fuck'
         const collapsed = squashed.replace(/([a-z])\1+/g, '$1');          // 'fuuuck' -> 'fuck' (keeps '**')
         for (const w of HighScoreManager._NAME_BLOCK_SUBSTR) {
             if (this._matchesBlocked(squashed, w) || this._matchesBlocked(collapsed, w)) return false;
         }
-        const tokens = norm.split(/[^a-z*]+/).filter(Boolean);
         for (const t of tokens) {
             for (const w of HighScoreManager._NAME_BLOCK_TOKEN) {
                 if (t.length === w.length && this._matchesBlocked(t, w)) return false;
@@ -110,38 +143,53 @@ class HighScoreManager {
 
     // PLAYER NAME MANAGEMENT
     getPlayerName() {
-        const name = this._sanitizeName(localStorage.getItem(this.playerNameKey) || '');
-        // A profane name planted in localStorage must never reach a submission.
-        return this._isNameClean(name) ? name : '';
+        const name = this._sanitizeName(this._local.getItem(this.playerNameKey) || '');
+        // A profane name planted in localStorage must never reach a submission. 'Anonymous' was the old
+        // prompt's default, so it counts as no name and the player is asked again.
+        return this._isNameClean(name) && name.toLowerCase() !== 'anonymous' ? name : '';
     }
 
     setPlayerName(name) {
         const clean = this._sanitizeName(name);
         if (!this._isNameClean(clean)) return false; // rejected — keep the old name
-        localStorage.setItem(this.playerNameKey, clean);
+        this._local.setItem(this.playerNameKey, clean);
         return true;
     }
 
-    promptForName() {
+    // { name } when the typed name can be used, otherwise { error }. 'Anonymous' is not accepted
+    // because it is what the leaderboard shows for blocked names.
+    checkName(raw) {
+        const name = this._sanitizeName(raw);
+        if (!name) return { error: 'A name is needed for the leaderboards. Please type one.' };
+        if (name.toLowerCase() === 'anonymous') return { error: 'Please use your own name or a nickname instead of "Anonymous".' };
+        if (!this._isNameClean(name)) return { error: 'That name isn\'t allowed on the leaderboards. Please pick another.' };
+        return { name };
+    }
+
+    // Saves a name that passed checkName and shows it on any open game header.
+    useName(name) {
+        this.setPlayerName(name);
+        this._session.removeItem('leaderboardNameDeclined');
+        document.querySelectorAll('#playerNameDisplay, #playerNameDisplayWT, [data-gk="name-label"]').forEach(el => { el.textContent = name; });
+        return name;
+    }
+
+    // Returns the saved name, or the previous one ('' if none) when the player cancels.
+    promptForName(message = 'Enter your name for the leaderboards:') {
         const currentName = this.getPlayerName();
-        let message = 'Enter your name for the leaderboards:';
         for (let attempt = 0; attempt < 3; attempt++) {
-            const raw = prompt(message, currentName || 'Anonymous');
+            const raw = prompt(message, currentName);
             if (raw === null) break; // user cancelled
-            const name = this._sanitizeName(raw);
-            if (!name) break;
-            if (this._isNameClean(name)) {
-                this.setPlayerName(name);
-                return name;
-            }
-            message = 'That name isn\'t allowed on the leaderboards — please pick another:';
+            const { name, error } = this.checkName(raw);
+            if (name) return this.useName(name);
+            message = error;
         }
-        return currentName || 'Anonymous';
+        return currentName;
     }
 
     // LOCAL HIGH SCORE (Personal Best with metadata)
     getLocalHighScore() {
-        const data = localStorage.getItem(this.localKey);
+        const data = this._local.getItem(this.localKey);
         if (!data) return null;
         
         try {
@@ -175,13 +223,13 @@ class HighScoreManager {
             : score > currentScore;
         
         if (isNewRecord) {
-            const playerName = this.getPlayerName() || 'Anonymous';
+            const playerName = this.getPlayerName() || 'You';
             const data = {
                 score: score,
                 name: playerName,
                 date: new Date().toLocaleDateString()
             };
-            localStorage.setItem(this.localKey, JSON.stringify(data));
+            this._local.setItem(this.localKey, JSON.stringify(data));
             return true; // New personal record!
         }
         return false;
@@ -196,7 +244,7 @@ class HighScoreManager {
      * 
      * HOW IT WORKS:
      * 1. Check if Firebase is available
-     * 2. Get player name (or use 'Anonymous')
+     * 2. Require a player name (asks once per tab; without one the score stays local)
      * 3. Create a document in Firestore with score data
      * 4. Firebase auto-generates a unique ID for this score
      * 
@@ -219,6 +267,18 @@ class HighScoreManager {
         // Check if Firebase is initialized
         if (!window.firebaseDB) {
             console.warn('⚠️ Firebase not initialized. Score not submitted to global leaderboard.');
+            return false;
+        }
+
+        // A name is required on the global board. Ask once per tab; Cancel keeps the score on this device only.
+        if (!this.getPlayerName() && this._session.getItem('leaderboardNameDeclined') !== '1') {
+            if (!this.promptForName('Enter your name to put this score on the global leaderboard (Cancel keeps it on this device only):')) {
+                this._session.setItem('leaderboardNameDeclined', '1');
+            }
+        }
+        const playerName = this.getPlayerName();
+        if (!playerName) {
+            console.info('ℹ️ No player name set. Score kept on this device only.');
             return false;
         }
         
@@ -246,8 +306,6 @@ class HighScoreManager {
         }
         
         try {
-            const playerName = this.getPlayerName() || 'Anonymous';
-            
             // Prepare the score document
             const scoreData = {
                 score: score,
@@ -399,7 +457,11 @@ class HighScoreManager {
     // Get formatted display for start screen (now async to fetch global scores)
     async getStartScreenHTML() {
         const personal = this.getLocalHighScore();
-        const global = await this.getGlobalHighScore(); // Now actually fetches from Firebase!
+        // A slow or blocked Firestore must not hold the start screen; the fetch still finishes and fills the cache.
+        const global = await Promise.race([
+            this.getGlobalHighScore(),
+            new Promise(resolve => setTimeout(() => resolve(null), 3000))
+        ]);
         
         return `
             <div class="highscore-preview">
@@ -574,14 +636,20 @@ class HighScoreManager {
             cssBattle: 'CSS Battle',
             regexGolf: 'Regex Golf',
             minesweeper: 'Minesweeper',
-            pathFinder: 'Path Finder'
+            pathFinder: 'Path Finder',
+            ticTacOverflow: 'Tic-Tac-Overflow',
+            snake: 'Snake',
+            breakout: 'Breakout',
+            bugNinja: 'Bug Ninja',
+            pipelineRunner: 'Pipeline Runner',
+            fridayDeploy: 'Friday Deploy'
         };
         return names[this.gameName] || this.gameName;
     }
 
     // Reset personal high score
     resetLocalHighScore() {
-        localStorage.removeItem(this.localKey);
+        this._local.removeItem(this.localKey);
     }
 
     // Format score display HTML

@@ -10,14 +10,19 @@ import { PROFILE } from '../config/profile.js';
 
 const THREE = window.THREE;
 
-export function createScreenTexture() {
+export function createScreenTexture(aspect = 1024 / 536) {
+    // Logical canvas is always 536 tall; width follows the monitor's real aspect
+    // ratio so the card isn't stretched. Rendered at 2x for crisp text.
+    const LH = 536;
+    const LW = Math.round(LH * aspect);
+    const SS = 2;
     const canvas = document.createElement('canvas');
-    canvas.width = 1024;
-    canvas.height = 536;
+    canvas.width = LW * SS;
+    canvas.height = LH * SS;
     const ctx = canvas.getContext('2d');
 
     const texture = new THREE.CanvasTexture(canvas);
-    texture.anisotropy = 4;
+    texture.anisotropy = 8;
     if ('sRGBEncoding' in THREE) texture.encoding = THREE.sRGBEncoding;
 
     const state = { avatar: null };
@@ -33,8 +38,9 @@ export function createScreenTexture() {
         name.split(' ').map((s) => s[0]).slice(0, 2).join('').toUpperCase();
 
     function draw() {
-        const w = canvas.width;
-        const h = canvas.height;
+        ctx.setTransform(SS, 0, 0, SS, 0, 0);
+        const w = LW;
+        const h = LH;
 
         const bg = ctx.createLinearGradient(0, 0, w, h);
         bg.addColorStop(0, '#0a0a12');
@@ -54,6 +60,10 @@ export function createScreenTexture() {
         ctx.font = "500 22px 'Share Tech Mono', monospace";
         ctx.textAlign = 'right';
         ctx.fillText('~/hitesh — id_card', w - 44, 58);
+
+        // The card content is laid out for a 1024-wide canvas; centre it on wider screens.
+        ctx.save();
+        ctx.translate((w - 1024) / 2, 0);
 
         // avatar
         const cx = 180;
@@ -102,6 +112,7 @@ export function createScreenTexture() {
             `location: ${PROFILE.location}`,
         ];
         lines.forEach((t, i) => ctx.fillText(t, tx, 350 + i * 40));
+        ctx.restore();
 
         texture.needsUpdate = true;
     }

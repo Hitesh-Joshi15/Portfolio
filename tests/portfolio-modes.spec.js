@@ -5,22 +5,26 @@ test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
         try {
             if (localStorage.getItem('theme') === null) localStorage.setItem('theme', 'light');
-            if (localStorage.getItem('soundEnabled') === null) localStorage.setItem('soundEnabled', 'false');
         } catch {}
     });
 });
 
-test('intro and audio stay inactive in light and safely stop after a mode switch', async ({ page }) => {
+// Game pages run without Firebase in tests: scores stay local, nothing is submitted, and reCAPTCHA/App Check
+// (which rejects the unregistered test host) never starts.
+async function stubFirebase(page) {
+    await page.route(/gstatic\.com\/firebasejs|firebase-config\.js/, route => route.fulfill({ body: '', contentType: 'text/javascript' }));
+}
+
+test('creative loader stays inactive in light and safely stops after a mode switch', async ({ page }) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/index.html', { waitUntil: 'load' });
     const cold = await page.evaluate(() => ({
         loader: !!window.loaderAnimation,
-        sound: !!window.soundSystem,
         blocking: document.body.classList.contains('loading-active'),
         active: window.portfolioMode.effects.some(effect => effect.active && effect.name !== 'cursor')
     }));
-    expect(cold).toEqual({ loader: false, sound: false, blocking: false, active: false });
+    expect(cold).toEqual({ loader: false, blocking: false, active: false });
     await page.evaluate(async () => {
         window.portfolioMode.setMode('dark');
         await window.portfolioMode.loadGroup('dark');
@@ -29,10 +33,8 @@ test('intro and audio stay inactive in light and safely stop after a mode switch
     await expect.poll(() => page.evaluate(() => ({
         done: window.loaderAnimation?.done,
         blocking: document.body.classList.contains('loading-active'),
-        soundPreference: localStorage.getItem('soundEnabled'),
-        soundEnabled: window.soundSystem?.enabled,
         active: window.portfolioMode.effects.some(effect => effect.active && effect.name !== 'cursor')
-    }))).toEqual({ done: true, blocking: false, soundPreference: 'false', soundEnabled: false, active: false });
+    }))).toEqual({ done: true, blocking: false, active: false });
     await expect(page.locator('#home')).toBeVisible();
     expect(errors).toEqual([]);
 });
@@ -62,26 +64,22 @@ test('light preview exposes readable selected work and working project filters',
     await page.locator('[data-project="portfolio"]').screenshot({ path: testInfo.outputPath('selected-project.png'), animations: 'disabled', scale: 'css' });
 });
 
-test('footer games load on demand, keep light mode, and restore keyboard focus', async ({ page }) => {
-    const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
+test('footer games link opens the Tools games list without loading games on the portfolio', async ({ page }) => {
     await page.goto('/index.html', { waitUntil: 'load' });
+    const link = page.getByRole('link', { name: 'Developer games', exact: true });
+    await expect(link).toHaveAttribute('href', 'tools/games.html');
     expect(await page.evaluate(() => typeof window.GameHub)).toBe('undefined');
-    const opener = page.getByRole('button', { name: 'Developer games', exact: true });
-    await opener.click();
-    const dialog = page.getByRole('dialog', { name: 'Developer games' });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.locator('.game-card')).toHaveCount(12);
-    await expect(page.locator('html')).toHaveAttribute('data-portfolio-mode', 'light');
-    await expect(page.locator('.game-fab')).toBeHidden();
-    expect(await page.evaluate(() => window.soundSystem)).toBeUndefined();
-    await page.keyboard.press('Tab');
-    await expect(dialog.getByRole('button', { name: 'Close games' })).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(dialog).toBeHidden();
-    await expect(opener).toBeFocused();
-    expect(await page.locator('.navbar').evaluate(element => element.inert)).toBe(false);
-    expect(errors).toEqual([]);
+    await expect(page.locator('#typingGame, script[data-portfolio-group="games"]')).toHaveCount(0);
+    await link.click();
+    await expect(page).toHaveURL(/\/tools\/games\.html$/);
+});
+
+test('the play page returns to the games list without a valid game', async ({ page }) => {
+    await stubFirebase(page);
+    for (const query of ['', '?game=nope']) {
+        await page.goto(`/tools/play.html${query}`);
+        await expect(page).toHaveURL(/\/tools\/games\.html$/);
+    }
 });
 
 test('cold light startup does not download visual, chart, avatar, or game dependencies', async ({ page }) => {
@@ -160,14 +158,15 @@ test('saved dark restores the original layout and survives repeated mode switche
     await page.goto('/index.html', { waitUntil: 'load' });
     await page.evaluate(() => localStorage.setItem('theme', 'dark'));
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.evaluate(() => Promise.all([portfolioMode.loadGroup('dark'), portfolioMode.loadGroup('games'), portfolioMode.loadGroup('charts')]));
+    await page.evaluate(() => Promise.all([portfolioMode.loadGroup('dark'), portfolioMode.loadGroup('charts')]));
     await expect(page.locator('#loader')).toHaveClass(/hidden/, { timeout: 30000 });
     await expect(page.locator('#primaryNav a:visible')).toHaveCount(9);
     await expect(page.locator('.hero-title')).toHaveCSS('font-family', 'Orbitron, sans-serif');
     expect(await page.locator('body > section:not(.professional-only)').evaluateAll(sections => sections.map(section => section.id)))
         .toEqual(['home', 'about', 'experience', 'projects', 'skills', 'certifications', 'techstack', 'philosophy', 'contact']);
     await expect(page.locator('.professional-only:visible')).toHaveCount(0);
-    await expect(page.locator('.game-fab')).toBeVisible();
+    await expect(page.locator('.sound-toggle')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Developer games', exact: true })).toBeVisible();
     await expect(page.locator('#threeScene canvas')).toHaveCount(1);
     const sampleCanvas = () => page.evaluate(() => new Promise(resolve => {
         requestAnimationFrame(() => {
@@ -202,7 +201,6 @@ test('saved dark restores the original layout and survives repeated mode switche
         await page.evaluate(() => { portfolioMode.setMode('light'); portfolioMode.setMode('dark'); });
     }
     await expect(page.locator('#threeScene canvas')).toHaveCount(1);
-    await expect(page.locator('.game-fab')).toHaveCount(1);
     expect(await page.evaluate(() => portfolioMode.effects.filter(effect => effect.failed))).toEqual([]);
     await page.evaluate(() => portfolioMode.setMode('light'));
     await expect(page.locator('#name')).toHaveValue('Preserved draft');
@@ -215,59 +213,90 @@ test('late dark downloads stay inactive after returning to light', async ({ page
     await page.evaluate(async () => {
         portfolioMode.setMode('dark');
         portfolioMode.setMode('light');
-        await Promise.all([portfolioMode.loadGroup('dark'), portfolioMode.loadGroup('games')]);
+        await portfolioMode.loadGroup('dark');
     });
     expect(await page.evaluate(() => portfolioMode.effects.every(effect => !effect.active || effect.name === 'cursor'))).toBe(true);
     await expect(page.locator('#threeScene canvas')).toHaveCount(0);
     expect(await page.evaluate(() => window.loaderAnimation)).toBeUndefined();
-    expect(await page.evaluate(() => window.soundSystem)).toBeUndefined();
     await page.evaluate(() => portfolioMode.setMode('dark'));
-    await expect(page.locator('.game-fab')).toHaveCount(1);
+    await expect(page.locator('#openGames')).toBeVisible();
     await page.evaluate(() => portfolioMode.setMode('light'));
 });
 
 test('a failed game script can be retried without duplicate instances', async ({ page }) => {
     let attempts = 0;
+    await stubFirebase(page);
     await page.route('**/typing-game.js*', route => {
         attempts++;
         return attempts === 1 ? route.fulfill({ status: 503, body: '', contentType: 'text/javascript' }) : route.continue();
     });
-    await page.goto('/index.html', { waitUntil: 'load' });
-    const opener = page.getByRole('button', { name: 'Developer games', exact: true });
-    await opener.click();
-    await expect(page.locator('#gamesLoadStatus')).toHaveText('Games could not load. Please try again.');
-    await expect(opener).toBeEnabled();
-    await opener.click();
+    await page.goto('/tools/play.html?game=typing', { waitUntil: 'load' });
+    await expect(page.locator('#playError')).toBeVisible();
+    await page.getByRole('link', { name: 'Try again' }).click();
     await expect(page.getByRole('dialog', { name: 'Developer games' })).toBeVisible();
     expect(attempts).toBe(2);
     expect(await page.evaluate(() => window.initializeGameHub() === window.initializeGameHub())).toBe(true);
-    await expect(page.locator('.game-fab')).toHaveCount(1);
-    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Developer games' })).toHaveCount(1);
 });
 
-test('all twelve game start and back paths work after lazy initialization', async ({ page }) => {
+test('all eighteen games load on demand and their start and back paths work', async ({ page }) => {
+    test.setTimeout(120000);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto('/index.html', { waitUntil: 'load' });
-    await page.getByRole('button', { name: 'Developer games', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: 'Developer games' });
-    await expect(dialog).toBeVisible();
-    const games = await page.evaluate(() => {
-        HighScoreManager.prototype.getGlobalHighScore = async () => null;
-        HighScoreManager.prototype.getTop10Scores = async () => [];
-        HighScoreManager.prototype.submitGlobalScore = async () => { throw new Error('Tests must not submit scores'); };
-        return Object.keys(window.initializeGameHub().games);
+    await stubFirebase(page);
+    await page.addInitScript(() => {
+        try { localStorage.setItem('playerName', 'Tester'); } catch {}
     });
-    expect(games).toHaveLength(12);
+    await page.goto('/tools/games.html', { waitUntil: 'load' });
+    const games = await page.locator('a[href^="play.html?game="]').evaluateAll(links => links.map(link => new URL(link.href).searchParams.get('game')));
+    expect(new Set(games).size).toBe(18);
     for (const game of games) {
         await test.step(game, async () => {
-            await page.evaluate(name => window.initializeGameHub().startGame(name), game);
+            await page.goto(`/tools/play.html?game=${game}`, { waitUntil: 'load' });
+            const dialog = page.getByRole('dialog', { name: 'Developer games' });
             await expect(dialog.locator('.highscore-preview')).toBeVisible();
-            await page.evaluate(() => window.initializeGameHub().showMenu());
-            await expect(dialog.locator('.game-card')).toHaveCount(12);
+            expect(await page.evaluate(id => Object.keys(window.initializeGameHub().games), game)).toEqual([game]);
+            await page.evaluate(() => window.initializeGameHub().backToMenu());
+            await expect(page).toHaveURL(/\/tools\/games\.html$/);
         });
     }
-    await page.keyboard.press('Escape');
+    expect(errors).toEqual([]);
+});
+
+test('a first-time player names themselves once before any game starts', async ({ page }) => {
+    await stubFirebase(page);
+    await page.goto('/tools/play.html?game=snake', { waitUntil: 'load' });
+    const name = page.getByLabel('Player name');
+    await expect(name).toBeFocused();
+    await page.getByRole('button', { name: 'Start' }).click();
+    await expect(page.locator('.game-name-error')).toContainText('needed');
+    await name.fill('Anonymous');
+    await name.press('Enter');
+    await expect(page.locator('.game-name-error')).toContainText('Anonymous');
+    await name.fill('Neo');
+    await name.press('Enter');
+    await expect(page.locator('#typingGame [data-gk="name-label"]')).toHaveText('Neo');
+    expect(await page.evaluate(() => localStorage.getItem('playerName'))).toBe('Neo');
+    await page.goto('/tools/play.html?game=memory', { waitUntil: 'load' });
+    await expect(page.locator('#typingGame .highscore-preview')).toBeVisible();
+    await expect(page.locator('.game-name-gate')).toHaveCount(0);
+});
+
+test('games still start when browser storage is blocked', async ({ page }) => {
+    await stubFirebase(page);
+    await page.addInitScript(() => {
+        for (const name of ['localStorage', 'sessionStorage']) {
+            Object.defineProperty(window, name, { get() { throw new DOMException('Storage unavailable', 'SecurityError'); } });
+        }
+    });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto('/tools/play.html?game=snake', { waitUntil: 'load' });
+    const name = page.getByLabel('Player name');
+    await name.fill('Neo');
+    await name.press('Enter');
+    await expect(page.locator('#typingGame .highscore-preview')).toBeVisible();
+    await expect(page.locator('#typingGame [data-gk="name-label"]')).toHaveText('Neo');
     expect(errors).toEqual([]);
 });
 
@@ -279,7 +308,7 @@ test('reduced motion leaves decorative systems inactive in dark mode', async ({ 
         await portfolioMode.loadGroup('dark');
     });
     const active = await page.evaluate(() => portfolioMode.effects.filter(effect => effect.active).map(effect => effect.name));
-    expect(active.every(name => ['skills-radar', 'sound', 'spiral-timeline'].includes(name))).toBe(true);
+    expect(active.every(name => ['skills-radar', 'spiral-timeline'].includes(name))).toBe(true);
     await expect(page.locator('#loader')).toBeHidden();
     await expect(page.locator('body')).toHaveCSS('cursor', 'auto');
     await expect(page.locator('#threeScene canvas')).toHaveCount(0);
@@ -296,15 +325,13 @@ test('section context and legacy philosophy links remain meaningful in light mod
     await expect.poll(() => page.locator('#projects').evaluate(element => Math.abs(element.getBoundingClientRect().top - 90))).toBeLessThan(2);
 });
 
-test('keyboard focus and Escape follow a leaderboard above the game hub', async ({ page }) => {
-    await page.goto('/index.html', { waitUntil: 'load' });
-    await page.getByRole('button', { name: 'Developer games', exact: true }).click();
-    await expect(page.locator('#typingGame')).toHaveClass(/active/);
-    await page.evaluate(() => {
-        HighScoreManager.prototype.getGlobalHighScore = async () => null;
-        HighScoreManager.prototype.getTop10Scores = async () => [];
-        window.initializeGameHub().startGame('typing');
+test('keyboard focus and Escape follow a leaderboard above the game', async ({ page }) => {
+    await stubFirebase(page);
+    await page.addInitScript(() => {
+        try { localStorage.setItem('playerName', 'Tester'); } catch {}
     });
+    await page.goto('/tools/play.html?game=typing', { waitUntil: 'load' });
+    await expect(page.locator('#typingGame')).toHaveClass(/active/);
     await expect(page.locator('#typingGame .highscore-preview')).toBeVisible();
     await page.evaluate(() => window.currentScoreManager.showLeaderboard());
     await expect(page.locator('#leaderboardModal')).toBeVisible();
@@ -315,7 +342,7 @@ test('keyboard focus and Escape follow a leaderboard above the game hub', async 
     await expect(page.locator('#typingGame')).toHaveClass(/active/);
     await expect(page.locator('#typingGame .btn-view-leaderboard')).toBeFocused();
     await page.keyboard.press('Escape');
-    await expect(page.locator('#openGames')).toBeFocused();
+    await expect(page).toHaveURL(/\/tools\/games\.html$/);
 });
 
 test('light mode remains usable with unavailable browser storage', async ({ page }) => {

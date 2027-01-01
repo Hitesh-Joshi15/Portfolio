@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Image Describer: Captions, Alt Text and Object Detection | Free Tools</title>
+    <meta name="description" content="Describe any image with an AI model that runs in your browser: captions, accessible alt text, detailed descriptions, labelled objects and text in the picture. No uploads.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/image-describer.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="AI Image Describer">
+    <meta property="og:description" content="Captions, alt text, object detection and text reading with an on-device AI model.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/image-describer.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+    <link rel="stylesheet" href="image-describer.css">
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Image describer</nav>
+        <h1>AI image describer</h1>
+        <p class="t-lead">Get a caption, alt text, a detailed description, labelled objects or the text in a picture. One vision model (Microsoft Florence-2) does all of it and runs on your device.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> After the one-time model download from the Hugging Face CDN, your image never leaves your device.</p>
+
+        <div class="t-card t-stack">
+            <h2>1. Load the model</h2>
+            <div class="t-fields">
+                <div class="t-field grow">
+                    <label for="device">Run on</label>
+                    <select id="device">
+                        <option value="auto" selected>Automatic: graphics card (WebGPU) if available, otherwise CPU</option>
+                        <option value="wasm">CPU only</option>
+                    </select>
+                </div>
+                <button class="t-btn primary" id="load" type="button"><i class="fas fa-download" aria-hidden="true"></i> Load model</button>
+            </div>
+            <p class="t-hint" id="deviceNote">The model (Florence-2 base) is about 263 to 340 MB depending on your device. It downloads once, then your browser keeps it for next time.</p>
+            <div class="t-progress" id="progress" hidden><div></div></div>
+            <p class="t-status" id="status" role="status" aria-live="polite">Press "Load model" to begin.</p>
+        </div>
+
+        <div class="t-split">
+            <div class="t-card t-stack">
+                <h2>2. Choose an image and a task</h2>
+                <label class="t-drop" id="drop">
+                    <i class="fas fa-image" aria-hidden="true"></i>
+                    <strong>Drop an image here, paste, or click to choose</strong>
+                    <span id="fileInfo">PNG, JPG, WebP, BMP or GIF</span>
+                    <input type="file" accept="image/*">
+                </label>
+                <div class="t-preview" id="preview" hidden><canvas id="view" role="img" aria-label="Selected image"></canvas></div>
+                <div class="t-chips" id="tasks" role="group" aria-label="What to do with the image">
+                    <button class="t-chip" type="button" data-task="caption" disabled>Caption</button>
+                    <button class="t-chip" type="button" data-task="alt" disabled>Alt text</button>
+                    <button class="t-chip" type="button" data-task="detailed" disabled>Detailed description</button>
+                    <button class="t-chip" type="button" data-task="verydetailed" disabled>Very detailed</button>
+                    <button class="t-chip" type="button" data-task="objects" disabled>Detect objects</button>
+                    <button class="t-chip" type="button" data-task="text" disabled>Read text in image</button>
+                </div>
+                <div class="t-actions">
+                    <button class="t-btn danger" id="stop" type="button" hidden><i class="fas fa-stop" aria-hidden="true"></i> Stop</button>
+                </div>
+                <p class="t-hint">Small AI models can be wrong, especially about counts, small details and handwriting. Check anything important.</p>
+            </div>
+
+            <section class="t-card t-stack" id="results" aria-labelledby="resultsTitle">
+                <h2 id="resultsTitle">Results</h2>
+                <p class="t-hint" id="resultsEmpty">Load the model, add an image, then choose a task. Results appear here.</p>
+
+                <section class="t-stack" id="blockCaption" hidden>
+                    <h3>Caption</h3>
+                    <div class="t-out" id="captionOut"></div>
+                    <div class="t-actions"><button class="t-btn small" type="button" data-copy="captionOut"><i class="fas fa-copy" aria-hidden="true"></i> Copy</button></div>
+                </section>
+
+                <section class="t-stack" id="blockAlt" hidden>
+                    <h3>Alt text</h3>
+                    <div class="t-field">
+                        <label for="altText">Alt text (edit it to fit your page)</label>
+                        <textarea id="altText" rows="3" aria-describedby="altCount altNote"></textarea>
+                    </div>
+                    <p class="d-count" id="altCount">0 / 125 characters</p>
+                    <p class="t-note" id="altNote">Good alt text says what matters about the image in this context, in about 125 characters or fewer. Skip "image of" or "picture of", include any text shown in the image, and use an empty alt (alt="") for purely decorative images. Treat the AI's wording as a first draft.</p>
+                    <div class="t-actions"><button class="t-btn small" type="button" data-copy="altText"><i class="fas fa-copy" aria-hidden="true"></i> Copy</button></div>
+                </section>
+
+                <section class="t-stack" id="blockDetailed" hidden>
+                    <h3 id="detailedTitle">Detailed description</h3>
+                    <div class="t-out" id="detailedOut"></div>
+                    <div class="t-actions"><button class="t-btn small" type="button" data-copy="detailedOut"><i class="fas fa-copy" aria-hidden="true"></i> Copy</button></div>
+                </section>
+
+                <section class="t-stack" id="blockObjects" hidden>
+                    <h3>Objects</h3>
+                    <p class="t-hint" id="objectsSummary"></p>
+                    <ul class="d-legend" id="legend" aria-label="Detected objects"></ul>
+                    <div class="t-actions">
+                        <label class="t-check"><input type="checkbox" id="showLabels" checked> Show labels on the image</label>
+                        <button class="t-btn small" id="downloadAnnotated" type="button"><i class="fas fa-download" aria-hidden="true"></i> Download annotated PNG</button>
+                    </div>
+                </section>
+
+                <section class="t-stack" id="blockText" hidden>
+                    <h3>Text in image</h3>
+                    <div class="t-out" id="textOut"></div>
+                    <div class="t-actions"><button class="t-btn small" type="button" data-copy="textOut"><i class="fas fa-copy" aria-hidden="true"></i> Copy</button></div>
+                    <p class="t-hint">For long documents, the Image to Text (OCR) tool keeps line breaks and supports more languages.</p>
+                </section>
+            </section>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Model: Microsoft Florence-2 (MIT licence), ONNX weights by onnx-community, run with Transformers.js. Your images never leave your device.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/image-describer.js"></script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+/* Page-specific styles for the PII redactor. Loaded after tools.css. */
+.pii-cats {
+    margin: 0;
+    padding: 12px 14px 8px;
+    border: 1px solid var(--t-border);
+    border-radius: 10px;
+}
+
+.pii-cats legend {
+    padding: 0 6px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--t-muted);
+}
+
+.pii-cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 2px 18px;
+}
+
+.pii-cat {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 0;
+    cursor: pointer;
+}
+
+.pii-cat input { margin-top: 3px; flex: 0 0 auto; }
+.pii-cat span { display: flex; flex-direction: column; font-weight: 600; line-height: 1.3; }
+.pii-cat small { font-weight: 400; color: var(--t-muted); font-size: 0.82rem; }
+
+.pii-terms { display: flex; flex-direction: column; gap: 8px; }
+.pii-terms .t-chip { display: inline-flex; align-items: center; gap: 6px; }
+
+.pii-preview {
+    max-height: 420px;
+    overflow: auto;
+    padding: 12px 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.9;
+    background: var(--t-bg);
+    border: 1px solid var(--t-border);
+    border-radius: 8px;
+}
+
+.pii-preview:empty::before {
+    content: 'Your text appears here with each detection marked.';
+    color: var(--t-muted);
+}
+
+.pii-preview mark {
+    padding: 0;
+    background: none;
+    color: inherit;
+}
+
+.pii-hit {
+    display: inline;
+    font: inherit;
+    color: var(--t-text);
+    padding: 1px 4px;
+    margin: 0 1px;
+    cursor: pointer;
+    text-align: left;
+    background: color-mix(in srgb, var(--t-primary) 22%, transparent);
+    border: 1px solid var(--t-primary);
+    border-radius: 5px;
+}
+
+.pii-hit:hover { background: color-mix(in srgb, var(--t-primary) 34%, transparent); }
+
+.pii-hit.is-kept {
+    background: none;
+    border-style: dashed;
+    text-decoration: line-through dotted;
+}
+
+.pii-tag {
+    display: inline-block;
+    margin-right: 5px;
+    padding: 0 5px;
+    font-family: var(--t-font);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    line-height: 1.5;
+    vertical-align: 0.1em;
+    color: var(--t-on-primary);
+    background: var(--t-primary);
+    border-radius: 4px;
+}
+
+.pii-hit.is-kept .pii-tag {
+    color: var(--t-text);
+    background: transparent;
+    outline: 1px solid var(--t-muted);
+    outline-offset: -1px;
+}
+
+.pii-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pii-counts li {
+    padding: 4px 12px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    background: var(--t-surface-2);
+    border: 1px solid var(--t-border);
+    border-radius: 999px;
+}
+
+.pii-counts li strong { color: var(--t-primary); }
+
+.pii-tests {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.92rem;
+}
+
+.pii-tests li {
+    padding: 4px 0;
+    border-bottom: 1px solid var(--t-border);
+    overflow-wrap: anywhere;
+}
+
+.pii-doc {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .pii-doc { grid-template-columns: minmax(0, 1fr); }
+}
+
+.pii-stage {
+    max-height: 760px;
+    overflow: auto;
+    background: var(--t-surface-2);
+    border: 1px solid var(--t-border);
+    border-radius: var(--t-radius);
+}
+
+.pii-stage canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    cursor: pointer;
+}
+
+.pii-stage.is-drawing canvas {
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.pii-pager { justify-content: center; }
+.pii-pager span { font-weight: 700; min-width: 8em; text-align: center; }
+
+.pii-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: 340px;
+    overflow: auto;
+}
+
+.pii-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: var(--t-surface);
+    border: 1px solid var(--t-border);
+    border-radius: 8px;
+}
+
+.pii-list li label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.pii-list .pii-item-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pii-list .pii-empty { color: var(--t-muted); border-style: dashed; }
+.pii-list .pii-box-row { justify-content: space-between; }
+
+.pii-terms .t-actions input { flex: 1 1 220px; width: auto; }
+
+.pii-terms ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#docDraw[aria-pressed="true"] {
+    background: var(--t-primary);
+    border-color: var(--t-primary);
+    color: var(--t-on-primary);
+}

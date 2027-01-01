@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0.0",
+  "visibility": "public",
+  "lastVerified": "2026-09-10",
+  "statusDefinitions": {
+    "current": "Used currently or part of the active toolkit.",
+    "occasional": "Used when a project or learning task calls for it.",
+    "exploring": "Currently learning; do not describe as mastered or professionally specialized.",
+    "past": "Used in earlier study or projects; not a current primary tool."
+  },
+  "skills": [
+    { "id": "skill.python", "name": "Python", "category": "languages", "status": "current", "started": "2018-07" },
+    { "id": "skill.javascript", "name": "JavaScript", "category": "languages", "status": "current", "started": "2020-01" },
+    { "id": "skill.html-css", "name": "HTML/CSS", "category": "languages", "status": "current", "started": "2019-07" },
+    { "id": "skill.mumps", "name": "MUMPS", "category": "languages", "status": "current", "started": "2022-11", "context": "Part of day-to-day healthcare product work." },
+    { "id": "skill.sql", "name": "SQL", "category": "languages", "status": "occasional", "started": "2020-07" },
+    { "id": "skill.c", "name": "C", "category": "languages", "status": "past", "started": "2018-07", "ended": "2023-02" },
+    { "id": "skill.cpp", "name": "C++", "category": "languages", "status": "past", "started": "2019-01", "ended": "2023-02" },
+    { "id": "skill.java", "name": "Java", "category": "languages", "status": "past", "started": "2020-01", "ended": "2023-07" },
+
+    { "id": "skill.nodejs", "name": "Node.js", "category": "backend", "status": "current", "started": "2025-03" },
+    { "id": "skill.rest-apis", "name": "REST APIs", "category": "backend", "status": "current", "started": "2025-03" },
+    { "id": "skill.api-integration", "name": "API Integration", "category": "backend", "status": "current", "started": "2025-03" },
+    { "id": "skill.json", "name": "JSON", "category": "backend", "status": "current", "started": "2025-03" },
+
+    { "id": "skill.matcha-ai", "name": "MATCHA AI", "category": "ai", "status": "current", "started": "2025-03", "context": "Used to design and integrate AI workflows in existing software." },
+    { "id": "skill.llm-integration", "name": "LLM Integration", "category": "ai", "status": "current", "started": "2025-03", "context": "Includes multi-model workflows with ChatGPT and Gemini support." },
+    { "id": "skill.ml-algorithms", "name": "Machine Learning Algorithms", "category": "ai", "status": "current", "started": "2018-07", "context": "Applied in model-building and ongoing AI/ML study." },
+    { "id": "skill.scikit-learn", "name": "Scikit-learn", "category": "ai", "status": "current", "started": "2019-07", "context": "Used for classical machine-learning workflows." },
+
+    { "id": "skill.cache-database", "name": "Cache Database", "category": "tools", "status": "current", "started": "2022-11", "context": "Part of day-to-day work." },
+    { "id": "skill.cache-iris-studio", "name": "Cache & IRIS Studio", "category": "tools", "status": "current", "started": "2022-11", "context": "Part of day-to-day work." },
+    { "id": "skill.reflection", "name": "Reflection", "category": "tools", "status": "current", "started": "2022-11" },
+    { "id": "skill.vscode", "name": "VS Code", "category": "tools", "status": "current", "started": "2018-07" },
+    { "id": "skill.pycharm", "name": "PyCharm", "category": "tools", "status": "occasional", "started": "2018-07", "ended": "2022-08", "context": "Earlier and occasional use; VS Code is the primary editor." },
+    { "id": "skill.jupyter", "name": "Jupyter Notebook", "category": "tools", "status": "current", "started": "2018-07", "context": "Used for developing and testing AI/ML models." },
+    { "id": "skill.anaconda", "name": "Anaconda", "category": "tools", "status": "current", "started": "2018-07", "context": "Used to manage Python environments for AI/ML work." },
+    { "id": "skill.colab", "name": "Google Colab", "category": "tools", "status": "current", "started": "2019-07", "context": "Used for notebook-based AI/ML model experiments." },
+    { "id": "skill.ubuntu", "name": "Ubuntu Linux", "category": "tools", "status": "occasional", "started": "2026-01", "context": "Used occasionally while learning Big Data tooling." },
+    { "id": "skill.kali", "name": "Kali Linux", "category": "tools", "status": "exploring", "started": "2026-01", "context": "Learning foundational Linux and security tooling." },
+    { "id": "skill.git", "name": "Git", "category": "tools", "status": "occasional", "started": "2018-07" },
+    { "id": "skill.unity", "name": "Unity", "category": "tools", "status": "past", "started": "2019-01", "ended": "2023-07" },
+    { "id": "skill.unreal", "name": "Unreal Engine", "category": "tools", "status": "past", "started": "2019-01", "ended": "2023-07" },
+    { "id": "skill.wireshark", "name": "Wireshark", "category": "tools", "status": "past", "started": "2019-01", "ended": "2020-12" },
+
+    { "id": "skill.dsa", "name": "Data Structures & Algorithms", "category": "practices", "status": "current", "started": "2018-07" },
+    { "id": "skill.oop", "name": "Object-Oriented Programming", "category": "practices", "status": "current", "started": "2018-07" },
+    { "id": "skill.system-design", "name": "System Design", "category": "practices", "status": "current", "started": "2022-11" },
+    { "id": "skill.data-visualization", "name": "Data Visualization", "category": "practices", "status": "current", "started": "2019-07" },
+    { "id": "skill.big-data", "name": "Big Data Fundamentals", "category": "practices", "status": "exploring", "started": "2026-07", "context": "Learning the fundamentals; not a current specialization." },
+    { "id": "skill.kanban", "name": "Agile (Kanban)", "category": "methodologies", "status": "current", "started": "2022-11" },
+    { "id": "skill.scrum", "name": "Scrum", "category": "methodologies", "status": "current", "started": "2022-11" }
+  ]
+}

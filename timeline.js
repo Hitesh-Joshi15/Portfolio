@@ -133,7 +133,7 @@ class SpiralTimeline3D {
             pulseCircle.setAttribute('fill', 'none');
             pulseCircle.setAttribute('stroke', this.getTypeColor(exp.type));
             pulseCircle.setAttribute('stroke-width', '2');
-            pulseCircle.style.animation = `pulse 2s ease-in-out infinite ${index * 0.3}s`;
+            pulseCircle.style.animation = `timelinePulse 2s ease-in-out infinite ${index * 0.3}s`;
             
             // Main dot
             const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');

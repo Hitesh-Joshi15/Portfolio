@@ -277,8 +277,6 @@ body.light-theme .glass-effect {
 body.loading-active .cursor,
 body.loading-active .cursor-follower,
 body.loading-active .cursor-notification,
-body.loading-active .sound-toggle,
-body.loading-active .game-fab,
 body.loading-active .nav-dots,
 body.loading-active .scroll-progress {
     opacity: 0 !important;
@@ -501,6 +499,10 @@ body.light-theme .navbar.scrolled {
 .world-btn.loading {
     pointer-events: none;
     opacity: 0.6;
+}
+
+.tools-btn {
+    text-decoration: none;
 }
 
 .world-btn.loading i {
@@ -2139,112 +2141,7 @@ body.light-theme #shaderCanvas {
     opacity: 0.3;
 }
 
-/* === SOUND SYSTEM === */
-.sound-toggle {
-    position: fixed;
-    bottom: 30px;
-    right: 30px;
-    width: 50px;
-    height: 50px;
-    background: var(--glass-bg);
-    backdrop-filter: blur(10px);
-    border: 1px solid var(--glass-border);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    z-index: 998;
-}
-
-.sound-toggle:hover {
-    transform: scale(1.1);
-    box-shadow: var(--glow-primary);
-    border-color: var(--primary-color);
-}
-
-.sound-toggle i {
-    color: var(--primary-color);
-    font-size: 1.2rem;
-    transition: all 0.3s ease;
-}
-
-.sound-toggle.muted i {
-    color: var(--text-secondary);
-    opacity: 0.5;
-}
-
 /* === TYPING GAME === */
-.game-fab {
-    position: fixed !important;
-    bottom: 100px !important;
-    right: 30px !important;
-    width: 50px !important;
-    height: 50px !important;
-    background: var(--gradient-primary) !important;
-    border-radius: 50% !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    box-shadow: 0 4px 15px rgba(0, 240, 255, 0.3), 0 0 25px rgba(0, 240, 255, 0.2) !important;
-    transition: all 0.3s ease;
-    z-index: 99999 !important;
-    border: 1px solid rgba(0, 240, 255, 0.4) !important;
-    animation: gamePulseSubtle 3s ease-in-out infinite;
-    opacity: 0 !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-}
-
-.game-fab.visible {
-    opacity: 1 !important;
-    visibility: visible !important;
-    pointer-events: auto !important;
-    animation: fadeInFab 0.6s ease forwards, gamePulseSubtle 3s ease-in-out infinite;
-}
-
-/* Inside the game center the FAB must disappear — it outranks the modal's z-index. */
-body.game-center-open .game-fab {
-    opacity: 0 !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-}
-
-@keyframes fadeInFab {
-    from {
-        opacity: 0;
-        transform: scale(0.8) translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
-}
-
-@keyframes gamePulseSubtle {
-    0%, 100% { 
-        box-shadow: 0 4px 15px rgba(0, 240, 255, 0.3), 0 0 25px rgba(0, 240, 255, 0.2);
-        transform: scale(1);
-    }
-    50% { 
-        box-shadow: 0 6px 20px rgba(0, 240, 255, 0.4), 0 0 30px rgba(0, 240, 255, 0.25);
-        transform: scale(1.05);
-    }
-}
-
-.game-fab:hover {
-    transform: scale(1.1) !important;
-    box-shadow: 0 8px 25px rgba(0, 240, 255, 0.5), 0 0 35px rgba(0, 240, 255, 0.3) !important;
-}
-
-.game-fab i {
-    color: white !important;
-    font-size: 1.4rem !important;
-    text-shadow: 0 0 5px rgba(255, 255, 255, 0.5) !important;
-}
-
 .game-modal {
     position: fixed;
     top: 0;
@@ -2323,7 +2220,6 @@ body.game-center-open .game-fab {
 .game-modal .quiz-option,
 .game-modal .memory-card,
 .game-modal .reaction-box,
-.game-modal .game-card,
 .game-modal .btn,
 .game-modal .game-close,
 .game-modal .btn-back {
@@ -2336,7 +2232,7 @@ body.game-center-open .game-fab {
     cursor: text !important;
 }
 
-/* Game Hub Menu */
+/* Game panel shared by the name prompt, loading and error states */
 .game-hub {
     background: var(--glass-bg);
     backdrop-filter: blur(20px);
@@ -2362,104 +2258,58 @@ body.game-center-open .game-fab {
     }
 }
 
-.game-hub-header {
+/* Name asked once before the first game */
+.game-name-gate {
+    max-width: 440px;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 2rem;
+    flex-direction: column;
+    gap: 0.6rem;
 }
 
-.game-hub-header h2 {
+.game-name-gate h2 {
     font-family: var(--font-primary);
     color: var(--primary-color);
-    font-size: 2rem;
+    font-size: 1.5rem;
     display: flex;
     align-items: center;
     gap: 0.5rem;
 }
 
-.game-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1.5rem;
-    margin-bottom: 2rem;
+.game-name-gate p {
+    color: var(--text-secondary);
+    margin: 0;
 }
 
-.game-card {
-    background: rgba(255, 255, 255, 0.03);
-    border: 2px solid var(--glass-border);
-    border-radius: 15px;
-    padding: 2rem 1.5rem;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
+.game-name-gate label {
+    font-weight: 600;
+    margin-top: 0.4rem;
 }
 
-.game-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: var(--gradient-primary);
-    transform: scaleX(0);
-    transition: transform 0.3s ease;
-}
-
-.game-card:hover {
-    transform: translateY(-5px);
-    border-color: var(--primary-color);
-    box-shadow: 0 10px 30px rgba(0, 240, 255, 0.3);
-}
-
-.game-card:hover::before {
-    transform: scaleX(1);
-}
-
-.game-card-icon {
-    font-size: 3rem;
-    color: var(--primary-color);
-    margin-bottom: 1rem;
-}
-
-.game-card h3 {
-    font-family: var(--font-primary);
+.game-name-gate input {
+    padding: 0.7rem 0.9rem;
+    font: inherit;
+    font-size: 1.05rem;
     color: var(--text-primary);
-    font-size: 1.3rem;
-    margin-bottom: 0.5rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
 }
 
-.game-card p {
-    color: var(--text-secondary);
+.game-name-gate input:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 1px;
+}
+
+.game-name-gate .game-name-error {
+    min-height: 1.3em;
+    color: #ff6b6b;
     font-size: 0.9rem;
-    line-height: 1.4;
 }
 
-.game-card-badge {
-    display: inline-block;
-    margin-top: 1rem;
-    padding: 0.3rem 1rem;
-    background: rgba(0, 240, 255, 0.1);
-    border: 1px solid var(--primary-color);
-    border-radius: 20px;
-    color: var(--primary-color);
-    font-size: 0.8rem;
-    font-weight: bold;
-    text-transform: uppercase;
-}
-
-.game-hub-footer {
-    text-align: center;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--glass-border);
-}
-
-.game-hub-footer p {
-    color: var(--text-secondary);
-    font-size: 1rem;
+.game-name-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
 }
 
 /* Shared Game Styles */
@@ -5147,17 +4997,7 @@ body.light-theme .btn-secondary:hover {
    LIGHT THEME OVERRIDES FOR GAMES
    =================================== */
 
-/* Game Cards & Modals */
-body.light-theme .game-card {
-    background: rgba(255, 255, 255, 0.95);
-    border-color: rgba(0, 0, 0, 0.15);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-body.light-theme .game-card:hover {
-    box-shadow: 0 10px 30px rgba(0, 153, 255, 0.2);
-}
-
+/* Game Modals */
 body.light-theme .game-modal {
     background: rgba(255, 255, 255, 0.98);
 }
@@ -5793,39 +5633,22 @@ body.light-theme .game-hub {
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
 }
 
-body.light-theme .game-hub-header h2 {
+body.light-theme .game-name-gate h2 {
     color: #0099ff;
 }
 
-body.light-theme .game-hub-footer p {
+body.light-theme .game-name-gate p {
     color: #4a4a6a;
 }
 
-/* Game FAB Button */
-body.light-theme .game-fab {
-    background: rgba(255, 255, 255, 0.95);
-    border: 2px solid rgba(0, 153, 255, 0.3);
-    box-shadow: 0 4px 20px rgba(0, 153, 255, 0.2);
-}
-
-body.light-theme .game-fab i {
-    color: #0099ff;
-}
-
-body.light-theme .game-fab:hover {
-    background: rgba(0, 153, 255, 0.1);
-    box-shadow: 0 6px 30px rgba(0, 153, 255, 0.3);
-}
-
-/* Game Grid */
-body.light-theme .game-grid {
+body.light-theme .game-name-gate input {
+    background: #ffffff;
     color: #1a1a2e;
+    border-color: rgba(0, 0, 0, 0.2);
 }
 
-/* Game Card Badge */
-body.light-theme .game-card-badge {
-    background: linear-gradient(135deg, #0099ff 0%, #6600cc 100%);
-    color: #ffffff;
+body.light-theme .game-name-gate .game-name-error {
+    color: #c62828;
 }
 
 /* Typing Game Elements */
@@ -6215,36 +6038,6 @@ body.light-theme .footer-bottom i {
 
 body.light-theme .footer-bottom p {
     color: #6c757d;
-}
-
-/* Sound Toggle */
-body.light-theme .sound-toggle {
-    background: rgba(255, 255, 255, 0.95);
-    border-color: rgba(0, 0, 0, 0.15);
-}
-
-body.light-theme .sound-toggle i {
-    color: #0099ff;
-}
-
-body.light-theme .sound-toggle.muted i {
-    color: #9ca3af;
-}
-
-body.light-theme .sound-toggle:hover {
-    border-color: #0099ff;
-    box-shadow: 0 0 20px rgba(0, 153, 255, 0.3);
-}
-
-/* Game FAB Button */
-body.light-theme .game-fab {
-    background: linear-gradient(135deg, #0099ff 0%, #6600cc 100%) !important;
-    border-color: rgba(0, 153, 255, 0.4) !important;
-    box-shadow: 0 4px 15px rgba(0, 153, 255, 0.3), 0 0 25px rgba(0, 153, 255, 0.2) !important;
-}
-
-body.light-theme .game-fab:hover {
-    box-shadow: 0 8px 25px rgba(0, 153, 255, 0.5), 0 0 35px rgba(0, 153, 255, 0.3) !important;
 }
 
 /* Games Hub Toggle */
@@ -7135,10 +6928,10 @@ body.light-theme .cmd-btn:hover {
     font-size: 1.5rem;
     color: white;
     box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
-    animation: pulse 2s ease-in-out infinite;
+    animation: badgePulse 2s ease-in-out infinite;
 }
 
-@keyframes pulse {
+@keyframes badgePulse {
     0%, 100% {
         transform: scale(1);
         box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
@@ -7652,15 +7445,6 @@ body.light-theme .tech-stats-summary .stat-label {
         margin: 0.5rem auto;
     }
     
-    .game-hub-header h2 {
-        font-size: 1.5rem;
-    }
-    
-    .game-grid {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-    }
-    
     .game-stats-row {
         flex-direction: column;
         gap: 0.5rem;
@@ -7725,23 +7509,6 @@ body.light-theme .tech-stats-summary .stat-label {
         grid-template-columns: repeat(26, 1fr);
     }
     
-    .sound-toggle {
-        bottom: 170px;
-        right: 20px;
-        width: 45px;
-        height: 45px;
-    }
-    
-    .game-fab {
-        bottom: 100px;
-        right: 20px;
-        width: 45px;
-        height: 45px;
-    }
-    
-    .game-fab i {
-        font-size: 1.2rem !important;
-    }
 }
 
 @media (max-width: 480px) {
@@ -7806,22 +7573,6 @@ body.light-theme .tech-stats-summary .stat-label {
     
     .game-header h3 {
         font-size: 1.2rem;
-    }
-    
-    .game-fab {
-        bottom: 80px;
-        width: 42px;
-        height: 42px;
-    }
-    
-    .game-fab i {
-        font-size: 1.1rem !important;
-    }
-    
-    .sound-toggle {
-        bottom: 140px;
-        width: 40px;
-        height: 40px;
     }
     
     .skill-bubbles {
@@ -7915,6 +7666,34 @@ body.light-theme .tech-stats-summary .stat-label {
 
 .footer-bottom i {
     color: var(--accent-color);
+}
+
+/* Creative-mode games link; Formal mode styles it in professional.css. */
+body:not(.light-theme) .professional-extras {
+    padding-bottom: 1.25rem;
+}
+
+body:not(.light-theme) #openGames {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    padding: 0.55rem 1.4rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background: var(--glass-bg);
+    color: var(--primary-color);
+    font: 600 1rem var(--font-secondary);
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+body:not(.light-theme) #openGames:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary-color);
+    box-shadow: var(--glow-primary);
 }
 
 /* === RESPONSIVE === */
@@ -8253,7 +8032,7 @@ body.light-theme .tech-stats-summary .stat-label {
     }
 }
 
-@keyframes pulse {
+@keyframes timelinePulse {
     0%, 100% {
         r: 10;
         opacity: 1;

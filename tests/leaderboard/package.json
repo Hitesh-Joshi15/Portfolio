@@ -1,0 +1,16 @@
+{
+  "name": "leaderboard-test-tools",
+  "private": true,
+  "type": "module",
+  "description": "Generates and seeds test leaderboard data. Not part of the site.",
+  "scripts": {
+    "generate": "node generate-test-data.mjs",
+    "seed": "node seed.mjs",
+    "seed:apply": "node seed.mjs --apply",
+    "cleanup": "node seed.mjs --cleanup",
+    "cleanup:apply": "node seed.mjs --cleanup --apply"
+  },
+  "devDependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Text and Writing Tools: Word Counter, Translator, Diff | Hitesh Joshi</title>
+    <meta name="description" content="Free text tools that run in your browser: word counter, case converter, text diff, subtitle editor, translator and an AI writing helper. No uploads, no sign-up.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/text.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Free Text and Writing Tools | Hitesh Joshi">
+    <meta property="og:description" content="Count, convert, compare, translate and polish text on your device.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/text.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Text &amp; writing</nav>
+        <h1>Text &amp; writing tools</h1>
+        <p class="t-lead">Count, convert, compare and clean up text, edit subtitles, translate between languages and polish your writing. It all runs on your device.</p>
+
+        <div class="t-grid">
+            <a class="t-tool-card" href="word-counter.html">
+                <i class="fas fa-align-left" aria-hidden="true"></i>
+                <strong>Word counter</strong>
+                <span>Words, characters, reading time, readability and top keywords, with tweet, SMS and SEO limits.</span>
+            </a>
+            <a class="t-tool-card" href="case-converter.html">
+                <i class="fas fa-text-height" aria-hidden="true"></i>
+                <strong>Case converter &amp; line tools</strong>
+                <span>UPPER, lower, Title, camelCase, snake_case and kebab-case at once. Slugify, sort and de-duplicate lines.</span>
+            </a>
+            <a class="t-tool-card" href="text-diff.html">
+                <i class="fas fa-code-compare" aria-hidden="true"></i>
+                <strong>Text diff checker</strong>
+                <span>Compare two texts by line, word or character with side-by-side or inline highlights.</span>
+            </a>
+            <a class="t-tool-card" href="subtitle-tools.html">
+                <i class="fas fa-closed-captioning" aria-hidden="true"></i>
+                <strong>Subtitle converter &amp; editor</strong>
+                <span>Convert SRT and VTT, shift or sync timings, fix overlaps, merge files and edit cues.</span>
+            </a>
+            <a class="t-tool-card" href="translator.html">
+                <i class="fas fa-language" aria-hidden="true"></i>
+                <strong>Translator</strong>
+                <span>Translate text between many languages with models that run on your device.</span>
+                <em class="t-tag">AI</em>
+            </a>
+            <a class="t-tool-card" href="writing-helper.html">
+                <i class="fas fa-pen-to-square" aria-hidden="true"></i>
+                <strong>Writing helper</strong>
+                <span>Fix grammar, change tone, paraphrase, or draft emails and cover letters.</span>
+                <em class="t-tag">AI</em>
+            </a>
+            <a class="t-tool-card" href="ai-assistant.html">
+                <i class="fas fa-robot" aria-hidden="true"></i>
+                <strong>On-device AI assistant</strong>
+                <span>Summarize text or chat with a small language model running in your browser.</span>
+                <em class="t-tag">AI</em>
+            </a>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Open-source libraries do the heavy lifting; your data stays on your device.</span>
+            <a href="../index.html#contact">Suggest a tool</a>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initPage } from './js/common.js';
+        initPage();
+    </script>
+</body>
+</html>

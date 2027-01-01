@@ -25,6 +25,10 @@
             script.src = source;
             script.async = false;
             if (descriptor.dataset.scriptType) script.type = descriptor.dataset.scriptType;
+            if (descriptor.dataset.integrity) {
+                script.integrity = descriptor.dataset.integrity;
+                script.crossOrigin = 'anonymous';
+            }
             script.onload = resolve;
             script.onerror = () => {
                 script.remove();
@@ -56,9 +60,6 @@
     function loadDarkFeatures() {
         if (mode !== 'dark') return;
         loadGroup('dark').catch(reportOptionalError);
-        loadGroup('games').then(() => {
-            if (mode === 'dark') window.initializeGameHub?.();
-        }).catch(reportOptionalError);
     }
 
     function effectsEnabled() {
@@ -121,6 +122,7 @@
         window.dispatchEvent(new CustomEvent('portfolio:modechange', {
             detail: { mode, previousMode }
         }));
+        window.soundSystem?.play?.('mode');
         refreshEffects();
         if (document.readyState !== 'loading') loadDarkFeatures();
     }

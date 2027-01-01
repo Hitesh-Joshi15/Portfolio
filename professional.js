@@ -149,22 +149,6 @@
         });
     }
 
-    const gamesButton = document.getElementById('openGames');
-    const gamesStatus = document.getElementById('gamesLoadStatus');
-    gamesButton.addEventListener('click', async () => {
-        gamesButton.disabled = true;
-        gamesStatus.textContent = 'Loading games...';
-        try {
-            await window.portfolioMode.loadGroup('games');
-            window.initializeGameHub().show(gamesButton);
-            gamesStatus.textContent = '';
-        } catch {
-            gamesStatus.textContent = 'Games could not load. Please try again.';
-        } finally {
-            gamesButton.disabled = false;
-        }
-    });
-
     const characterStage = document.getElementById('professionalCharacterStage');
     const retryCharacter = document.getElementById('retryCharacter');
     let characterNearby = false;
@@ -183,7 +167,8 @@
             const character = await window.createProfessionalCharacter(characterStage);
             document.getElementById('professionalCharacterCanvas').hidden = false;
             character.resize();
-        } catch {
+        } catch (error) {
+            console.error('[Footer character]', error);
             characterFailed = true;
             status.textContent = 'The footer character could not load.';
             status.classList.add('character-error');

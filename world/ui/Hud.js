@@ -7,13 +7,16 @@
 import { State } from '../core/StateMachine.js';
 
 export class Hud {
-    constructor(container, { onExit, onToggleMode, onToggleLight, onToggleJoystick, isTouch = false }) {
+    constructor(container, { onExit, onToggleMode, onToggleLight, onToggleJoystick, onTidy, onCredits, isTouch = false }) {
         this.container = container;
         this.onExit = onExit;
         this.onToggleMode = onToggleMode;
         this.onToggleLight = onToggleLight;
         this.onToggleJoystick = onToggleJoystick;
+        this.onTidy = onTidy;
+        this.onCredits = onCredits;
         this.isTouch = isTouch;
+        this._tidyNeeded = false;
         this._hintTimer = null;
         this._build();
     }
@@ -27,6 +30,12 @@ export class Hud {
         this.exitBtn.className = 'world-pill world-exit';
         this.exitBtn.innerHTML = '<i class="fas fa-arrow-left"></i><span>Exit 3D</span>';
         this.exitBtn.addEventListener('click', () => this.onExit && this.onExit());
+
+        // Model credits (top-left, under Exit).
+        this.creditsBtn = document.createElement('button');
+        this.creditsBtn.className = 'world-pill world-credits-btn';
+        this.creditsBtn.innerHTML = '<i class="fas fa-heart"></i><span>Credits</span>';
+        this.creditsBtn.addEventListener('click', () => this.onCredits && this.onCredits());
 
         // Mode toggle (bottom-center).
         this.modeBtn = document.createElement('button');
@@ -42,6 +51,13 @@ export class Hud {
         this.joystickBtn = document.createElement('button');
         this.joystickBtn.className = 'world-pill world-joystick-btn';
         this.joystickBtn.addEventListener('click', () => this.onToggleJoystick && this.onToggleJoystick());
+
+        // "Tidy up" (top-right, under the joystick button): only while something has been moved.
+        this.tidyBtn = document.createElement('button');
+        this.tidyBtn.className = 'world-pill world-tidy-btn';
+        this.tidyBtn.innerHTML = '<i class="fas fa-broom"></i><span>Tidy up</span>';
+        this.tidyBtn.style.display = 'none';
+        this.tidyBtn.addEventListener('click', () => this.onTidy && this.onTidy());
 
         // Control legend (bottom-left).
         this.legend = document.createElement('div');
@@ -65,9 +81,11 @@ export class Hud {
         this.rotate.appendChild(rotateExit);
 
         root.appendChild(this.exitBtn);
+        root.appendChild(this.creditsBtn);
         root.appendChild(this.modeBtn);
         root.appendChild(this.lightBtn);
         root.appendChild(this.joystickBtn);
+        root.appendChild(this.tidyBtn);
         root.appendChild(this.legend);
         root.appendChild(this.hint);
         root.appendChild(this.rotate);
@@ -82,6 +100,18 @@ export class Hud {
             ? '<i class="fas fa-lightbulb"></i><span>Light: On</span>'
             : '<i class="far fa-lightbulb"></i><span>Light: Off</span>';
         this.lightBtn.classList.toggle('is-off', !on);
+    }
+
+    /** Show "Tidy up" while something has been moved (and you can reach the room's things). */
+    setTidyNeeded(needed) {
+        this._tidyNeeded = !!needed;
+        this._syncTidy();
+    }
+
+    _syncTidy() {
+        if (!this.tidyBtn) return;
+        const canReach = this._lastState === State.WALKING || this._lastState === State.SEATED;
+        this.tidyBtn.style.display = this._tidyNeeded && canReach ? '' : 'none';
     }
 
     /** Update the joystick-toggle label/state. */
@@ -117,11 +147,11 @@ export class Hud {
                 ? '<i class="fas fa-person-walking"></i><span>Stand Up</span>'
                 : '<i class="fas fa-person-walking"></i><span>Stand Up (Esc)</span>';
             this.legend.innerHTML = this.isTouch
-                ? 'Drag to look around &nbsp;·&nbsp; tap the monitor to use it'
-                : 'Drag to look around &nbsp;·&nbsp; click the monitor to use it';
+                ? 'Drag to look &nbsp;·&nbsp; tap the screens to use them &nbsp;·&nbsp; double-tap one to zoom in'
+                : 'Drag to look &nbsp;·&nbsp; click the screens to use them &nbsp;·&nbsp; double-click one to zoom in';
             this.showHint(this.isTouch
-                ? 'You\'re seated at the desk — drag to look around, tap the monitor, or stand up to explore.'
-                : 'You\'re seated at the desk — drag to look around, click the monitor, or stand up to explore.');
+                ? 'You\'re at the desk — the screens work: tap them, or stand up to explore.'
+                : 'You\'re at the desk — the screens work: click them, or stand up to explore.');
         } else if (state === State.WALKING) {
             this.modeBtn.style.display = 'none';
             this.legend.style.display = '';
@@ -133,10 +163,38 @@ export class Hud {
                     : 'Tap the Joystick button (top right) to enable walking controls.')
                 : 'Walk with W A S D. Click the chair to sit back down at the desk.');
         } else if (state === State.MONITOR) {
-            this.modeBtn.style.display = 'none';
-            this.legend.style.display = 'none';
+            // Zoomed in on a desk screen.
+            this._backButton();
+            this.legend.style.display = '';
             this.joystickBtn.style.display = 'none';
+            this.legend.innerHTML = this.isTouch
+                ? 'Tap the screen to use it &nbsp;·&nbsp; drag to scroll &nbsp;·&nbsp; double-tap to zoom out'
+                : 'Click the screen to use it &nbsp;·&nbsp; scroll with the wheel &nbsp;·&nbsp; double-click or <b>Esc</b> to zoom out';
+        } else if (state === State.LYING) {
+            this.modeBtn.style.display = '';
+            this.legend.style.display = '';
+            this.joystickBtn.style.display = 'none';
+            this.modeBtn.innerHTML = this.isTouch
+                ? '<i class="fas fa-person-walking"></i><span>Get Up</span>'
+                : '<i class="fas fa-person-walking"></i><span>Get Up (Esc)</span>';
+            this.legend.innerHTML = 'Drag to look around &nbsp;·&nbsp; tap the moon or the bedside lamps';
+            this.showHint('Lights out — watch the stars for a while.');
+        } else if (state === State.TV) {
+            this._backButton();
+            this.legend.style.display = '';
+            this.joystickBtn.style.display = 'none';
+            this.legend.innerHTML = this.isTouch
+                ? 'Tap a game &nbsp;·&nbsp; swipe or drag to play'
+                : '<b>Arrows</b> / <b>W A S D</b> play &nbsp;·&nbsp; <b>Space</b> pause &nbsp;·&nbsp; mouse works too &nbsp;·&nbsp; <b>Power</b> button (top right) turns the TV off &nbsp;·&nbsp; <b>Esc</b> to step back';
         }
+        this._syncTidy();
+    }
+
+    _backButton() {
+        this.modeBtn.style.display = '';
+        this.modeBtn.innerHTML = this.isTouch
+            ? '<i class="fas fa-arrow-left"></i><span>Back</span>'
+            : '<i class="fas fa-arrow-left"></i><span>Back (Esc)</span>';
     }
 
     showHint(text, duration = 4200) {

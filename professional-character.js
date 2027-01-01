@@ -58,13 +58,20 @@ class ProfessionalCharacter {
             }
         });
         const files = { idle: 'Idle.fbx', walk: 'walk-formal.fbx', wave: 'wave.fbx', bow: 'bow.fbx' };
-        const clips = await Promise.all(Object.entries(files).map(async ([name, file]) => {
-            const motion = await new THREE.FBXLoader().loadAsync(`images/avatars/${file}`);
-            const clip = retargetAvatarClip(motion.animations[0], boneMap);
-            if (!clip.tracks.length) throw new Error(`No usable tracks for ${name}`);
-            clip.name = name;
-            return [name, clip];
-        }));
+        const optional = new Set(['wave', 'bow']);
+        const clips = (await Promise.all(Object.entries(files).map(async ([name, file]) => {
+            try {
+                const motion = await new THREE.FBXLoader().loadAsync(`images/avatars/${file}`);
+                const clip = retargetAvatarClip(motion.animations[0], boneMap);
+                if (!clip.tracks.length) throw new Error(`No usable tracks for ${name}`);
+                clip.name = name;
+                return [name, clip];
+            } catch (error) {
+                // Greetings are extras: the character still works without them.
+                if (optional.has(name)) return null;
+                throw error;
+            }
+        }))).filter(Boolean);
         await document.fonts.ready;
 
         this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });

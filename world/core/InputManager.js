@@ -1,10 +1,20 @@
 // ===================================
 // WORLD — INPUT MANAGER
 // Unified keyboard + pointer (mouse & touch) input.
-// Slice 1: WASD movement, drag-to-look, Shift sprint, Esc to stand.
-// A dedicated mobile joystick arrives in a later polish slice; drag-look
-// already works with touch here.
+// WASD movement, drag-to-look, Shift sprint, Esc to come back out.
+// Hooks set by WorldApp:
+//   onEscape()                    — Esc pressed (not while typing in a field)
+//   keyHandler(e, down) -> bool   — claim a key (e.g. the TV arcade); true = handled
+//   onPress(ndc, e) -> bool       — true turns this press into a "grab" (no look):
+//   onGrabMove(ndc, e, samples)     the pointer moves while grabbing; samples =
+//                                   [{x, y, t}] NDC per raw (coalesced) move, t = event time
+//   onGrabEnd(ndc, info) -> bool    released; true = consumed (no click); info.t = event time
+//   onPointerRelease()            — after a release, so clicks run inside the
+//                                   user gesture (pop-ups, keyboard focus)
+//   onWheel(deltaY, e) -> bool    — true = handled (page doesn't scroll)
 // ===================================
+
+const isTyping = (t) => !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''));
 
 export class InputManager {
     constructor(domElement) {
@@ -34,6 +44,13 @@ export class InputManager {
         this._lastClickPos = { x: 0, y: 0 };
 
         this.onEscape = null;            // set by WorldApp
+        this.keyHandler = null;
+        this.onPress = null;
+        this.onGrabMove = null;
+        this.onGrabEnd = null;
+        this.onPointerRelease = null;
+        this.onWheel = null;
+        this._grab = false;
 
         // Bind once so add/removeEventListener match.
         this._onKeyDown = this._onKeyDown.bind(this);
@@ -41,6 +58,8 @@ export class InputManager {
         this._onPointerDown = this._onPointerDown.bind(this);
         this._onPointerMove = this._onPointerMove.bind(this);
         this._onPointerUp = this._onPointerUp.bind(this);
+        this._onPointerCancel = this._onPointerCancel.bind(this);
+        this._onWheel = this._onWheel.bind(this);
 
         this._attach();
     }
@@ -51,6 +70,8 @@ export class InputManager {
         this.dom.addEventListener('pointerdown', this._onPointerDown);
         window.addEventListener('pointermove', this._onPointerMove);
         window.addEventListener('pointerup', this._onPointerUp);
+        window.addEventListener('pointercancel', this._onPointerCancel);
+        this.dom.addEventListener('wheel', this._onWheel, { passive: false });
         this.dom.style.touchAction = 'none'; // stop touch scrolling over the canvas
     }
 
@@ -60,14 +81,26 @@ export class InputManager {
         this.dom.removeEventListener('pointerdown', this._onPointerDown);
         window.removeEventListener('pointermove', this._onPointerMove);
         window.removeEventListener('pointerup', this._onPointerUp);
+        window.removeEventListener('pointercancel', this._onPointerCancel);
+        this.dom.removeEventListener('wheel', this._onWheel);
     }
 
     // ---- keyboard ----
     _onKeyDown(e) {
+        // Typing in a text field (e.g. the chat on the desk screen) must not walk
+        // the camera; Esc just leaves the field.
+        if (isTyping(e.target)) {
+            if (e.key === 'Escape') e.target.blur();
+            return;
+        }
         if (!this.enabled) return;
         const k = e.key.toLowerCase();
         if (k === 'escape') {
             if (typeof this.onEscape === 'function') this.onEscape();
+            return;
+        }
+        if (this.keyHandler && this.keyHandler(e, true)) {
+            e.preventDefault();
             return;
         }
         this.keys.add(k);
@@ -75,12 +108,20 @@ export class InputManager {
 
     _onKeyUp(e) {
         this.keys.delete(e.key.toLowerCase());
+        if (this.keyHandler && this.enabled && !isTyping(e.target)) this.keyHandler(e, false);
     }
 
-    // ---- pointer (look) ----
+    _onWheel(e) {
+        if (!this.enabled || !this.onWheel) return;
+        if (this.onWheel(e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY, e)) e.preventDefault();
+    }
+
+    // ---- pointer (look / grab) ----
     _onPointerDown(e) {
         if (!this.enabled) return;
         if (this._dragPointerId !== null) return; // a finger already owns the drag
+        // A tap on the canvas leaves any focused text field (the on-screen chat).
+        if (isTyping(document.activeElement)) document.activeElement.blur();
         this._dragPointerId = e.pointerId;
         this._dragging = true;
         this._lastX = e.clientX;
@@ -90,7 +131,8 @@ export class InputManager {
         this._downT = performance.now();
         this._moved = false;
         this._downValid = true;
-        this.dom.classList.add('world-grabbing');
+        this._grab = !!(this.onPress && this.onPress(this._toNDC(e.clientX, e.clientY), e));
+        if (!this._grab) this.dom.classList.add('world-grabbing');
     }
 
     _onPointerMove(e) {
@@ -106,22 +148,37 @@ export class InputManager {
         if (Math.abs(e.clientX - this._downX) > 6 || Math.abs(e.clientY - this._downY) > 6) {
             this._moved = true;
         }
-        this._look.dx += e.clientX - this._lastX;
-        this._look.dy += e.clientY - this._lastY;
+        if (this._grab) {
+            if (this.onGrabMove) {
+                // The browser merges moves per frame; the raw ones keep a fast flick measurable.
+                const raw = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
+                const samples = (raw.length ? raw : [e]).map((m) => ({ ...this._toNDC(m.clientX, m.clientY), t: m.timeStamp }));
+                this.onGrabMove(ndc, e, samples);
+            }
+        } else {
+            this._look.dx += e.clientX - this._lastX;
+            this._look.dy += e.clientY - this._lastY;
+        }
         this._lastX = e.clientX;
         this._lastY = e.clientY;
     }
 
     _onPointerUp(e) {
         if (e.pointerId !== this._dragPointerId) return;
+        const grab = this._grab;
+        this._grab = false;
         this._dragPointerId = null;
         this._dragging = false;
         this.dom.classList.remove('world-grabbing');
         if (!this.enabled || !this._downValid) return;
         this._downValid = false;
         const dt = performance.now() - this._downT;
+        const ndc = this._toNDC(e.clientX, e.clientY);
+        if (grab && this.onGrabEnd && this.onGrabEnd(ndc, { dt, moved: this._moved, t: e.timeStamp })) {
+            this._release();
+            return;
+        }
         if (!this._moved && dt < 450) {
-            const ndc = this._toNDC(e.clientX, e.clientY);
             const now = performance.now();
             const isDouble = now - this._lastClickT < 350 &&
                 Math.abs(e.clientX - this._lastClickPos.x) < 14 &&
@@ -136,6 +193,23 @@ export class InputManager {
                 this._lastClickPos = { x: e.clientX, y: e.clientY };
             }
         }
+        this._release();
+    }
+
+    _onPointerCancel(e) {
+        if (e.pointerId !== this._dragPointerId) return;
+        if (this._grab && this.onGrabEnd) {
+            this.onGrabEnd(this._toNDC(e.clientX, e.clientY), { dt: 0, moved: true, cancelled: true });
+        }
+        this._grab = false;
+        this._dragPointerId = null;
+        this._dragging = false;
+        this._downValid = false;
+        this.dom.classList.remove('world-grabbing');
+    }
+
+    _release() {
+        if (typeof this.onPointerRelease === 'function') this.onPointerRelease();
     }
 
     // ---- per-frame reads ----

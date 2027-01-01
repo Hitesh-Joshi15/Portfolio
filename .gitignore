@@ -40,5 +40,11 @@ GAME_SCORING_REVIEW.md
 LEADERBOARD_FIX_SUMMARY.md
 QUICK_TEST_GUIDE.md
 TEST_SUITE.md
-FIREBASE_SETUP_GUIDE.md
-FIREBASE_SETUP_GUIDE.md
+
+# Local screenshots and private notes
+.shots/
+future game plans.docx
+
+# Firebase Admin keys (used by tests/leaderboard/seed.mjs; keep them outside the repo anyway)
+*service-account*.json
+*firebase-adminsdk*.json

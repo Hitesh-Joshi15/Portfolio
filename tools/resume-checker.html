@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume and Job Match Checker: Score Your Resume | Free Tools</title>
+    <meta name="description" content="Score your resume against a job description. See missing skills, weak bullets and the fixes that matter most. Everything is analysed in your browser and nothing is uploaded.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/resume-checker.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Resume and Job Match Checker">
+    <meta property="og:description" content="Score a resume against a job description and see exactly what to fix. Runs in your browser.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/resume-checker.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Resume and job match</nav>
+        <h1>Resume and job-match checker</h1>
+        <p class="t-lead">Paste or upload your resume and, if you have one, a job description. You get a score you can trace line by line, plus the specific fixes that would raise it the most.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> Your resume and the job text are analysed on your device. Nothing is uploaded.</p>
+
+        <div class="t-card t-stack">
+            <h2>1. Your resume</h2>
+            <label class="t-drop" id="drop">
+                <i class="fas fa-file-lines" aria-hidden="true"></i>
+                <strong>Drop a resume here, or click to choose</strong>
+                <span id="fileInfo">PDF, Word (.docx), TXT or Markdown. Or paste the text below.</span>
+                <input type="file" accept=".pdf,.docx,.txt,.md,.markdown,application/pdf,text/plain">
+            </label>
+            <label class="t-label" for="resumeText">Resume text</label>
+            <textarea id="resumeText" rows="10" placeholder="Paste your resume here. Section headings such as SUMMARY, SKILLS, EXPERIENCE and EDUCATION help the checker."></textarea>
+            <div class="t-actions">
+                <button class="t-btn" id="sampleResume" type="button"><i class="fas fa-flask" aria-hidden="true"></i> Use a sample resume</button>
+                <button class="t-btn" id="clearResume" type="button"><i class="fas fa-eraser" aria-hidden="true"></i> Clear</button>
+            </div>
+        </div>
+
+        <div class="t-card t-stack">
+            <h2>2. Job description <span class="t-hint">(optional)</span></h2>
+            <label class="t-label" for="jobText">Job description</label>
+            <textarea id="jobText" rows="8" placeholder="Paste the job posting. Without it you still get a resume structure score, but no match score."></textarea>
+            <div class="t-actions">
+                <button class="t-btn" id="sampleJob" type="button"><i class="fas fa-flask" aria-hidden="true"></i> Sample job that fits</button>
+                <button class="t-btn" id="sampleOther" type="button"><i class="fas fa-flask" aria-hidden="true"></i> Sample job that does not fit</button>
+                <button class="t-btn" id="clearJob" type="button"><i class="fas fa-eraser" aria-hidden="true"></i> Clear</button>
+            </div>
+        </div>
+
+        <div class="t-card t-stack">
+            <h2>3. Check it</h2>
+            <label class="t-hint"><input type="checkbox" id="useSemantic" checked> Also compare meaning with AI. This downloads a 22 MB model once and catches matches that use different words.</label>
+            <div class="t-actions">
+                <button class="t-btn primary" id="run" type="button"><i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i> Check my resume</button>
+            </div>
+            <div class="t-progress" id="progress" hidden><div></div></div>
+            <p class="t-status" id="status" role="status" aria-live="polite">Add your resume to begin.</p>
+        </div>
+
+        <div id="results" hidden>
+            <div class="t-card t-stack">
+                <h2 id="resultsHeading">Your result</h2>
+                <div class="t-two">
+                    <div class="t-stack">
+                        <div><span class="t-score" id="total">0</span> <span class="t-hint">out of 100</span></div>
+                        <div class="t-meter" aria-hidden="true"><div id="meter"></div></div>
+                        <p id="verdict"><strong></strong></p>
+                        <p class="t-hint" id="renormNote" hidden></p>
+                    </div>
+                    <table class="t-table" id="partsTable">
+                        <thead><tr><th scope="col">Area</th><th scope="col">Score</th><th scope="col">Weight</th><th scope="col">Points</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="t-card t-stack" id="fixesCard">
+                <h2>Fix these first</h2>
+                <ol id="fixes"></ol>
+            </div>
+
+            <div class="t-card t-stack" id="keywordCard" hidden>
+                <h2>Skills the job asks for</h2>
+                <p class="t-hint" id="keywordSummary"></p>
+                <table class="t-table" id="keywordTable">
+                    <thead><tr><th scope="col">Skill</th><th scope="col">How the job asks</th><th scope="col">In your resume</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="t-card t-stack" id="semanticCard" hidden>
+                <h2>Does your resume cover what the job says?</h2>
+                <p class="t-hint" id="semanticSummary"></p>
+                <table class="t-table" id="semanticTable">
+                    <thead><tr><th scope="col">Job requirement</th><th scope="col">Closest line in your resume</th><th scope="col">Match</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="t-card t-stack">
+                <h2>Resume structure checks</h2>
+                <table class="t-table" id="checksTable">
+                    <thead><tr><th scope="col">Check</th><th scope="col">Points</th><th scope="col">What was found</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+                <div id="weakBullets" hidden>
+                    <h3>Bullets to rewrite first</h3>
+                    <ul id="weakList"></ul>
+                </div>
+            </div>
+
+            <p class="t-note"><i class="fas fa-circle-info" aria-hidden="true"></i> This is a transparent heuristic, not the score any particular applicant tracking system would give. It checks wording and structure, not whether your experience is good. Only add skills you really have.</p>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Meaning match uses all-MiniLM-L6-v2 (Apache-2.0) with Transformers.js.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/resume-checker.js"></script>
+</body>
+</html>

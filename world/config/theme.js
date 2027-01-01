@@ -25,20 +25,10 @@ export const COLORS = {
     chair: 0x1a1424,
 };
 
-// CSS custom-property names, for HUD elements that live in the DOM.
-export const CSS_VARS = {
-    primary: 'var(--primary-color, #00f0ff)',
-    secondary: 'var(--secondary-color, #5200ff)',
-    accent: 'var(--accent-color, #ff00ff)',
-    fontTitle: "var(--font-primary, 'Orbitron', sans-serif)",
-    fontBody: "var(--font-secondary, 'Rajdhani', sans-serif)",
-    fontMono: "var(--font-mono, 'Share Tech Mono', monospace)",
-};
-
 // Camera / movement tuning (metres, radians, seconds).
 export const TUNING = {
     seatedEyeHeight: 1.15,     // eye height while sitting on the chair
-    standingEyeHeight: 1.62,   // eye height while standing/walking
+    standingEyeHeight: 1.75,   // eye height while standing/walking (furniture is ~1.1x real size)
     walkSpeed: 2.6,            // metres / second
     sprintMultiplier: 1.8,     // hold Shift
     lookSensitivity: 0.0026,   // radians per pixel dragged

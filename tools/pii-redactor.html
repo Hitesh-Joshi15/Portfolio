@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PII Redactor: Black Out Personal Data in Text, Images and PDFs | Free Tools</title>
+    <meta name="description" content="Find and redact emails, phone numbers, card and ID numbers, secrets and names in text, images and PDFs. Runs in your browser, so your files never leave your device.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/pii-redactor.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="PII Redactor">
+    <meta property="og:description" content="Black out personal data in text, images and PDFs, on your device.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/pii-redactor.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+    <link rel="stylesheet" href="pii-redactor.css">
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / PII redactor</nav>
+        <h1>PII redactor</h1>
+        <p class="t-lead">Find personal data such as emails, phone numbers, card and ID numbers, secrets and, optionally, names, then black it out in text, images and PDFs before you share them.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> After one-time downloads of libraries from public CDNs (and a 104 MB name model only if you turn it on), your text, images and PDFs never leave your device.</p>
+
+        <div class="t-card t-stack">
+            <div class="t-tabs" role="tablist" aria-label="What to redact">
+                <button class="t-tab" role="tab" id="tab-text" aria-controls="panel-text" aria-selected="true" type="button">Text</button>
+                <button class="t-tab" role="tab" id="tab-doc" aria-controls="panel-doc" aria-selected="false" type="button" tabindex="-1">Image or PDF</button>
+            </div>
+
+            <!-- Text -->
+            <section class="t-stack" role="tabpanel" id="panel-text" aria-labelledby="tab-text">
+                <div class="t-field">
+                    <label for="textInput">Text to redact</label>
+                    <textarea id="textInput" rows="9" placeholder="Paste text here, or open a .txt, .md, .pdf or .docx file."></textarea>
+                </div>
+                <div class="t-actions">
+                    <button class="t-btn" id="textOpen" type="button"><i class="fas fa-folder-open" aria-hidden="true"></i> Open file</button>
+                    <input type="file" id="textFile" accept=".txt,.md,.csv,.pdf,.docx,text/plain,text/markdown,application/pdf" hidden>
+                    <button class="t-btn" id="textSample" type="button"><i class="fas fa-flask" aria-hidden="true"></i> Try example text</button>
+                    <button class="t-btn" id="textClear" type="button"><i class="fas fa-broom" aria-hidden="true"></i> Clear</button>
+                </div>
+
+                <fieldset class="pii-cats" id="textCats"><legend>What to look for</legend></fieldset>
+
+                <div class="t-note t-stack" id="textNamesNote" hidden>
+                    <p id="textNamesMsg"></p>
+                    <div class="t-actions">
+                        <button class="t-btn primary" id="textScan" type="button"><i class="fas fa-user-tag" aria-hidden="true"></i> Scan for names</button>
+                        <button class="t-btn danger" id="textScanStop" type="button" hidden><i class="fas fa-stop" aria-hidden="true"></i> Stop</button>
+                    </div>
+                </div>
+
+                <div class="pii-terms" id="textTerms"></div>
+
+                <div class="t-progress" id="textProgress" hidden><div></div></div>
+                <p class="t-status" id="textStatus" role="status" aria-live="polite"></p>
+
+                <h2>Preview</h2>
+                <div class="pii-preview" id="textPreview" role="region" aria-label="Your text with detections highlighted"></div>
+                <p class="t-hint">Every highlighted item shows its type in a label. Select an item to keep it instead of redacting it; select it again to redact it.</p>
+
+                <div class="t-fields">
+                    <div class="t-field">
+                        <label for="textStyle">Replace with</label>
+                        <select id="textStyle">
+                            <option value="labels">Labels, like [EMAIL]</option>
+                            <option value="bars">Black bars, like █████</option>
+                            <option value="pseudonyms">Pseudonyms, like Person 1</option>
+                        </select>
+                    </div>
+                </div>
+                <ul class="pii-counts" id="textCounts" aria-label="Items found"></ul>
+
+                <div class="t-field">
+                    <label for="textOutput">Redacted text</label>
+                    <textarea id="textOutput" rows="9" readonly placeholder="The redacted version appears here."></textarea>
+                </div>
+                <div class="t-actions">
+                    <button class="t-btn primary" id="textCopy" type="button" disabled><i class="fas fa-copy" aria-hidden="true"></i> Copy</button>
+                    <button class="t-btn" id="textDownload" type="button" disabled><i class="fas fa-download" aria-hidden="true"></i> Download .txt</button>
+                </div>
+                <p class="t-note"><strong>Review before you share.</strong> Automatic detection is not perfect: it can miss data written in an unusual way and can flag harmless text. Read the result once before sending it.</p>
+
+                <details class="t-stack">
+                    <summary>Run the detector self-test</summary>
+                    <p class="t-hint">Checks the detectors against known examples that must be found, and look-alikes that must not be flagged.</p>
+                    <div class="t-actions"><button class="t-btn" id="runTests" type="button"><i class="fas fa-vial" aria-hidden="true"></i> Run self-test</button></div>
+                    <p class="t-status" id="testSummary" role="status" aria-live="polite"></p>
+                    <ul class="pii-tests" id="testResults"></ul>
+                </details>
+            </section>
+
+            <!-- Image or PDF -->
+            <section class="t-stack" role="tabpanel" id="panel-doc" aria-labelledby="tab-doc" hidden>
+                <label class="t-drop" id="docDrop">
+                    <i class="fas fa-file-shield" aria-hidden="true"></i>
+                    <strong>Drop an image or PDF here, or click to choose</strong>
+                    <span>PNG, JPG, WebP or PDF (up to 30 pages)</span>
+                    <input type="file" id="docFile" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf,.png,.jpg,.jpeg,.webp">
+                </label>
+                <div class="t-progress" id="docProgress" hidden><div></div></div>
+                <p class="t-status" id="docStatus" role="status" aria-live="polite">Pages with selectable text are read directly. Scanned pages and images are read with OCR (English), which downloads about 15 MB once.</p>
+                <div class="t-actions"><button class="t-btn danger" id="docStop" type="button" hidden><i class="fas fa-stop" aria-hidden="true"></i> Stop</button></div>
+
+                <div class="t-stack" id="docWork" hidden>
+                    <fieldset class="pii-cats" id="docCats"><legend>What to look for</legend></fieldset>
+
+                    <div class="t-note t-stack" id="docNamesNote" hidden>
+                        <p id="docNamesMsg"></p>
+                        <div class="t-actions">
+                            <button class="t-btn primary" id="docScan" type="button"><i class="fas fa-user-tag" aria-hidden="true"></i> Scan for names</button>
+                        </div>
+                    </div>
+
+                    <div class="pii-terms" id="docTerms"></div>
+
+                    <div class="t-fields">
+                        <div class="t-field">
+                            <label for="docStyle">Cover detections with</label>
+                            <select id="docStyle">
+                                <option value="black">Solid black boxes (safest)</option>
+                                <option value="pixelate">Pixelate</option>
+                                <option value="blur">Blur</option>
+                            </select>
+                        </div>
+                        <button class="t-btn" id="docDraw" type="button" aria-pressed="false"><i class="fas fa-vector-square" aria-hidden="true"></i> Draw a box</button>
+                    </div>
+                    <p class="t-hint" id="docHint">Select a covered area on the page to keep it instead; select it again to cover it. To add something that was missed, turn on "Draw a box" and drag over it, or type the words under "Your own words".</p>
+
+                    <div class="t-actions pii-pager">
+                        <button class="t-btn small" id="docPrev" type="button"><i class="fas fa-chevron-left" aria-hidden="true"></i> Previous page</button>
+                        <span id="docPageLabel" aria-live="polite"></span>
+                        <button class="t-btn small" id="docNext" type="button">Next page <i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                    </div>
+
+                    <div class="pii-doc">
+                        <div class="pii-stage" id="docStage">
+                            <canvas id="docCanvas" role="img" aria-label="Page preview with detected items covered. Use the lists next to the page to change what is covered."></canvas>
+                        </div>
+                        <div class="t-stack">
+                            <div>
+                                <h3 id="docFoundTitle">Found on this page</h3>
+                                <ul class="pii-list" id="docDetections" aria-labelledby="docFoundTitle"></ul>
+                            </div>
+                            <div>
+                                <h3 id="docBoxesTitle">Boxes you drew</h3>
+                                <ul class="pii-list" id="docBoxes" aria-labelledby="docBoxesTitle"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="t-hint" id="docSource"></p>
+                    <ul class="pii-counts" id="docCounts" aria-label="Items found in the whole file"></ul>
+
+                    <div class="t-actions">
+                        <button class="t-btn primary" id="docExport" type="button" disabled><i class="fas fa-download" aria-hidden="true"></i> Download redacted file</button>
+                    </div>
+                    <p class="t-note" id="docPdfNote" hidden><strong>Why the PDF becomes pictures only.</strong> In a normal PDF, text hidden under a black box can still be selected and copied. So every page is flattened to an image and the original text layer is thrown away. The new PDF looks the same but cannot be searched or selected.</p>
+                    <p class="t-note"><strong>Review before you share.</strong> Automatic detection is not perfect, and it cannot see data inside pictures on a PDF page. Check every page of the result, and draw a box over anything that was missed. Black boxes are the safest: blur and pixelate can sometimes be partly reversed on small text.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Uses PDF.js (Apache-2.0), pdf-lib (MIT), Tesseract.js (Apache-2.0) and, if enabled, bert-base-NER (MIT) with Transformers.js (Apache-2.0).</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/pii-redactor.js"></script>
+</body>
+</html>

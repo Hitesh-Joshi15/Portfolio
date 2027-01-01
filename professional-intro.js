@@ -3,10 +3,7 @@
 
     const intro = document.getElementById('professionalIntro');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let seen = false;
-    try { seen = sessionStorage.getItem('professional-intro-seen') === '1'; } catch {}
-    if (seen || document.hidden || window.portfolioMode.mode !== 'light' || reducedMotion.matches) return;
-    try { sessionStorage.setItem('professional-intro-seen', '1'); } catch {}
+    if (document.hidden || window.portfolioMode.mode !== 'light' || reducedMotion.matches) return;
     intro.hidden = false;
     let fallback;
     function dismiss() {
@@ -17,8 +14,9 @@
         window.removeEventListener('portfolio:modechange', dismiss);
         reducedMotion.removeEventListener('change', dismiss);
     }
-    intro.addEventListener('animationend', dismiss, { once: true });
-    fallback = setTimeout(dismiss, 850);
+    // The inner elements animate too, so only the overlay's own animation ends the intro.
+    intro.addEventListener('animationend', event => { if (event.target === intro) dismiss(); });
+    fallback = setTimeout(dismiss, 900);
     document.addEventListener('pointerdown', dismiss, { once: true });
     document.addEventListener('keydown', dismiss, { once: true });
     window.addEventListener('portfolio:modechange', dismiss, { once: true });

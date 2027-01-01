@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1.0.0",
+  "visibility": "public",
+  "lastVerified": "2026-09-10",
+  "records": [
+    {
+      "id": "education.mtech-ai-ml",
+      "type": "postgraduate",
+      "title": "Executive M.Tech in AI & ML",
+      "institution": "Indian Institute of Information Technology Vadodara",
+      "institutionShort": "IIIT Vadodara",
+      "startDate": "2026-07",
+      "expectedEndDate": "2028-07",
+      "status": "in_progress",
+      "dateLabel": "July 2026 - July 2028",
+      "description": "An executive program for working professionals pursued alongside Hitesh's full-time engineering role.",
+      "focus": [
+        "Machine Learning",
+        "Deep Learning",
+        "Generative AI",
+        "LLM-based systems"
+      ]
+    },
+    {
+      "id": "education.btech-cse",
+      "type": "undergraduate",
+      "title": "B.Tech in Computer Science & Engineering",
+      "institution": "Institute of Aeronautical Engineering",
+      "location": "Hyderabad, India",
+      "startDate": "2018-07",
+      "endDate": "2022-08",
+      "status": "completed",
+      "dateLabel": "July 2018 - August 2022",
+      "grade": "8.22/10 CGPA",
+      "details": [
+        "Final-year project: Handwritten Digit Recognition using a CNN",
+        "Class Representative",
+        "Relevant study included data structures, algorithms, machine learning, and web development",
+        "Winner of the Google DSC WOW AR/VR Track",
+        "Second rank in the Pro-Coder coding competition",
+        "Uber HackTag semifinalist"
+      ]
+    },
+    {
+      "id": "education.intermediate-pcm",
+      "type": "higher_secondary",
+      "title": "Intermediate, Science (PCM)",
+      "institution": "New Chaitanya Junior College",
+      "location": "Hyderabad, India",
+      "startDate": "2016-06",
+      "endDate": "2018-05",
+      "status": "completed",
+      "grade": "93.8%",
+      "details": [
+        "Physics, Chemistry, and Mathematics",
+        "Participated in science exhibitions and technical events"
+      ]
+    },
+    {
+      "id": "education.high-school",
+      "type": "secondary",
+      "title": "High School, 10th Standard",
+      "institution": "Kendriya Vidyalaya Tirmalagiri",
+      "location": "Secunderabad, India",
+      "startDate": "2015-04",
+      "endDate": "2016-05",
+      "status": "completed",
+      "grade": "10/10 CGPA",
+      "details": [
+        "Strong foundation in mathematics and science",
+        "Participated in school competitions",
+        "Developed an early interest in computers and technology"
+      ]
+    }
+  ]
+}

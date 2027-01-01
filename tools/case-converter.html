@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Case Converter, Slugify and Line Tools | Free Tools</title>
+    <meta name="description" content="Convert text to UPPER, lower, Title, camelCase, snake_case and kebab-case at once. Slugify, sort lines, remove duplicates and number lines. Private.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/case-converter.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Text Case Converter, Slugify and Line Tools">
+    <meta property="og:description" content="See your text in every case at once, then slugify, sort, de-duplicate and number lines. Runs in your browser.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/case-converter.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Text Case Converter, Slugify and Line Tools">
+    <meta name="twitter:description" content="See your text in every case at once, then slugify, sort, de-duplicate and number lines. Runs in your browser.">
+    <meta name="twitter:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+    <style>
+        #text { min-height: 180px; font-family: var(--t-font-body); }
+        .cc-meta { margin: 0; }
+        .cc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 14px; }
+        .cc-grid > .t-card { margin-top: 0; }
+        .cc-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; min-width: 0; }
+        .cc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+        .cc-head h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+        .cc-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+        .cc-out { flex: 1 1 auto; min-height: 64px; max-height: 220px; font-family: var(--t-font-mono); font-size: 0.92rem; }
+        .cc-out.is-empty { color: var(--t-muted); font-family: var(--t-font-body); font-style: italic; }
+        .cc-note { margin: 0; }
+        .cc-group-title { margin: 28px 0 12px; }
+    </style>
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Case converter</nav>
+        <h1>Text case converter</h1>
+        <p class="t-lead">Paste text once and see it in every case at the same time. Copy any result, or apply it back to the input and keep chaining. Slugify, sort and clean up lines too.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> Your text is converted in this page and is never uploaded.</p>
+
+        <div class="t-card t-stack">
+            <div class="t-field">
+                <label for="text">Your text</label>
+                <textarea id="text" spellcheck="false" placeholder="Type or paste text here, for example: the quick brown fox jumps over the lazy dog"></textarea>
+            </div>
+            <div class="t-actions">
+                <button class="t-btn" id="paste" type="button"><i class="fas fa-paste" aria-hidden="true"></i> Paste</button>
+                <button class="t-btn" id="undo" type="button" disabled><i class="fas fa-rotate-left" aria-hidden="true"></i> Undo</button>
+                <button class="t-btn danger" id="clear" type="button"><i class="fas fa-eraser" aria-hidden="true"></i> Clear</button>
+            </div>
+            <p class="t-hint cc-meta" id="meta">0 characters, 0 lines</p>
+            <p class="t-status" id="status" role="status" aria-live="polite"></p>
+        </div>
+
+        <h2 class="cc-group-title">Change case</h2>
+        <div class="cc-grid" id="caseGrid"></div>
+
+        <h2 class="cc-group-title">Lines and text tools</h2>
+        <div class="cc-grid" id="toolGrid"></div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Converted in your browser, with nothing uploaded.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/case-converter.js"></script>
+</body>
+</html>

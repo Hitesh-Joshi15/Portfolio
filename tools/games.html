@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Games: Code Typing, Regex Golf, SQL Detective | Hitesh Joshi</title>
+    <meta name="description" content="Eighteen free developer mini-games that run in your browser: code typing, SQL detective, regex golf, Snake, Breakout, Bug Ninja, minesweeper and more. Scores can reach the leaderboard.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/games.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Developer Games | Hitesh Joshi">
+    <meta property="og:description" content="Type code, crack SQL cases, golf a regex, slice bugs and replay arcade classics in 18 short browser games.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/games.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+    <style>
+        .games-filter { margin: 0 0 20px; }
+        .games-filter-empty:empty { display: none; }
+        .games-filter-empty { margin-top: 16px; color: var(--t-muted); }
+    </style>
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Games</nav>
+        <h1>Developer games</h1>
+        <p class="t-lead">Eighteen short games for developers: type code, crack SQL cases, golf a regex, slice bugs, survive a Friday deploy and replay classics like Snake and Breakout. They play right in your browser, and your scores can appear on the leaderboard.</p>
+
+        <div class="t-chips games-filter" role="group" aria-label="Filter games by category">
+            <button type="button" class="t-chip" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="t-chip" data-filter="dev" aria-pressed="false">Dev Skills</button>
+            <button type="button" class="t-chip" data-filter="classics" aria-pressed="false">Classics</button>
+            <button type="button" class="t-chip" data-filter="arcade" aria-pressed="false">Arcade</button>
+            <button type="button" class="t-chip" data-filter="rage" aria-pressed="false">Rage</button>
+        </div>
+
+        <div class="t-grid" id="gamesGrid">
+            <a class="t-tool-card" href="play.html?game=typing" data-category="dev">
+                <i class="fas fa-keyboard" aria-hidden="true"></i>
+                <strong>Code Typing</strong>
+                <span>Test your typing speed with code snippets.</span>
+                <em class="t-tag">Speed</em>
+            </a>
+            <a class="t-tool-card" href="play.html?game=memory" data-category="classics">
+                <i class="fas fa-brain" aria-hidden="true"></i>
+                <strong>Memory Match</strong>
+                <span>Match pairs of programming icons.</span>
+                <em class="t-tag">Memory</em>
+            </a>
+            <a class="t-tool-card" href="play.html?game=reaction" data-category="arcade">
+                <i class="fas fa-bolt" aria-hidden="true"></i>
+                <strong>Reflex Tester</strong>
+                <span>Test your reaction time.</span>
+                <em class="t-tag">Reflexes</em>
+            </a>
+            <a class="t-tool-card" href="play.html?game=quiz" data-category="dev">
+                <i class="fas fa-question-circle" aria-hidden="true"></i>
+                <strong>Code Quiz</strong>
+                <span>Answer programming questions.</span>
+                <em class="t-tag">Knowledge</em>
+            </a>
+            <a class="t-tool-card" href="play.html?game=wordtetris" data-category="classics">
+                <i class="fas fa-cubes" aria-hidden="true"></i>
+                <strong>Word Tetris</strong>
+                <span>Stack blocks and form words!</span>
+                <em class="t-tag">Puzzle</em>
+            </a>
+            <a class="t-tool-card" href="play.html?game=terminal" data-category="dev">
+                <i class="fas fa-terminal" aria-hidden="true"></i>
+                <strong>Terminal Hacker</strong>
+                <span>Navigate systems using terminal commands.</span>
+                <em class="t-tag">Adventure</em>
+            </a>
+            <a class="t-tool-card" href="play.html?game=sqldetective" data-category="dev">
+                <i class="fas fa-database" aria-hidden="true"></i>
+                <strong>SQL Detective</strong>
+                <span>Crack mystery cases with SQL queries.</span>
+                <em class="t-tag">Deduction</em>
+            </a>
+            <a class="t-tool-card" href="play.html?game=binary" data-category="dev">
+                <i class="fas fa-microchip" aria-hidden="true"></i>
+                <strong>Binary Converter</strong>
+                <span>Speed challenge: convert numbers instantly.</span>
+                <em class="t-tag">Logic</em>
+            </a>
+            <a class="t-tool-card" href="play.html?game=cssbattle" data-category="dev">
+                <i class="fas fa-palette" aria-hidden="true"></i>
+                <strong>CSS Battle</strong>
+                <span>Recreate designs with minimal code.</span>
+                <em class="t-tag">Design</em>
+            </a>
+            <a class="t-tool-card" href="play.html?game=regex" data-category="dev">
+                <i class="fas fa-code" aria-hidden="true"></i>
+                <strong>Regex Golf</strong>
+                <span>Match strings with the shortest regex pattern.</span>
+                <em class="t-tag">Patterns</em>
+            </a>
+            <a class="t-tool-card" href="play.html?game=minesweeper" data-category="classics">
+                <i class="fas fa-bomb" aria-hidden="true"></i>
+                <strong>Minesweeper</strong>
+                <span>Classic game with bitwise operations.</span>
+                <em class="t-tag">Strategy</em>
+            </a>
+            <a class="t-tool-card" href="play.html?game=pathfinder" data-category="dev">
+                <i class="fas fa-route" aria-hidden="true"></i>
+                <strong>Path Finder</strong>
+                <span>Visualize A*, Dijkstra and BFS algorithms.</span>
+                <em class="t-tag">Algorithms</em>
+            </a>
+            <a class="t-tool-card" href="play.html?game=tictac" data-category="classics">
+                <i class="fas fa-border-all" aria-hidden="true"></i>
+                <strong>Tic-Tac-Overflow</strong>
+                <span>Three pieces each: your oldest overflows, or slide them to win. Beat the minimax AI.</span>
+                <em class="t-tag">Strategy</em>
+            </a>
+            <a class="t-tool-card" href="play.html?game=snake" data-category="classics">
+                <i class="fas fa-worm" aria-hidden="true"></i>
+                <strong>Snake</strong>
+                <span>The pure classic on a monochrome LCD: eat, grow, don't bite yourself.</span>
+                <em class="t-tag">Classic</em>
+            </a>
+            <a class="t-tool-card" href="play.html?game=breakout" data-category="classics arcade">
+                <i class="fas fa-table-tennis-paddle-ball" aria-hidden="true"></i>
+                <strong>Breakout</strong>
+                <span>Smash bricks with Multi-thread, Hotfix and Rollback power-ups. Beware Scope Creep.</span>
+                <em class="t-tag">Arcade</em>
+            </a>
+            <a class="t-tool-card" href="play.html?game=bugninja" data-category="arcade">
+                <i class="fas fa-bug" aria-hidden="true"></i>
+                <strong>Bug Ninja</strong>
+                <span>Slice the bugs flying across the screen, spare the features.</span>
+                <em class="t-tag">Arcade</em>
+            </a>
+            <a class="t-tool-card" href="play.html?game=pipeline" data-category="arcade">
+                <i class="fas fa-person-running" aria-hidden="true"></i>
+                <strong>Pipeline Runner</strong>
+                <span>Run the CI pipeline and dodge failing builds for as long as you can.</span>
+                <em class="t-tag">Runner</em>
+            </a>
+            <a class="t-tool-card" href="play.html?game=fridaydeploy" data-category="rage">
+                <i class="fas fa-rocket" aria-hidden="true"></i>
+                <strong>Friday Deploy</strong>
+                <span>Get the release to production before the weekend. It will not go smoothly.</span>
+                <em class="t-tag">Rage</em>
+            </a>
+        </div>
+        <p class="games-filter-empty" id="gamesFilterStatus" role="status"></p>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. The games run in your browser; leaderboard scores are stored online.</span>
+            <a href="../index.html#contact">Suggest a tool</a>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initPage } from './js/common.js';
+        initPage();
+
+        const filters = document.querySelectorAll('.games-filter [data-filter]');
+        const cards = document.querySelectorAll('#gamesGrid .t-tool-card');
+        const status = document.getElementById('gamesFilterStatus');
+        filters.forEach(button => button.addEventListener('click', () => {
+            const category = button.dataset.filter;
+            let shown = 0;
+            filters.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+            cards.forEach(card => {
+                const match = category === 'all' || card.dataset.category.split(' ').includes(category);
+                card.hidden = !match;
+                if (match) shown++;
+            });
+            status.textContent = category === 'all' ? '' : `Showing ${shown} of ${cards.length} games.`;
+        }));
+    </script>
+</body>
+</html>

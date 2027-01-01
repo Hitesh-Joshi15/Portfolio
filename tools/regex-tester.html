@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Regex Tester | Free Tools</title>
+    <meta name="description" content="Test JavaScript regular expressions live: highlighted matches, capture groups, replace preview, flags and a cheat sheet. Private, in your browser.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/regex-tester.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="JavaScript Regex Tester">
+    <meta property="og:description" content="Test regular expressions with live highlighting, groups and replace preview. Runs in your browser.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/regex-tester.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="JavaScript Regex Tester">
+    <meta name="twitter:description" content="Test regular expressions with live highlighting, groups and replace preview. Runs in your browser.">
+    <meta name="twitter:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+    <style>
+        .rx-h { font-size: 1.05rem; margin: 0 0 8px; }
+        .rx-gap { margin-top: 18px; }
+        .rx-pattern { display: flex; align-items: center; gap: 6px; }
+        .rx-pattern input { flex: 1 1 auto; min-width: 0; font-family: var(--t-font-mono); }
+        .rx-pattern input[aria-invalid="true"] { border-color: var(--t-danger); }
+        .rx-slash { font-family: var(--t-font-mono); font-size: 1.3rem; color: var(--t-muted); }
+        .rx-flags-shown { min-width: 2ch; font-family: var(--t-font-mono); font-weight: 700; color: var(--t-accent); }
+        .rx-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--t-primary) 14%, var(--t-surface-2)); }
+        .rx-fl { font-family: var(--t-font-mono); font-weight: 700; }
+
+        .rx-editor { position: relative; border: 1px solid var(--t-border); border-radius: 8px; background: var(--t-bg); }
+        .rx-editor:focus-within { border-color: var(--t-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-primary) 22%, transparent); }
+        .rx-editor textarea,
+        .rx-back-inner { font-family: var(--t-font-mono); font-size: 0.95rem; line-height: 1.5; padding: 10px 12px; box-sizing: border-box; white-space: pre-wrap; overflow-wrap: break-word; tab-size: 4; }
+        .rx-editor textarea { display: block; position: relative; width: 100%; height: 240px; min-height: 140px; border: 0; background: transparent; resize: vertical; }
+        .rx-editor textarea:focus { box-shadow: none; }
+        .rx-back { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: 8px; }
+        .rx-back-inner { position: relative; color: transparent; }
+        .rx-back-inner mark { color: transparent; padding: 0; border-radius: 3px; }
+        .rx-m0 { background: color-mix(in srgb, var(--t-primary) 30%, transparent); box-shadow: inset 0 -2px 0 var(--t-primary); }
+        .rx-m1 { background: color-mix(in srgb, var(--t-accent) 30%, transparent); box-shadow: inset 0 -2px 0 var(--t-accent); }
+        .rx-zero { display: inline-block; position: relative; width: 0; height: 1.2em; vertical-align: text-bottom; }
+        .rx-zero::after { content: ""; position: absolute; top: 0; left: -1px; height: 100%; border-left: 2px solid var(--t-accent); }
+
+        .rx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-height: 420px; overflow: auto; }
+        .rx-match { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--t-border); border-radius: 8px; background: var(--t-bg); }
+        .rx-match .t-btn { justify-self: start; }
+        .rx-val, .rx-groups dd { font-family: var(--t-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+        .rx-groups { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; margin: 0; font-size: 0.9rem; }
+        .rx-groups dt { font-weight: 700; color: var(--t-muted); }
+        .rx-groups dd { margin: 0; }
+        .rx-dim { color: var(--t-muted); font-style: italic; }
+        .rx-empty { margin: 0; color: var(--t-muted); }
+        .rx-more { margin-top: 10px; }
+
+        .rx-cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px 24px; margin-top: 12px; }
+        .rx-cheat h3 { font-size: 0.95rem; margin: 0 0 6px; color: var(--t-muted); }
+        .rx-cheat dl { display: grid; grid-template-columns: minmax(7ch, auto) minmax(0, 1fr); gap: 4px 12px; margin: 0; font-size: 0.92rem; }
+        .rx-cheat dt { font-family: var(--t-font-mono); font-weight: 700; color: var(--t-primary); overflow-wrap: anywhere; }
+        .rx-cheat dd { margin: 0; }
+    </style>
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Regex tester</nav>
+        <h1>Regex tester</h1>
+        <p class="t-lead">Write a JavaScript regular expression and see every match highlighted as you type, with capture groups and a replace preview. Patterns that run for too long are stopped for you.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> Your pattern and text are processed on your device and never uploaded.</p>
+
+        <div class="t-card t-stack">
+            <div class="t-field">
+                <label for="pattern">Regular expression</label>
+                <div class="rx-pattern">
+                    <span class="rx-slash" aria-hidden="true">/</span>
+                    <input type="text" id="pattern" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Type a pattern, e.g. (\w+)@(\w+)\.com">
+                    <span class="rx-slash" aria-hidden="true">/</span>
+                    <span class="rx-flags-shown" id="flagsShown" aria-hidden="true"></span>
+                </div>
+            </div>
+
+            <div>
+                <span class="t-label" id="flagsLabel">Flags</span>
+                <div class="t-chips" id="flagBar" role="group" aria-labelledby="flagsLabel">
+                    <button type="button" class="t-chip rx-chip" data-flag="g" aria-pressed="true" title="Find every match instead of only the first"><span class="rx-fl">g</span> global</button>
+                    <button type="button" class="t-chip rx-chip" data-flag="i" aria-pressed="false" title="Ignore upper and lower case"><span class="rx-fl">i</span> ignore case</button>
+                    <button type="button" class="t-chip rx-chip" data-flag="m" aria-pressed="false" title="^ and $ match at every line"><span class="rx-fl">m</span> multiline</button>
+                    <button type="button" class="t-chip rx-chip" data-flag="s" aria-pressed="false" title="The dot also matches line breaks"><span class="rx-fl">s</span> dotAll</button>
+                    <button type="button" class="t-chip rx-chip" data-flag="u" aria-pressed="false" title="Full Unicode support, including \p{...}"><span class="rx-fl">u</span> unicode</button>
+                    <button type="button" class="t-chip rx-chip" data-flag="y" aria-pressed="false" title="Only match at the exact start position"><span class="rx-fl">y</span> sticky</button>
+                    <button type="button" class="t-chip rx-chip" data-flag="d" aria-pressed="false" title="Report start and end positions of each group"><span class="rx-fl">d</span> indices</button>
+                </div>
+            </div>
+
+            <div>
+                <span class="t-label" id="libLabel">Common patterns</span>
+                <div class="t-chips" id="libBar" role="group" aria-labelledby="libLabel">
+                    <button type="button" class="t-chip" data-lib="email">Email</button>
+                    <button type="button" class="t-chip" data-lib="url">URL</button>
+                    <button type="button" class="t-chip" data-lib="date">Date (ISO)</button>
+                    <button type="button" class="t-chip" data-lib="ipv4">IPv4</button>
+                    <button type="button" class="t-chip" data-lib="hex">Hex colour</button>
+                    <button type="button" class="t-chip" data-lib="phone">Phone</button>
+                </div>
+            </div>
+
+            <div class="t-field">
+                <label for="text">Test text</label>
+                <div class="rx-editor">
+                    <div class="rx-back" aria-hidden="true"><div class="rx-back-inner" id="backdrop"></div></div>
+                    <textarea id="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste or type the text to search, or pick a common pattern above for an example"></textarea>
+                </div>
+            </div>
+
+            <p class="t-status" id="status" role="status" aria-live="polite"></p>
+
+            <div class="t-actions">
+                <button class="t-btn" id="copyRegex" type="button" disabled><i class="fas fa-copy" aria-hidden="true"></i> Copy /regex/</button>
+                <button class="t-btn" id="clear" type="button"><i class="fas fa-eraser" aria-hidden="true"></i> Clear all</button>
+            </div>
+        </div>
+
+        <div class="t-two rx-gap">
+            <section class="t-card" aria-labelledby="matchesTitle">
+                <h2 class="rx-h" id="matchesTitle">Matches</h2>
+                <ol class="rx-list" id="matches"><li class="rx-empty">Matches will appear here.</li></ol>
+                <button class="t-btn small rx-more" id="more" type="button" hidden>Show more matches</button>
+            </section>
+            <section class="t-card t-stack" aria-labelledby="replaceTitle">
+                <h2 class="rx-h" id="replaceTitle">Replace preview</h2>
+                <div class="t-field">
+                    <label for="replacement">Replace matches with</label>
+                    <input type="text" id="replacement" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="e.g. $1-$2, $&lt;name&gt; or $&amp;">
+                </div>
+                <p class="t-hint">Leave it empty to preview deleting every match. Use <code>$1</code>, <code>$&lt;name&gt;</code>, <code>$&amp;</code> or <code>$$</code>.</p>
+                <div class="t-out" id="replaced" aria-label="Replace preview result" tabindex="0" role="region"></div>
+                <div class="t-actions">
+                    <button class="t-btn" id="copyResult" type="button" disabled><i class="fas fa-copy" aria-hidden="true"></i> Copy result</button>
+                </div>
+            </section>
+        </div>
+
+        <section class="t-card" style="margin-top: 18px">
+            <details>
+                <summary>Regex cheat sheet</summary>
+                <div class="rx-cheat">
+                    <section>
+                        <h3>Characters</h3>
+                        <dl>
+                            <dt>.</dt><dd>Any character except a line break</dd>
+                            <dt>\d \D</dt><dd>Digit / not a digit</dd>
+                            <dt>\w \W</dt><dd>Word character / not a word character</dd>
+                            <dt>\s \S</dt><dd>Whitespace / not whitespace</dd>
+                            <dt>[abc]</dt><dd>One of a, b or c</dd>
+                            <dt>[^abc]</dt><dd>Anything except a, b or c</dd>
+                            <dt>[a-z]</dt><dd>A character in the range</dd>
+                            <dt>\p{L}</dt><dd>Unicode letter (needs the u flag)</dd>
+                            <dt>\n \t</dt><dd>Line break, tab</dd>
+                            <dt>\.</dt><dd>Escape a special character</dd>
+                        </dl>
+                    </section>
+                    <section>
+                        <h3>Anchors and boundaries</h3>
+                        <dl>
+                            <dt>^</dt><dd>Start of the text (of each line with m)</dd>
+                            <dt>$</dt><dd>End of the text (of each line with m)</dd>
+                            <dt>\b</dt><dd>Word boundary</dd>
+                            <dt>\B</dt><dd>Not a word boundary</dd>
+                        </dl>
+                        <h3 style="margin-top: 14px">Quantifiers</h3>
+                        <dl>
+                            <dt>*</dt><dd>Zero or more</dd>
+                            <dt>+</dt><dd>One or more</dd>
+                            <dt>?</dt><dd>Zero or one</dd>
+                            <dt>{3}</dt><dd>Exactly 3</dd>
+                            <dt>{3,5}</dt><dd>Between 3 and 5</dd>
+                            <dt>{3,}</dt><dd>3 or more</dd>
+                            <dt>*? +?</dt><dd>Lazy: as few as possible</dd>
+                        </dl>
+                    </section>
+                    <section>
+                        <h3>Groups and lookaround</h3>
+                        <dl>
+                            <dt>(abc)</dt><dd>Capture group</dd>
+                            <dt>(?&lt;n&gt;abc)</dt><dd>Named capture group</dd>
+                            <dt>(?:abc)</dt><dd>Group without capturing</dd>
+                            <dt>a|b</dt><dd>a or b</dd>
+                            <dt>\1 \k&lt;n&gt;</dt><dd>Repeat a captured group</dd>
+                            <dt>(?=abc)</dt><dd>Followed by abc</dd>
+                            <dt>(?!abc)</dt><dd>Not followed by abc</dd>
+                            <dt>(?&lt;=abc)</dt><dd>Preceded by abc</dd>
+                            <dt>(?&lt;!abc)</dt><dd>Not preceded by abc</dd>
+                        </dl>
+                    </section>
+                    <section>
+                        <h3>Replacement</h3>
+                        <dl>
+                            <dt>$1</dt><dd>Captured group 1</dd>
+                            <dt>$&lt;name&gt;</dt><dd>Named group</dd>
+                            <dt>$&amp;</dt><dd>The whole match</dd>
+                            <dt>$`</dt><dd>Text before the match</dd>
+                            <dt>$'</dt><dd>Text after the match</dd>
+                            <dt>$$</dt><dd>A literal dollar sign</dd>
+                        </dl>
+                    </section>
+                </div>
+            </details>
+        </section>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Matching runs in a background worker that is stopped if a pattern takes too long.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/regex-tester.js"></script>
+</body>
+</html>

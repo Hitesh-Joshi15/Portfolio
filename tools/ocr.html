@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image to Text (OCR): Extract Text from Images | Free Tools</title>
+    <meta name="description" content="Extract editable text from screenshots, scans and photos with OCR. Supports English, Hindi and 10 more languages. Free, and runs in your browser.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/ocr.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Image to Text (OCR)">
+    <meta property="og:description" content="Extract text from images in your browser. No uploads.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/ocr.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Image to text (OCR)</nav>
+        <h1>Image to text (OCR)</h1>
+        <p class="t-lead">Get editable text from a screenshot, scanned page or photo of a document. Clear, straight, high-contrast images give the best results.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> Text is recognised on your device. Your image is never uploaded.</p>
+
+        <div class="t-split">
+            <div class="t-card t-stack">
+                <label class="t-drop" id="drop">
+                    <i class="fas fa-file-image" aria-hidden="true"></i>
+                    <strong>Drop an image here, paste a screenshot, or click to choose</strong>
+                    <span>PNG, JPG, WebP, BMP or GIF</span>
+                    <input type="file" accept="image/*">
+                </label>
+                <div class="t-preview" id="preview" hidden><img id="previewImage" alt="Selected image"></div>
+                <div class="t-fields">
+                    <div class="t-field grow">
+                        <label for="language">Language in the image</label>
+                        <select id="language">
+                            <option value="eng" selected>English</option>
+                            <option value="eng+hin">English + Hindi</option>
+                            <option value="hin">Hindi</option>
+                            <option value="mar">Marathi</option>
+                            <option value="ben">Bengali</option>
+                            <option value="tam">Tamil</option>
+                            <option value="spa">Spanish</option>
+                            <option value="fra">French</option>
+                            <option value="deu">German</option>
+                            <option value="por">Portuguese</option>
+                            <option value="chi_sim">Chinese (Simplified)</option>
+                            <option value="jpn">Japanese</option>
+                            <option value="ara">Arabic</option>
+                        </select>
+                    </div>
+                    <button class="t-btn primary" id="run" type="button" disabled><i class="fas fa-font" aria-hidden="true"></i> Extract text</button>
+                </div>
+                <p class="t-hint">The first run downloads the OCR engine and language data (about 2–15 MB). After that it's cached.</p>
+                <div class="t-progress" id="progress" hidden><div></div></div>
+                <p class="t-status" id="status" role="status" aria-live="polite"></p>
+            </div>
+
+            <div class="t-card t-stack">
+                <label class="t-label" for="output">Extracted text</label>
+                <textarea id="output" rows="16" placeholder="Text from your image will appear here. You can edit it before copying."></textarea>
+                <div class="t-actions">
+                    <button class="t-btn" id="copy" type="button" disabled><i class="fas fa-copy" aria-hidden="true"></i> Copy</button>
+                    <button class="t-btn" id="download" type="button" disabled><i class="fas fa-download" aria-hidden="true"></i> Download .txt</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. OCR by Tesseract.js. Your files never leave your device.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/ocr.js"></script>
+</body>
+</html>

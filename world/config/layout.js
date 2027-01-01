@@ -9,6 +9,8 @@
 //   floor at y = 0, ceiling at y = ROOM.height
 // ===================================
 
+import { TUNING } from './theme.js';
+
 export const ROOM = {
     width: 10,   // X span  (-5 .. 5)
     depth: 10,   // Z span  (-5 .. 5)
@@ -33,10 +35,18 @@ export const BALCONY = {
     maxZ: OPENING.z1 - 0.3,
 };
 
-// Desk sits against the far (-Z) wall, centred on X.
+// Desk sits against the far (-Z) wall, centred on X. size matches the table
+// model's fitSize so the collision box hugs the real desk; h is the model's full
+// height (a raised back edge) — the tabletop itself (~0.80) is measured at load.
 export const DESK = {
-    position: { x: 0, y: 0, z: -3.9 },
-    size: { w: 3.6, h: 0.75, d: 1.2 }, // width, height (top surface), depth
+    position: { x: 0, y: 0, z: -4.3 },
+    size: { w: 3.96, h: 0.858, d: 1.4 }, // width, height, depth
+};
+
+// Low media cabinet under the wall TV on the near (+Z) wall; consoles sit on it.
+export const TV_UNIT = {
+    position: { x: 0, z: 4.73 },
+    size: { w: 2.9, h: 0.45, d: 0.4 },
 };
 
 // Placeholder monitor on the desk (real model arrives in Slice 3).
@@ -59,8 +69,8 @@ export const CAMERA_PRESETS = {
     },
     // Where you land when you stand up.
     standing: {
-        position: { x: 0, y: 1.62, z: -2.0 },
-        lookAt: { x: 0, y: 1.5, z: -3.9 },
+        position: { x: 0, y: TUNING.standingEyeHeight, z: -2.0 },
+        lookAt: { x: 0, y: TUNING.standingEyeHeight - 0.3, z: -4.3 },
     },
     // Diving into the screen — the monitor fills the view.
     monitorFocus: {
@@ -69,13 +79,19 @@ export const CAMERA_PRESETS = {
     },
 };
 
-// Simple axis-aligned obstacles the walker can't pass through.
-// (Slice 1 keeps this minimal — just the desk block.)
+// Simple axis-aligned obstacles the walker can't pass through. Models flagged
+// `solid` in config/models.js are added at load time from their measured boxes.
 export const OBSTACLES = [
     {
         minX: DESK.position.x - DESK.size.w / 2,
         maxX: DESK.position.x + DESK.size.w / 2,
         minZ: DESK.position.z - DESK.size.d / 2,
         maxZ: DESK.position.z + DESK.size.d / 2,
+    },
+    {
+        minX: TV_UNIT.position.x - TV_UNIT.size.w / 2,
+        maxX: TV_UNIT.position.x + TV_UNIT.size.w / 2,
+        minZ: TV_UNIT.position.z - TV_UNIT.size.d / 2,
+        maxZ: TV_UNIT.position.z + TV_UNIT.size.d / 2,
     },
 ];

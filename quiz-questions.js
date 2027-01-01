@@ -1,6 +1,6 @@
 // ===================================
 // CODE QUIZ — QUESTION BANK
-// Used by CodeQuiz (typing-game.js). Loaded before it in index.html.
+// Used by CodeQuiz (games/code-quiz.js). GameHub loads it just before that file.
 //
 // Convention: options[0] is ALWAYS the correct answer in this file.
 // CodeQuiz shuffles option order every round, so the position players

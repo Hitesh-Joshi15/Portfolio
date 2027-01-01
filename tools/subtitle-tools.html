@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRT and VTT Subtitle Converter and Editor | Free Tools</title>
+    <meta name="description" content="Convert SRT and VTT subtitles, shift or sync timings, change frame rate, fix overlaps, clean tags, find and replace, merge files and edit cues. Private.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/subtitle-tools.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="SRT and VTT Subtitle Converter and Editor">
+    <meta property="og:description" content="Convert, shift, sync, clean, merge and edit SRT and WebVTT subtitles. Everything runs in your browser and nothing is uploaded.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/subtitle-tools.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="SRT and VTT Subtitle Converter and Editor">
+    <meta name="twitter:description" content="Convert, shift, sync, clean, merge and edit SRT and WebVTT subtitles. Everything runs in your browser and nothing is uploaded.">
+    <meta name="twitter:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+    <style>
+        .st-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+        .st-workspace > .t-card { margin-top: 0; }
+        .st-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+        .st-head h2 { margin: 0; }
+        .st-open { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px 20px; align-items: start; }
+        .st-drop { min-height: 0; padding: 18px; }
+        .st-drop i { font-size: 1.5rem; }
+        .st-open .t-field { min-width: 0; }
+        .st-paste textarea { margin-top: 8px; min-height: 150px; font-family: var(--t-font-mono); font-size: 0.9rem; }
+        .st-paste .t-btn { margin-top: 10px; }
+        .st-summary { margin: 0; font-weight: 700; }
+        .st-issues { margin: 4px 0 0; color: var(--t-muted); font-weight: 600; }
+        .st-issues.warn { color: var(--t-danger); }
+        .st-panel h3 { margin: 0; font-size: 1.05rem; }
+        .st-panel > * + h3 { margin-top: 26px; }
+        .st-fields .t-field { min-width: 0; }
+        .st-sync { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 16px; }
+        .st-sync .t-field { min-width: 0; }
+        .st-time, .st-mono { font-family: var(--t-font-mono); font-size: 0.92rem; }
+        .st-checks { display: grid; gap: 0; }
+        .st-table-wrap { margin-top: 4px; }
+        .st-table td { vertical-align: top; }
+        .st-table .st-num-cell { width: 4.5rem; color: var(--t-muted); font-weight: 700; white-space: nowrap; }
+        .st-table .st-time-cell { width: 9.5rem; }
+        .st-table .st-actions-cell { width: 5.5rem; }
+        .st-table textarea { min-height: 64px; resize: vertical; }
+        .st-table input[aria-invalid="true"] { border-color: var(--t-danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-danger) 22%, transparent); }
+        .st-flag { display: block; font-size: 0.75rem; color: var(--t-danger); }
+        .st-flag:empty { display: none; }
+        .st-row-actions { display: flex; gap: 6px; }
+        .st-empty { margin: 0; padding: 18px; text-align: center; color: var(--t-muted); border: 1px dashed var(--t-border); border-radius: 8px; }
+        .st-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+        .st-pager .st-info { font-weight: 600; color: var(--t-muted); }
+        .st-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+        @media (max-width: 820px) {
+            .st-open { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (max-width: 720px) {
+            .st-table, .st-table tbody { display: block; }
+            .st-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+            .st-table tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "num actions" "start end" "text text"; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--t-border); }
+            .st-table td { display: block; width: auto; padding: 0; border: 0; }
+            .st-table .st-num-cell { grid-area: num; display: flex; align-items: baseline; gap: 10px; width: auto; }
+            .st-table .st-actions-cell { grid-area: actions; width: auto; justify-self: end; }
+            .st-table .st-start-cell { grid-area: start; }
+            .st-table .st-end-cell { grid-area: end; }
+            .st-table .st-text-cell { grid-area: text; }
+            .st-table .st-time-cell { width: auto; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .st-drop { transition: none; }
+        }
+    </style>
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Subtitle tools</nav>
+        <h1>Subtitle tools</h1>
+        <p class="t-lead">Open an SRT or WebVTT file, then convert it, shift or sync the timing, change the frame rate, clean it up, merge it with another file and edit any cue before you download it.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> Your subtitle files are processed in your browser. Nothing is uploaded.</p>
+
+        <section class="t-card t-stack" aria-labelledby="open-title">
+            <h2 id="open-title">1. Open a subtitle file</h2>
+            <div class="st-open">
+                <div class="t-drop st-drop" id="drop">
+                    <i class="fas fa-closed-captioning" aria-hidden="true"></i>
+                    <strong>Open an .srt or .vtt file</strong>
+                    <span>Drop it here, or click to choose (up to 10 MB)</span>
+                    <input type="file" id="file" accept=".srt,.vtt,.txt" aria-label="Open an .srt, .vtt or .txt subtitle file">
+                </div>
+                <div class="t-field">
+                    <label for="encoding">File encoding</label>
+                    <select id="encoding">
+                        <option value="auto" selected>Auto-detect</option>
+                        <option value="utf-8">UTF-8</option>
+                        <option value="windows-1252">Western European (windows-1252)</option>
+                        <option value="iso-8859-1">Latin-1 (ISO-8859-1)</option>
+                        <option value="windows-1251">Cyrillic (windows-1251)</option>
+                        <option value="utf-16">UTF-16 (LE or BE)</option>
+                    </select>
+                    <p class="t-hint">If accented letters look wrong after opening an older file, choose the encoding it was saved in. The file is read again.</p>
+                </div>
+            </div>
+            <details class="st-paste">
+                <summary>Paste subtitle text instead</summary>
+                <label class="st-vh" for="pasteText">Subtitle text</label>
+                <textarea id="pasteText" spellcheck="false" placeholder="1&#10;00:00:01,000 --> 00:00:03,000&#10;Hello world"></textarea>
+                <button class="t-btn" id="usePaste" type="button"><i class="fas fa-file-import" aria-hidden="true"></i> Use pasted text</button>
+            </details>
+            <div class="t-actions">
+                <button class="t-btn" id="sample" type="button"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Try a sample</button>
+            </div>
+            <p class="t-status" id="loadStatus" role="status" aria-live="polite"></p>
+        </section>
+
+        <div class="st-workspace" id="workspace" hidden>
+            <section class="t-card t-stack" aria-labelledby="fix-title">
+                <div class="st-head">
+                    <h2 id="fix-title">2. Fix and convert</h2>
+                    <button class="t-btn small js-undo" type="button" disabled><i class="fas fa-rotate-left" aria-hidden="true"></i> Undo</button>
+                </div>
+                <div>
+                    <p class="st-summary" id="summary"></p>
+                    <p class="st-issues" id="issues"></p>
+                </div>
+
+                <div class="t-tabs" id="toolTabs" role="tablist" aria-label="Subtitle tools">
+                    <button class="t-tab" role="tab" id="tab-timing" aria-controls="panel-timing" aria-selected="true" type="button">Timing</button>
+                    <button class="t-tab" role="tab" id="tab-clean" aria-controls="panel-clean" aria-selected="false" type="button" tabindex="-1">Clean up</button>
+                    <button class="t-tab" role="tab" id="tab-replace" aria-controls="panel-replace" aria-selected="false" type="button" tabindex="-1">Find &amp; replace</button>
+                    <button class="t-tab" role="tab" id="tab-merge" aria-controls="panel-merge" aria-selected="false" type="button" tabindex="-1">Merge</button>
+                </div>
+
+                <section class="st-panel t-stack" role="tabpanel" id="panel-timing" aria-labelledby="tab-timing">
+                    <h3>Shift all times</h3>
+                    <div class="t-fields st-fields">
+                        <div class="t-field grow">
+                            <label for="shiftMs">Shift by (milliseconds)</label>
+                            <input type="number" id="shiftMs" step="100" value="0" inputmode="numeric">
+                        </div>
+                        <button class="t-btn primary" id="applyShift" type="button">Apply shift</button>
+                    </div>
+                    <p class="t-hint">Positive values show subtitles later, negative values earlier. 1000 ms is one second.</p>
+
+                    <h3>Sync using two points</h3>
+                    <p class="t-hint">Say when two lines currently appear and when they should appear. Every cue in between is stretched to fit. Times look like 00:01:23,450.</p>
+                    <div class="st-sync">
+                        <div class="t-field">
+                            <label for="syncFrom1">First line: current time</label>
+                            <input type="text" class="st-mono" id="syncFrom1" autocomplete="off" spellcheck="false">
+                        </div>
+                        <div class="t-field">
+                            <label for="syncTo1">First line: correct time</label>
+                            <input type="text" class="st-mono" id="syncTo1" autocomplete="off" spellcheck="false">
+                        </div>
+                        <div class="t-field">
+                            <label for="syncFrom2">Second line: current time</label>
+                            <input type="text" class="st-mono" id="syncFrom2" autocomplete="off" spellcheck="false">
+                        </div>
+                        <div class="t-field">
+                            <label for="syncTo2">Second line: correct time</label>
+                            <input type="text" class="st-mono" id="syncTo2" autocomplete="off" spellcheck="false">
+                        </div>
+                    </div>
+                    <div class="t-actions">
+                        <button class="t-btn primary" id="applySync" type="button">Apply sync</button>
+                    </div>
+
+                    <h3>Change frame rate</h3>
+                    <div class="t-fields st-fields">
+                        <div class="t-field">
+                            <label for="fpsFrom">Subtitles were made for</label>
+                            <select id="fpsFrom">
+                                <option value="23.976" selected>23.976 fps</option>
+                                <option value="24">24 fps</option>
+                                <option value="25">25 fps</option>
+                                <option value="29.97">29.97 fps</option>
+                                <option value="30">30 fps</option>
+                            </select>
+                        </div>
+                        <div class="t-field">
+                            <label for="fpsTo">Video plays at</label>
+                            <select id="fpsTo">
+                                <option value="23.976">23.976 fps</option>
+                                <option value="24">24 fps</option>
+                                <option value="25" selected>25 fps</option>
+                                <option value="29.97">29.97 fps</option>
+                                <option value="30">30 fps</option>
+                            </select>
+                        </div>
+                        <button class="t-btn primary" id="applyFps" type="button">Change frame rate</button>
+                    </div>
+                    <p class="t-hint">Use this when subtitles drift further out of step the longer the video plays.</p>
+                </section>
+
+                <section class="st-panel t-stack" role="tabpanel" id="panel-clean" aria-labelledby="tab-clean" hidden>
+                    <div class="st-checks">
+                        <label class="t-check"><input type="checkbox" id="cleanTags" checked> Remove HTML and formatting tags (&lt;i&gt;, &lt;font&gt;, {\an8})</label>
+                        <label class="t-check"><input type="checkbox" id="cleanSound" checked> Remove [sound] and (sound) descriptions, and cues that only contain them</label>
+                        <label class="t-check"><input type="checkbox" id="cleanEmpty" checked> Remove empty cues</label>
+                        <label class="t-check"><input type="checkbox" id="cleanTiming" checked> Sort by time, fix overlaps and give zero-length cues a duration</label>
+                    </div>
+                    <div class="t-actions">
+                        <button class="t-btn primary" id="applyClean" type="button">Clean up</button>
+                    </div>
+                    <p class="t-hint">Cues are always renumbered from 1 when you download. Anything inside brackets or parentheses counts as a sound description.</p>
+                </section>
+
+                <section class="st-panel t-stack" role="tabpanel" id="panel-replace" aria-labelledby="tab-replace" hidden>
+                    <div class="t-fields st-fields">
+                        <div class="t-field grow">
+                            <label for="findText">Find</label>
+                            <input type="text" id="findText" autocomplete="off" spellcheck="false">
+                        </div>
+                        <div class="t-field grow">
+                            <label for="replaceText">Replace with</label>
+                            <input type="text" id="replaceText" autocomplete="off" spellcheck="false">
+                        </div>
+                    </div>
+                    <div class="st-checks">
+                        <label class="t-check"><input type="checkbox" id="matchCase"> Match case</label>
+                        <label class="t-check"><input type="checkbox" id="useRegex"> Regular expression (use $1 in the replacement for groups)</label>
+                    </div>
+                    <div class="t-actions">
+                        <button class="t-btn primary" id="applyReplace" type="button">Replace all</button>
+                    </div>
+                </section>
+
+                <section class="st-panel t-stack" role="tabpanel" id="panel-merge" aria-labelledby="tab-merge" hidden>
+                    <p class="t-hint">Add the cues from a second file, for example part two of a film. Its times are moved by the offset before the two lists are combined.</p>
+                    <div class="t-drop st-drop" id="mergeDrop">
+                        <i class="fas fa-file-circle-plus" aria-hidden="true"></i>
+                        <strong>Choose the second file</strong>
+                        <span>.srt, .vtt or .txt, read with the encoding selected above</span>
+                        <input type="file" id="mergeFile" accept=".srt,.vtt,.txt" aria-label="Choose the second subtitle file to merge">
+                    </div>
+                    <p class="t-hint" id="mergeInfo">No second file chosen yet.</p>
+                    <div class="t-fields st-fields">
+                        <div class="t-field grow">
+                            <label for="mergeOffset">Offset for the second file (milliseconds)</label>
+                            <input type="number" id="mergeOffset" step="100" value="0" inputmode="numeric">
+                        </div>
+                        <button class="t-btn" id="mergeAfter" type="button">Start after the last cue</button>
+                        <button class="t-btn primary" id="applyMerge" type="button" disabled>Merge files</button>
+                    </div>
+                </section>
+
+                <p class="t-status" id="status" role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="t-card t-stack" aria-labelledby="cues-title">
+                <div class="st-head">
+                    <h2 id="cues-title">3. Review and edit cues</h2>
+                    <button class="t-btn small js-undo" type="button" disabled><i class="fas fa-rotate-left" aria-hidden="true"></i> Undo</button>
+                </div>
+                <div class="st-table-wrap">
+                    <table class="t-table st-table">
+                        <caption class="st-vh">Subtitle cues. Edit the times and text directly.</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Start</th>
+                                <th scope="col">End</th>
+                                <th scope="col">Text</th>
+                                <th scope="col"><span class="st-vh">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="cueRows"></tbody>
+                    </table>
+                </div>
+                <p class="st-empty" id="noCues" hidden>There are no cues. Use Add cue to start one.</p>
+                <div class="st-pager">
+                    <button class="t-btn small" id="addCue" type="button"><i class="fas fa-plus" aria-hidden="true"></i> Add cue</button>
+                    <span class="st-pager" id="pager" hidden>
+                        <button class="t-btn small" id="prevPage" type="button" aria-label="Previous page of cues"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                        <span class="st-info" id="pageInfo"></span>
+                        <button class="t-btn small" id="nextPage" type="button" aria-label="Next page of cues"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                    </span>
+                </div>
+                <p class="t-hint">Times use hours:minutes:seconds,milliseconds. Edits apply straight away.</p>
+            </section>
+
+            <section class="t-card t-stack" aria-labelledby="download-title">
+                <h2 id="download-title">4. Download</h2>
+                <div class="t-actions">
+                    <button class="t-btn primary" id="downloadSrt" type="button"><i class="fas fa-download" aria-hidden="true"></i> Download .srt</button>
+                    <button class="t-btn primary" id="downloadVtt" type="button"><i class="fas fa-download" aria-hidden="true"></i> Download .vtt</button>
+                </div>
+                <p class="t-hint">Files are saved as UTF-8 with cues numbered from 1. SRT leaves out WebVTT positioning and styling.</p>
+                <p class="t-status" id="exportStatus" role="status" aria-live="polite"></p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Your files never leave this page.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/subtitle-tools.js"></script>
+</body>
+</html>

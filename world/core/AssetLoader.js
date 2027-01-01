@@ -17,13 +17,17 @@ export class AssetLoader {
         this._vec = new THREE.Vector3();
     }
 
-    /** Load a GLB and apply fit/placement. Resolves to a Group (or null on error). */
+    /**
+     * Load a GLB and apply fit/placement. Resolves to a Group (or null on error).
+     * `entry.prepare(scene)` may edit the raw scene first (e.g. split a fused mesh).
+     */
     loadModel(entry, { groundY = 0 } = {}) {
         return new Promise((resolve) => {
             this.gltf.load(
                 entry.url,
                 (gltf) => {
                     try {
+                        if (entry.prepare) entry.prepare(gltf.scene);
                         resolve(this._place(gltf.scene, entry, groundY));
                     } catch (err) {
                         console.warn('[World] model place failed:', entry.url, err);
@@ -39,11 +43,34 @@ export class AssetLoader {
         });
     }
 
+    /** Load a GLB's raw scene with no placement (resolves to null on error). */
+    loadRaw(url) {
+        return new Promise((resolve) => {
+            this.gltf.load(url, (gltf) => resolve(gltf.scene), undefined, (err) => {
+                console.warn('[World] model load failed:', url, err);
+                resolve(null);
+            });
+        });
+    }
+
+    /** Place an already-loaded object with the same fit options as loadModel. */
+    place(root, entry, groundY = 0) {
+        return this._place(root, entry, groundY);
+    }
+
     _place(root, entry, groundY) {
         const group = new THREE.Group();
-        group.add(root);
 
-        // Orient first so the footprint accounts for rotation.
+        // Orient first so the footprint accounts for rotation. rotationX/Z tip a
+        // model that was authored lying down; they apply before the yaw.
+        if (entry.rotationX || entry.rotationZ) {
+            const tilt = new THREE.Group();
+            tilt.rotation.set(entry.rotationX || 0, 0, entry.rotationZ || 0);
+            tilt.add(root);
+            group.add(tilt);
+        } else {
+            group.add(root);
+        }
         group.rotation.y = entry.rotationY || 0;
 
         // Auto-scale to the requested dimension(s).
@@ -98,6 +125,7 @@ export class AssetLoader {
                 o.receiveShadow = false;
             }
         });
+        group.userData.entry = entry; // lets the dev editor map it back to its config
         return group;
     }
 

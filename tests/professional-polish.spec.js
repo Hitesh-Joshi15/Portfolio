@@ -37,7 +37,7 @@ test('view control, brief intro, mouse cursor and conditional notice match the s
     await page.goto('/index.html', { waitUntil: 'load' });
     await expect(page.locator('#professionalIntro')).toBeHidden({ timeout: 1500 });
     await expect(page.locator('#themeToggle')).toHaveAccessibleName('Switch to Creative view');
-    await expect(page.locator('#themeToggle .fa-wand-magic-sparkles')).toHaveCount(1);
+    await expect(page.locator('#themeToggle .fa-palette')).toHaveCount(1);
     await expect(page.locator('#themeToggle')).toHaveText('');
     await expect(page.locator('#themeToggle')).toHaveAttribute('title', 'Switch to Creative view');
     await expect(page.locator('#browserAppearanceNotice')).toBeHidden();
@@ -49,7 +49,7 @@ test('view control, brief intro, mouse cursor and conditional notice match the s
     await expect(page.locator('body')).not.toHaveClass(/custom-cursor-ready/);
     await expect(page.locator('.cursor')).toBeHidden();
     await page.evaluate(() => window.portfolioMode.setMode('dark'));
-    await expect(page.locator('#themeToggle')).toHaveAccessibleName('Switch to Professional view');
+    await expect(page.locator('#themeToggle')).toHaveAccessibleName('Switch to Formal view');
     await expect(page.locator('#themeToggle .fa-briefcase')).toHaveCount(1);
     await expect(page.locator('#themeToggle')).toHaveText('');
     await expect(page.locator('.professional-only:visible')).toHaveCount(0);
@@ -176,11 +176,11 @@ test('legacy desktop previews fit without a second dialog scrollbar', async ({ p
     expect(Math.abs(mobileGeometry.renderedFrameWidth - mobileGeometry.mediaWidth)).toBeLessThan(2);
 });
 
-test('touch devices keep a native cursor and the short intro never blocks content', async ({ browser }) => {
-    const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+test('touch devices keep a native cursor and the short intro never blocks content', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     await page.route(/google-analytics\.com|googletagmanager\.com/, route => route.fulfill({ body: '', contentType: 'text/javascript' }));
-    await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
+    await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#professionalIntro')).toHaveCSS('pointer-events', 'none');
     await expect(page.locator('#professionalIntro')).toBeHidden({ timeout: 1500 });
     await expect(page.locator('.cursor')).toBeHidden();
@@ -242,7 +242,8 @@ test('continuous page surface preserves frosted glass and bento depth without se
     }));
     expect(shell.background.match(/linear-gradient/g)).toHaveLength(3);
     expect(shell.grid.match(/linear-gradient/g)).toHaveLength(2);
-    expect(shell.gridSize).toBe('48px 48px, 48px 48px');
+    // One size for both grid layers; newer Chromium no longer repeats it per layer.
+    expect(shell.gridSize).toMatch(/^48px 48px(, 48px 48px)?$/);
     for (const selector of ['#home', '#projects', '#experience', '#skills', '#techstack', '#certifications', '#about', '#education', '#contact', '.footer']) {
         await expect(page.locator(selector)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
         await expect(page.locator(selector)).toHaveCSS('background-image', 'none');

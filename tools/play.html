@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="../portfolio-mode.js"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Play Developer Games | Hitesh Joshi</title>
+    <meta name="description" content="Play the developer mini-games: code typing, memory match, SQL detective, regex golf, minesweeper, path finder and more.">
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="stylesheet" href="../styles.css?v=20261231c">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <style>
+        /* The main-site stylesheet hides the system cursor for its custom one; this page uses the normal cursor. */
+        body { cursor: auto; }
+        .play-notice { position: relative; z-index: 1; max-width: 32rem; margin: 20vh auto 0; padding: 0 1.25rem; text-align: center; font-size: 1.15rem; }
+        .play-notice a { color: var(--primary-color); }
+        @media (max-width: 480px) {
+            .game-header { flex-wrap: wrap; gap: 0.5rem; }
+            .game-close, .btn-back { flex: none; }
+        }
+    </style>
+</head>
+<body>
+    <script>window.portfolioMode.attachBody();</script>
+
+    <div id="typingGame" class="game-modal"></div>
+
+    <noscript><p class="play-notice">The games need JavaScript. <a href="games.html">Back to the games list</a></p></noscript>
+    <p class="play-notice" id="playError" hidden>The games could not load. <a href="">Try again</a> or <a href="games.html">go back to the games list</a>.</p>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js" integrity="sha384-7TetnPNdXXu6qURzIEXWCwpXedGGBJSXIR5Cv0gOWTB34UD5TxPHx33PhjA6wFQ3" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" integrity="sha384-+/4lqMnmLqwbdHXshvGDmBTeWlNoPRdjXi4ZsiBj10EhQXaTBe3RF5JZktdSjug6" crossorigin="anonymous"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-check-compat.js" integrity="sha384-iF93NE9DFYjJ/GJcb4h18LKfvMn3Ppl4GSSFZ8RFvwc7OtGGQSHQXbHEdO8Rknhj" crossorigin="anonymous"></script>
+    <script src="../firebase-config.js?v=20261231c"></script>
+    <script src="../highscore-manager.js?v=20261231e"></script>
+    <script src="../typing-game.js?v=20261231f"></script>
+    <script defer src="../ui-sounds.js?v=20261231c"></script>
+    <script>
+        (function () {
+            // Coming back through the browser's Back button must not land on an empty page.
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted) location.reload();
+            });
+
+            // Each game is opened from the games list; without a valid ?game= there is nothing to play here.
+            var id = new URLSearchParams(location.search).get('game');
+            var hub;
+            try {
+                hub = window.initializeGameHub();
+            } catch (error) {
+                console.error(error);
+            }
+            if (!hub) {
+                document.getElementById('playError').hidden = false;
+                return;
+            }
+            if (!id || !hub.hasGame(id)) {
+                location.replace('games.html');
+                return;
+            }
+            // Back, Close and Escape inside a game return to games.html (GameHub.showMenu).
+            hub.show();
+            hub.startGame(id);
+        })();
+    </script>
+</body>
+</html>

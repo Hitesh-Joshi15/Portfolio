@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1.0.0",
+  "visibility": "public",
+  "lastVerified": "2026-09-10",
+  "records": [
+    {
+      "id": "experience.altera-associate",
+      "type": "work",
+      "title": "Associate Software Engineer",
+      "organization": "Altera Digital Health",
+      "location": "Vadodara, Gujarat, India",
+      "startDate": "2023-07",
+      "endDate": null,
+      "dateLabel": "July 2023 - Present",
+      "summary": "Develops new features and fixes bugs in the established Patient Financial Manager healthcare revenue-management product.",
+      "ownershipBoundary": "Hitesh contributes to and maintains the existing PFM product; he did not create or architect the product as a whole.",
+      "productScope": [
+        "Patient registration",
+        "Advance slot booking",
+        "Final billing"
+      ],
+      "contributions": [
+        "Promoted from intern to full-time based on technical contributions",
+        "Resolved 50+ production bugs to improve stability and user experience",
+        "Delivered 40+ user stories and approximately 30 new functionalities",
+        "Implemented frontend and backend product features",
+        "Uplifted web application interfaces using modern frontend technologies",
+        "Designed and developed REST APIs with Node.js",
+        "Integrated IRIS Studio with web applications through APIs",
+        "Designed and integrated AI workflows using MATCHA AI with ChatGPT and Gemini support",
+        "Worked in Kanban-based production support and Scrum feature development"
+      ],
+      "technologies": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "MUMPS",
+        "Cache Database",
+        "Node.js",
+        "JSON",
+        "IRIS Studio",
+        "REST APIs",
+        "MATCHA AI"
+      ],
+      "claimNotes": {
+        "metrics": "Self-reported public portfolio claims; do not extrapolate beyond the stated values.",
+        "confidentiality": "Do not disclose internal implementation details, customer identities, patient data, credentials, tickets, or roadmap information."
+      }
+    },
+    {
+      "id": "experience.altera-intern",
+      "type": "internship",
+      "title": "Software Engineering Intern",
+      "organization": "Altera Digital Health",
+      "location": "Vadodara, Gujarat, India",
+      "startDate": "2022-11",
+      "endDate": "2023-07",
+      "dateLabel": "November 2022 - July 2023",
+      "summary": "Built healthcare-system, MUMPS, debugging, and backend foundations before moving into a full-time role.",
+      "contributions": [
+        "Gained hands-on experience with MUMPS and healthcare systems",
+        "Debugged and resolved production issues",
+        "Worked with Reflection and routines in Cache Studio",
+        "Learned healthcare compliance and standards",
+        "Collaborated with senior engineers",
+        "Promoted to a full-time role based on contributions"
+      ],
+      "technologies": [
+        "MUMPS",
+        "Cache Studio",
+        "Reflection"
+      ]
+    }
+  ]
+}

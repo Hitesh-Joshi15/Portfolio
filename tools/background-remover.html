@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Background Remover: Free, Private, No Upload | Free Tools</title>
+    <meta name="description" content="Remove image backgrounds with AI that runs on your device. Download a transparent PNG or add a solid color. Free, with no upload or sign-up.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/background-remover.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="AI Background Remover">
+    <meta property="og:description" content="Remove backgrounds with an AI model running in your browser. No uploads.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/background-remover.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Background remover</nav>
+        <h1>AI background remover</h1>
+        <p class="t-lead">Cut out a person or object and get a transparent PNG, or put it on a solid color. The AI model runs on your device.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> Your photo is processed on your device and never uploaded.</p>
+
+        <div class="t-card t-stack">
+            <label class="t-drop" id="drop">
+                <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>
+                <strong>Drop an image here, paste, or click to choose</strong>
+                <span id="fileInfo">JPG, PNG or WebP</span>
+                <input type="file" accept="image/*">
+            </label>
+            <div class="t-fields">
+                <div class="t-field grow">
+                    <label for="model">AI model</label>
+                    <select id="model">
+                        <option value="portrait" selected>Portraits: fast (about 25 MB download)</option>
+                        <option value="general">Any object: best quality (about 110–215 MB download)</option>
+                    </select>
+                </div>
+                <button class="t-btn primary" id="run" type="button" disabled><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Remove background</button>
+            </div>
+            <p class="t-hint">The model downloads once and is then cached by your browser. A computer with a modern browser (WebGPU) is fastest. Phones work but are slower.</p>
+            <div class="t-progress" id="progress" hidden><div></div></div>
+            <p class="t-status" id="status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="t-card t-stack" id="resultCard" hidden>
+            <div class="t-split">
+                <div>
+                    <h2>Original</h2>
+                    <div class="t-preview"><img id="original" alt="Original image"></div>
+                </div>
+                <div>
+                    <h2>Result</h2>
+                    <div class="t-preview t-checker" id="resultBox"><canvas id="result" aria-label="Image with background removed"></canvas></div>
+                </div>
+            </div>
+            <div class="t-fields">
+                <div class="t-field">
+                    <label for="background">Background</label>
+                    <select id="background">
+                        <option value="transparent" selected>Transparent</option>
+                        <option value="#ffffff">White</option>
+                        <option value="#000000">Black</option>
+                        <option value="custom">Custom color</option>
+                    </select>
+                </div>
+                <div class="t-field" id="customField" hidden>
+                    <label for="customColor">Color</label>
+                    <input type="color" id="customColor" value="#2563eb">
+                </div>
+                <button class="t-btn primary" id="download" type="button"><i class="fas fa-download" aria-hidden="true"></i> Download PNG</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Models: MODNet (Apache-2.0), BiRefNet (MIT) via Transformers.js.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/background-remover.js"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Counter and Reading Time Calculator | Free Tools</title>
+    <meta name="description" content="Count words, characters, sentences and paragraphs live. See reading time, keyword density, readability and tweet, SMS or meta description limits. Private.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/word-counter.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Word Counter and Reading Time Calculator">
+    <meta property="og:description" content="Live word, character and sentence counts with reading time, keyword density and length limits. Runs in your browser.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/word-counter.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Word Counter and Reading Time Calculator">
+    <meta name="twitter:description" content="Live word, character and sentence counts with reading time, keyword density and length limits. Runs in your browser.">
+    <meta name="twitter:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+    <style>
+        #text { min-height: 300px; font-family: var(--t-font-body); }
+        .t-split > .t-card { margin-top: 0; }
+        .wc-drop { min-height: 0; padding: 12px; flex-direction: row; flex-wrap: wrap; gap: 4px 10px; }
+        .wc-drop i { font-size: 1.2rem; }
+        .wc-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 0; }
+        .wc-stat { display: flex; flex-direction: column; padding: 10px 12px; border: 1px solid var(--t-border); border-radius: 10px; background: var(--t-bg); min-width: 0; }
+        .wc-stat dt { order: 2; font-size: 0.85rem; font-weight: 700; color: var(--t-muted); }
+        .wc-stat dd { order: 1; margin: 0; font-family: var(--t-font); font-size: 1.35rem; font-weight: 800; line-height: 1.2; color: var(--t-primary); overflow-wrap: anywhere; }
+        .wc-stat small { display: block; font-family: var(--t-font-body); font-size: 0.82rem; font-weight: 600; color: var(--t-muted); }
+        .wc-limit { display: grid; gap: 10px; }
+        .wc-bar.over > div { background: var(--t-danger); }
+        .wc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px; margin-bottom: 8px; }
+        .wc-head h3 { margin: 0; }
+        .wc-sentence { margin: 6px 0 0; padding: 10px 12px; border-left: 4px solid var(--t-primary); border-radius: 8px; background: var(--t-surface-2); overflow-wrap: anywhere; font-size: 0.95rem; }
+        .t-table .wc-num { text-align: right; white-space: nowrap; }
+        .wc-keyword { overflow-wrap: anywhere; font-weight: 700; }
+        .wc-caption { caption-side: bottom; text-align: left; padding-top: 8px; }
+    </style>
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Word counter</nav>
+        <h1>Word counter</h1>
+        <p class="t-lead">Paste or type to see words, characters, sentences, reading time, readability and top keywords update live. Check your text against tweet, SMS and SEO length limits too.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> Your text never leaves this page, so it's safe for drafts and confidential documents.</p>
+
+        <div class="t-split">
+            <div class="t-card t-stack">
+                <div class="t-field">
+                    <label for="text">Your text</label>
+                    <textarea id="text" spellcheck="true" placeholder="Start typing, paste text here, or drop a .txt file."></textarea>
+                </div>
+                <div class="t-actions">
+                    <button class="t-btn" id="paste" type="button"><i class="fas fa-paste" aria-hidden="true"></i> Paste</button>
+                    <button class="t-btn" id="copySummary" type="button"><i class="fas fa-copy" aria-hidden="true"></i> Copy summary</button>
+                    <button class="t-btn danger" id="clear" type="button"><i class="fas fa-eraser" aria-hidden="true"></i> Clear</button>
+                </div>
+                <div class="t-drop wc-drop" id="drop">
+                    <i class="fas fa-file-lines" aria-hidden="true"></i>
+                    <strong>Open a text file</strong>
+                    <span>Drop a .txt or .md file here, or click to choose</span>
+                    <input type="file" id="file" accept=".txt,.md,text/plain,text/markdown" aria-label="Open a .txt or .md file">
+                </div>
+                <p class="t-status" id="status" role="status" aria-live="polite"></p>
+
+                <div class="wc-limit">
+                    <div class="t-fields">
+                        <div class="t-field grow">
+                            <label for="limitPreset">Length limit</label>
+                            <select id="limitPreset">
+                                <option value="0" selected>No limit</option>
+                                <option value="280">X / Twitter post (280)</option>
+                                <option value="160">SMS, single message (160)</option>
+                                <option value="155">Meta description (155)</option>
+                                <option value="60">Page title (60)</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </div>
+                        <div class="t-field" id="customField" hidden>
+                            <label for="limitCustom">Custom limit (characters)</label>
+                            <input type="number" id="limitCustom" min="1" max="1000000" step="1" value="500" inputmode="numeric">
+                        </div>
+                    </div>
+                    <div class="t-progress wc-bar" id="limitBar" role="progressbar" aria-label="Characters used against the limit" aria-valuemin="0" aria-valuemax="100" hidden><div></div></div>
+                    <p class="t-hint" id="limitText"></p>
+                </div>
+            </div>
+
+            <div class="t-card t-stack">
+                <h2>Statistics</h2>
+                <dl class="wc-stats">
+                    <div class="wc-stat"><dt>Words</dt><dd data-stat="words">0</dd></div>
+                    <div class="wc-stat"><dt>Characters</dt><dd data-stat="characters">0</dd></div>
+                    <div class="wc-stat"><dt>Characters (no spaces)</dt><dd data-stat="charactersNoSpaces">0</dd></div>
+                    <div class="wc-stat"><dt>Sentences</dt><dd data-stat="sentences">0</dd></div>
+                    <div class="wc-stat"><dt>Paragraphs</dt><dd data-stat="paragraphs">0</dd></div>
+                    <div class="wc-stat"><dt>Lines</dt><dd data-stat="lines">0</dd></div>
+                    <div class="wc-stat"><dt>Reading time</dt><dd data-stat="reading">0 sec</dd></div>
+                    <div class="wc-stat"><dt>Speaking time</dt><dd data-stat="speaking">0 sec</dd></div>
+                    <div class="wc-stat"><dt>Reading ease<small data-stat="fleschLabel">English text only</small></dt><dd data-stat="flesch">n/a</dd></div>
+                </dl>
+                <p class="t-hint">Reading time assumes 238 words per minute and speaking time 150. Characters include spaces and line breaks. Reading ease is the Flesch score, where higher is easier.</p>
+
+                <div>
+                    <h3>Longest sentence</h3>
+                    <p class="t-hint" id="longestMeta">None yet.</p>
+                    <p class="wc-sentence" id="longestText" hidden></p>
+                </div>
+
+                <div>
+                    <div class="wc-head">
+                        <h3>Top keywords</h3>
+                        <label class="t-check"><input type="checkbox" id="stopWords" checked> Ignore common words</label>
+                    </div>
+                    <table class="t-table">
+                        <caption class="t-hint wc-caption">The ten most used words and their share of all words. The common-word list is English.</caption>
+                        <thead><tr><th scope="col">Keyword</th><th scope="col" class="wc-num">Count</th><th scope="col" class="wc-num">Density</th></tr></thead>
+                        <tbody id="keywords"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Counted in your browser, with nothing uploaded.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/word-counter.js"></script>
+</body>
+</html>

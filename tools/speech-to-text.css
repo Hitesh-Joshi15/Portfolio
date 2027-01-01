@@ -1,0 +1,32 @@
+.stt-timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--t-font-mono);
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.stt-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--t-danger);
+    animation: stt-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes stt-pulse {
+    50% { opacity: 0.25; }
+}
+
+.t-drop.is-busy {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.t-drop.is-busy input[type="file"] { cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+    .stt-dot { animation: none; }
+}

@@ -13,9 +13,11 @@ import { Interactables } from './Interactables.js';
 import { AssetLoader } from './AssetLoader.js';
 import { PerfMonitor } from './PerfMonitor.js';
 import { Hud } from '../ui/Hud.js';
-import { ScreenView } from '../ui/ScreenView.js';
+import { InfoPanel } from '../ui/InfoPanel.js';
+import { creditsPanel } from '../ui/creditsPanel.js';
+import { TextProxy } from '../ui/TextProxy.js';
 import { RoomScene } from '../scenes/RoomScene.js';
-import { COLORS, FOV } from '../config/theme.js';
+import { COLORS, FOV, TUNING } from '../config/theme.js';
 import { CAMERA_PRESETS } from '../config/layout.js';
 
 const THREE = window.THREE;
@@ -44,11 +46,17 @@ export class WorldApp {
         this.state = new StateMachine(State.SEATED);
         this.hud = new Hud(this.container, {
             onExit: () => this._exit(),
-            onToggleMode: () => this._toggleMode(),
+            onToggleMode: () => this._back(),
             onToggleLight: () => {
                 if (this.room) this.hud.setLightState(this.room.toggleTubeLight());
             },
             onToggleJoystick: () => this._toggleJoystick(),
+            onCredits: () => this.infoPanel.open(creditsPanel()),
+            onTidy: () => {
+                if (!this.room) return;
+                this.room.tidyUp();
+                this.hud.showHint('Everything is back where it was.', 2200);
+            },
             isTouch: this.isTouch,
         });
 
@@ -69,9 +77,26 @@ export class WorldApp {
         }
 
         this.interactables = new Interactables(this.camera, this.container, () => this.state.current);
-        this.screenView = new ScreenView(this.container, { onBack: () => this._exitMonitor() });
+        this.textProxy = new TextProxy(this.container, { isTouch: this.isTouch });
+        this.infoPanel = new InfoPanel(this.container, {
+            onOpen: () => {
+                this.input.enabled = false;
+                this.input.resetKeys();
+            },
+            onClose: () => { this.input.enabled = true; },
+        });
+        this.zoomed = null;   // which desk screen the camera is zoomed onto
 
-        this.input.onEscape = () => this._onEscape();
+        this.input.onEscape = () => this._back();
+        // Grabs: balls (pick up / throw), the TV (steer) and zoomed screens (scroll).
+        this.input.onPress = (ndc) => this.interactables.press(ndc);
+        this.input.onGrabMove = (ndc, _e, samples) => this.interactables.grabMove(ndc, samples);
+        this.input.onGrabEnd = (ndc, info) => this.interactables.grabEnd(ndc, info);
+        // Resolve clicks inside the pointer event, so a screen's text box can open
+        // the phone keyboard and links can open (both need a user gesture).
+        this.input.onPointerRelease = () => this.interactables.update(this.input);
+        this.input.onWheel = (dy) => this.interactables.wheel(dy, this.input);
+        this.input.keyHandler = (e, down) => !!(this.state.is(State.TV) && this.room && this.room.arcade && this.room.arcade.key(e, down));
         this.state.onChange((next) => {
             this.hud.setState(next);
             this._refreshJoystick(next);
@@ -97,17 +122,61 @@ export class WorldApp {
             onTier: () => this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.perf.pixelRatioCap)),
         });
         this.room = new RoomScene(this.scene, this.loader, this.interactables, {
-            onMonitor: () => this._enterMonitor(),
+            onMonitor: () => this._zoomScreen('desktop'),
+            onScreenZoom: (id) => this._zoomScreen(id),
+            isZoomed: (id) => this.state.is(State.MONITOR) && this.zoomed === id,
+            onTv: () => this._enterTv(),
+            isTv: () => this.state.is(State.TV),
+            onTvPower: (on) => {
+                if (!on && this.state.is(State.TV)) this._back();
+            },
+            onTidyChange: (dirty) => this.hud.setTidyNeeded(dirty),
+            isWalking: () => this.state.is(State.WALKING) && !this.rig.isTweening,
+            isSeated: () => this.state.is(State.SEATED) && !this.rig.isTweening,
+            getWalker: () => (this.state.is(State.WALKING) && !this.rig.isTweening ? this.rig.position : null),
+            pushWalker: (dx, dz) => this.rig.nudge(dx, dz),
+            getObstacles: () => this.rig.obstacles,
+            onBed: () => this._lieDown(),
+            onPanel: async (content) => {
+                const p = await content;
+                if (p) this.infoPanel.open(p);
+            },
+            onConfirm: (opts) => this.infoPanel.confirm(opts),
+            onExitRoom: () => this._exit(),
+            textProxy: this.textProxy,
             onChair: () => this._sitFromWalk(),
-            onServer: () => this.hud.showHint('Motherboard City — coming soon.'),
+            onServer: () => this.hud.showHint('Motherboard City — coming soon.', 2600),
+            onComputerPower: (on) => {
+                if (on) return;
+                this.textProxy.blur();
+                if (this.state.is(State.MONITOR)) this._back();
+            },
             onBalconyOpen: (gapMin, gapMax) => this.rig.setBalcony(true, gapMin, gapMax),
             onBalconyClose: () => this.rig.setBalcony(false),
+            onObstacle: (box) => this.rig.addObstacle(box),
+            onNotice: (text) => this.hud.showHint(text, 1800),
         });
         await this.room.build(onProgress);
+        this.rig.seatProvider = () => this.room.chairSeat();
         this._applySeatedView();
+        this._applyCamParam();
         this.hud.setLightState(this.room.tubeOn);
         this.start();
         requestAnimationFrame(() => this._onResize());
+    }
+
+    /** ?cam=x,y,z[,yawDeg,pitchDeg] drops the walker at a fixed spot (testing / sharing a view). */
+    _applyCamParam() {
+        const raw = new URLSearchParams(window.location.search).get('cam');
+        if (!raw) return;
+        const [x, y, z, yaw = 0, pitch = 0] = raw.split(',').map(Number);
+        if (![x, y, z, yaw, pitch].every(Number.isFinite)) return;
+        this.state.transition(State.WALKING);
+        this.rig.mode = 'walking';
+        this.rig.position.set(x, y, z);
+        this.rig.yaw = THREE.MathUtils.degToRad(yaw);
+        this.rig.pitch = THREE.MathUtils.degToRad(pitch);
+        this.rig._commit();
     }
 
     /** Re-aim the seated camera at the real monitor (loaded model heights vary). */
@@ -146,11 +215,7 @@ export class WorldApp {
 
         const { w, h } = this._getSize();
         this.camera = new THREE.PerspectiveCamera(FOV, w / h, 0.1, 100);
-
-        // Dim base fill so "tube light off" reads as night; the RoomScene adds
-        // the bright tube light + dim moon/star lights.
-        this.scene.add(new THREE.AmbientLight(0x2a2d3e, 0.35));
-        this.scene.add(new THREE.HemisphereLight(0x3a4568, 0x14141c, 0.28));
+        // All lighting (main tube light, star/moon glow, bedside lamps) lives in RoomScene.
     }
 
     // ---- transitions ----
@@ -190,33 +255,101 @@ export class WorldApp {
         this.joystick?.setVisible(this.joystickEnabled && state === State.WALKING);
     }
 
-    _onEscape() {
-        if (this.state.is(State.MONITOR)) {
-            this._exitMonitor();
-            return;
-        }
-        this._toggleMode();
-    }
-
-    _enterMonitor() {
-        if (this.rig.isTweening || !this.state.is(State.SEATED)) return;
+    /** Esc / the HUD Back button: step out of whatever you're in. */
+    _back() {
+        if (this.rig.isTweening) return;
         this.input.resetKeys();
-        this.state.transition(State.MONITOR);
-        this.rig.focusMonitor(() => this.screenView.enter());
-    }
-
-    _exitMonitor() {
-        if (!this.state.is(State.MONITOR)) return;
-        this.screenView.exit(() => {
+        if (this.state.is(State.MONITOR)) {
+            this.zoomed = null;
+            this.textProxy.blur();
             this.state.back();
             this.rig.sit();
-        });
+        } else if (this.state.is(State.TV)) {
+            if (this.room && this.room.arcade) this.room.arcade.deactivate();
+            this.state.back();
+            this.rig.goTo(this._tvReturn || CAMERA_PRESETS.standing, 'walking');
+        } else if (this.state.is(State.LYING)) {
+            this._getUp();
+        } else {
+            this.textProxy.blur();
+            this._toggleMode();
+        }
+    }
+
+    /** Camera spot that fits a flat screen `{ center, normal, width, height }` in view. */
+    _screenPreset(info, margin = 1.08) {
+        const t = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+        const d = Math.min(4.5, Math.max(info.height / 2 / t, info.width / 2 / (t * this.camera.aspect)) * margin);
+        const c = info.center;
+        return {
+            position: { x: c.x + info.normal.x * d, y: c.y + info.normal.y * d, z: c.z + info.normal.z * d },
+            lookAt: { x: c.x, y: c.y, z: c.z },
+        };
+    }
+
+    /** Seated: zoom onto a desk screen. Zoomed: another screen switches, the same one zooms out. */
+    _zoomScreen(id) {
+        if (this.rig.isTweening) return;
+        const s = this.room && this.room.screens[id];
+        if (!s || !this.room.computerOn) return;
+        if (this.state.is(State.MONITOR)) {
+            if (this.zoomed === id) {
+                this._back();
+                return;
+            }
+        } else if (this.state.is(State.SEATED)) {
+            this.input.resetKeys();
+            this.state.transition(State.MONITOR);
+        } else {
+            return;
+        }
+        this.zoomed = id;
+        this.rig.goTo(this._screenPreset(s.info), 'monitor');
+    }
+
+    /** Walk up to the wall TV and play. */
+    _enterTv() {
+        if (this.rig.isTweening || !this.state.is(State.WALKING)) return;
+        const info = this.room && this.room.tvScreen;
+        if (!info) return;
+        this.input.resetKeys();
+        this._tvReturn = this.rig.snapshot();
+        this.state.transition(State.TV);
+        this.room.arcade.activate();
+        this.rig.goTo(this._screenPreset(info, 1.15), 'focus');
+    }
+
+    /** Lie on the bed with the main light off, looking at the ceiling stars. */
+    _lieDown() {
+        const view = this.room && this.room.bedView;
+        if (this.rig.isTweening || !this.state.is(State.WALKING) || !view) return;
+        this.input.resetKeys();
+        this._lightsBeforeBed = { tube: this.room.tubeOn, stars: this.room.starsOn };
+        this.state.transition(State.LYING);
+        this.room.setTubeLight(false);
+        this.room.setStarGlow(true);
+        this.hud.setLightState(false);
+        this.rig.goTo(view.lie, 'lying');
+    }
+
+    _getUp() {
+        const view = this.room.bedView;
+        const saved = this._lightsBeforeBed;
+        this.state.back();
+        this.rig.goTo(view.getUp, 'walking');
+        if (saved) {
+            this.hud.setLightState(this.room.setTubeLight(saved.tube));
+            // Starlight goes back to how it was, unless it was switched off on the bed.
+            if (this.room.starsOn) this.room.setStarGlow(saved.stars);
+        }
+        this._lightsBeforeBed = null;
     }
 
     _sitFromWalk() {
         if (this.rig.isTweening || !this.state.is(State.WALKING)) return;
         this.input.resetKeys();
         this.state.transition(State.SEATED);
+        this.room.chairRollHome?.(TUNING.transitionDuration);
         this.rig.sit();
     }
 
@@ -275,7 +408,8 @@ export class WorldApp {
         this.joystick?.dispose();
         this.input?.dispose();
         this.interactables?.dispose();
-        this.screenView?.dispose();
+        this.infoPanel?.dispose();
+        this.textProxy?.dispose();
         this.hud?.dispose();
         this.room?.dispose();
 

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Handwriting to Text: Read Handwritten Notes in Your Browser | Free Tools</title>
+    <meta name="description" content="Turn a photo or scan of handwritten notes into editable text with an AI model that runs in your browser. Line by line, correctable, no uploads.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/handwriting-ocr.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Handwriting to Text">
+    <meta property="og:description" content="Read handwritten notes line by line with an on-device AI model, then correct and copy the text.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/handwriting-ocr.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+    <link rel="stylesheet" href="handwriting-ocr.css">
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Handwriting to text</nav>
+        <h1>Handwriting to text</h1>
+        <p class="t-lead">Read handwritten notes from a photo or scan. The page finds each line of writing, an AI model (Microsoft TrOCR) reads them one by one, and you can correct the result.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> After the one-time model download from the Hugging Face CDN, your image never leaves your device.</p>
+
+        <div class="t-card t-stack">
+            <h2>1. Choose a model</h2>
+            <div class="t-field">
+                <label for="model">Model</label>
+                <select id="model">
+                    <option value="small" selected>Small: about 61 MB download (faster, good for neat writing)</option>
+                    <option value="base">Base: about 322 MB download (more accurate, much slower on a CPU)</option>
+                </select>
+            </div>
+            <p class="t-hint" id="modelNote">It downloads the first time you press "Read handwriting", then your browser keeps it for next time.</p>
+            <div class="t-note">
+                <strong>English handwriting only.</strong> It works best on neat writing in dark ink on light paper, photographed straight on in good light. Messy, very small or joined-up writing will have mistakes, so always check the result. For <em>printed</em> text, the <a href="ocr.html">Image to Text (OCR)</a> tool is better.
+            </div>
+        </div>
+
+        <div class="t-split">
+            <div class="t-card t-stack">
+                <h2>2. Add a photo or scan</h2>
+                <label class="t-drop" id="drop">
+                    <i class="fas fa-pen-fancy" aria-hidden="true"></i>
+                    <strong>Drop an image here, paste, or click to choose</strong>
+                    <span id="fileInfo">PNG, JPG, WebP, BMP or GIF</span>
+                    <input type="file" accept="image/*">
+                </label>
+
+                <div id="workspace" class="t-stack" hidden>
+                    <div class="t-preview" id="preview"><canvas id="view" role="img" aria-label="Your image with the detected lines outlined"></canvas></div>
+
+                    <div class="t-fields">
+                        <div class="t-field grow">
+                            <label for="mode">Lines</label>
+                            <select id="mode">
+                                <option value="auto" selected>Find the lines automatically</option>
+                                <option value="one">Treat the whole image as one line</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="t-field" id="sensField">
+                        <label for="sensitivity">Sensitivity: <output id="sensitivityValue" for="sensitivity">50</output></label>
+                        <input type="range" id="sensitivity" min="0" max="100" step="1" value="50" aria-describedby="sensitivityHint">
+                        <span class="t-hint" id="sensitivityHint">Raise it for faint pencil or pale ink. Lower it if smudges, paper texture or ruled lines are being picked up.</span>
+                    </div>
+                    <label class="t-check"><input type="checkbox" id="straighten" checked> Straighten tilted pages</label>
+                    <p class="t-hint" id="lineSummary" aria-live="polite"></p>
+
+                    <div class="t-actions">
+                        <button class="t-btn primary" id="read" type="button" disabled><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Read handwriting</button>
+                        <button class="t-btn danger" id="stop" type="button" hidden><i class="fas fa-stop" aria-hidden="true"></i> Stop</button>
+                    </div>
+                    <div class="t-progress" id="progress" hidden><div></div></div>
+                </div>
+                <p class="t-status" id="status" role="status" aria-live="polite">Add an image of handwriting to begin.</p>
+            </div>
+
+            <section class="t-card t-stack" id="results" aria-labelledby="resultsTitle">
+                <h2 id="resultsTitle">3. Check and correct</h2>
+                <p class="t-hint" id="resultsEmpty">The detected lines appear here with a box for each one. After reading, fix any mistakes in the boxes and the combined text below updates.</p>
+                <ol class="h-lines" id="lines" aria-label="Lines of handwriting" hidden></ol>
+                <div class="t-stack" id="combinedBlock" hidden>
+                    <h3 id="combinedTitle">Combined text</h3>
+                    <div class="t-out" id="combined" role="region" aria-labelledby="combinedTitle" tabindex="0"></div>
+                    <div class="t-actions">
+                        <button class="t-btn small" id="copy" type="button"><i class="fas fa-copy" aria-hidden="true"></i> Copy</button>
+                        <button class="t-btn small" id="download" type="button"><i class="fas fa-download" aria-hidden="true"></i> Download .txt</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Model: Microsoft TrOCR handwritten (MIT licence), ONNX weights by Xenova, run with Transformers.js. Your images never leave your device.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/handwriting-ocr.js"></script>
+</body>
+</html>

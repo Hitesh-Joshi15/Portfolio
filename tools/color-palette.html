@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colour Palette Extractor from Image | Free Tools</title>
+    <meta name="description" content="Extract dominant colours from any image with HEX, RGB, HSL and WCAG contrast checks. Export as CSS, JSON or Tailwind. Free, no upload.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/color-palette.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Colour Palette Extractor">
+    <meta property="og:description" content="Pull a colour palette from any image and check contrast. No uploads.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/color-palette.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Colour Palette Extractor">
+    <meta name="twitter:description" content="Pull a colour palette from any image and check contrast. No uploads.">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+    <style>
+        .cp-stage {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            line-height: 0;
+            cursor: crosshair;
+        }
+
+        .cp-stage canvas {
+            display: block;
+            max-width: 100%;
+            max-height: none;
+            height: auto;
+        }
+
+        .cp-stage:focus-visible { outline-offset: -2px; }
+
+        .cp-marker {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            margin: -11px 0 0 -11px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px #000;
+            pointer-events: none;
+        }
+
+        .cp-swatches {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 14px;
+        }
+
+        .cp-swatch {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--t-border);
+            border-radius: 10px;
+            background: var(--t-surface);
+        }
+
+        .cp-block {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            height: 96px;
+            width: 100%;
+            padding: 0;
+            border: 0;
+            cursor: pointer;
+            font: 800 1.6rem/1 var(--t-font);
+        }
+
+        .cp-block:focus-visible { outline-offset: -4px; }
+
+        .cp-value {
+            display: block;
+            width: 100%;
+            padding: 6px 12px;
+            border: 0;
+            border-top: 1px solid var(--t-border);
+            background: none;
+            color: var(--t-text);
+            font: 0.92rem var(--t-font-mono);
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .cp-value:hover { color: var(--t-primary); background: var(--t-surface-2); }
+        .cp-value:focus-visible { outline-offset: -2px; }
+
+        .cp-contrast {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 2px 8px;
+            padding: 6px 12px;
+            border-top: 1px solid var(--t-border);
+            font-size: 0.88rem;
+        }
+
+        .cp-contrast span:first-child { flex: 1 1 100%; color: var(--t-muted); font-weight: 700; }
+
+        .cp-badge {
+            padding: 0 7px;
+            border-radius: 999px;
+            border: 1px solid currentColor;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .cp-badge.pass { color: var(--t-success); }
+        .cp-badge.fail { color: var(--t-danger); }
+
+        .cp-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: auto;
+            padding: 6px 12px;
+            border-top: 1px solid var(--t-border);
+            color: var(--t-muted);
+            font-size: 0.85rem;
+        }
+
+        #exportText { min-height: 200px; }
+    </style>
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Colour palette extractor</nav>
+        <h1>Colour palette extractor</h1>
+        <p class="t-lead">Pull the dominant colours out of any image, check how readable text is on each one, pick exact pixels, and export the palette as CSS, JSON, Tailwind or a PNG strip.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> Your image is processed on your device and never uploaded.</p>
+
+        <div class="t-card t-stack">
+            <label class="t-drop" id="drop">
+                <i class="fas fa-palette" aria-hidden="true"></i>
+                <strong>Drop an image here, paste, or click to choose</strong>
+                <span id="fileInfo">JPG, PNG, WebP, AVIF, GIF, BMP or SVG</span>
+                <input type="file" id="fileInput" accept="image/*">
+            </label>
+            <p class="t-status" id="status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="t-card t-split" id="stageCard" hidden>
+            <div class="t-preview t-checker">
+                <div class="cp-stage" id="stage" tabindex="0" role="button" aria-label="Image preview. Click to pick a colour, or use the arrow keys to move the marker and Enter to pick it.">
+                    <canvas id="canvas"></canvas>
+                    <span class="cp-marker" id="marker" hidden></span>
+                </div>
+            </div>
+            <div class="t-stack">
+                <div class="t-field">
+                    <label for="count">Number of colours: <span id="countValue">6</span></label>
+                    <input type="range" id="count" min="3" max="12" value="6">
+                </div>
+                <p class="t-hint">Transparent pixels are ignored. Click anywhere on the image to pick that exact pixel and add it to the palette. With the keyboard, use the arrow keys (Shift for bigger steps) and Enter.</p>
+                <div class="t-actions">
+                    <button class="t-btn" id="eyedropper" type="button" hidden><i class="fas fa-eye-dropper" aria-hidden="true"></i> Pick from screen</button>
+                </div>
+                <p class="t-hint" id="imageInfo"></p>
+            </div>
+        </div>
+
+        <div class="t-card t-stack" id="paletteCard" hidden>
+            <h2>Palette</h2>
+            <ul class="cp-swatches" id="swatches" aria-label="Palette colours"></ul>
+            <p class="t-hint">Click a colour or value to copy it. Contrast is shown for white and black text on each colour: AA needs 4.5:1 and AAA needs 7:1 for normal text (3:1 and 4.5:1 for large text).</p>
+        </div>
+
+        <div class="t-card t-stack" id="exportCard" hidden>
+            <h2>Export</h2>
+            <div class="t-fields">
+                <div class="t-field grow">
+                    <label for="exportFormat">Format</label>
+                    <select id="exportFormat">
+                        <option value="css" selected>CSS variables</option>
+                        <option value="json">JSON</option>
+                        <option value="tailwind">Tailwind config</option>
+                    </select>
+                </div>
+            </div>
+            <div class="t-field">
+                <label for="exportText">Code</label>
+                <textarea id="exportText" class="t-code" rows="8" readonly spellcheck="false"></textarea>
+            </div>
+            <div class="t-actions">
+                <button class="t-btn primary" id="copyExport" type="button"><i class="fas fa-copy" aria-hidden="true"></i> Copy</button>
+                <button class="t-btn" id="downloadExport" type="button"><i class="fas fa-download" aria-hidden="true"></i> Download file</button>
+                <button class="t-btn" id="downloadStrip" type="button"><i class="fas fa-image" aria-hidden="true"></i> PNG swatch strip</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Your files never leave your device.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/color-palette.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+.t-split > .t-card + .t-card { margin-top: 0; }
+
+.d-count {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--t-muted);
+}
+
+.d-count.over { color: var(--t-danger); }
+
+.d-legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.d-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 12px 3px 8px;
+    border: 1px solid var(--t-border);
+    border-radius: 999px;
+    background: var(--t-surface-2);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.d-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    flex: 0 0 auto;
+}
+
+.d-legend small { color: var(--t-muted); font-size: 0.85rem; font-weight: 700; }

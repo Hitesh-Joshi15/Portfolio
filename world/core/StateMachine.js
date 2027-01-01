@@ -14,6 +14,8 @@ export const State = {
     COMPONENT: 'component',
     FOCUS: 'focus',
     BALCONY: 'balcony',
+    LYING: 'lying',   // lying on the bed, looking up at the ceiling stars
+    TV: 'tv',         // standing in front of the wall TV playing its arcade
 };
 
 export class StateMachine {

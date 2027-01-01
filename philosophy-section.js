@@ -223,8 +223,6 @@ class PhilosophySection {
             bottom: Math.min(...points.map(p => p.y)),
             top: Math.max(...points.map(p => p.y)),
         };
-
-        console.log('[Scene] Visible bounds at Z=0:', this.visibleBounds);
     }
 
     // ===================================
@@ -607,40 +605,24 @@ class PhilosophySection {
     // AVATAR LOADING + ANIMATION SLOTS
     // ===================================
     async loadAvatar() {
-        console.log('[Avatar] Starting load... GLTFLoader available:', typeof THREE.GLTFLoader !== 'undefined');
         if (typeof THREE.GLTFLoader === 'undefined') {
             console.warn('[Avatar] GLTFLoader not available — creating placeholder');
             this.createAvatarPlaceholder();
             return;
         }
 
-        const loader = new THREE.GLTFLoader();
         const modelPath = this.isLightTheme
             ? 'images/avatars/formal_model.glb'
             : 'images/avatars/casual_model.glb';
 
-        console.log('[Avatar] Loading model:', modelPath);
-
         try {
-            const gltf = await new Promise((resolve, reject) => {
-                loader.load(
-                    modelPath,
-                    resolve,
-                    (progress) => {
-                        if (progress.total) console.log('[Avatar] Loading:', Math.round(progress.loaded / progress.total * 100) + '%');
-                    },
-                    reject
-                );
-            });
-
-            console.log('[Avatar] Model loaded!', 'Children:', gltf.scene.children.length, 'Animations:', gltf.animations.length);
+            const gltf = await new THREE.GLTFLoader().loadAsync(modelPath);
 
             this.avatar = gltf.scene;
             this.avatar.scale.set(0.75, 0.75, 0.75);
             this.avatarGroup.add(this.avatar);
 
             // Force material updates and ensure proper rendering
-            let meshCount = 0;
             this.boneNames = [];
             this.avatar.traverse(node => {
                 if (node.isBone) {
@@ -670,7 +652,6 @@ class PhilosophySection {
                 }
                 if (node.isSkinnedMesh || node.isMesh) {
                     node.frustumCulled = false;
-                    meshCount++;
                     // Ensure materials render properly
                     const mats = Array.isArray(node.material) ? node.material : [node.material];
                     mats.forEach(mat => {
@@ -682,8 +663,6 @@ class PhilosophySection {
                 }
             });
 
-            console.log('[Avatar] Bones found:', this.boneNames.length, 'Meshes:', meshCount);
-
             // Store default bone rotations for procedural reset
             this.defaultBoneRotations = {};
             if (this.rightArmBone) this.defaultBoneRotations.rightArm = this.rightArmBone.rotation.clone();
@@ -692,18 +671,16 @@ class PhilosophySection {
             if (this.spineBone) this.defaultBoneRotations.spine = this.spineBone.rotation.clone();
             if (this.hipsBone) this.defaultBoneRotations.hips = this.hipsBone.position.clone();
 
-            // Log avatar world-space bounding box for debugging
-            const box = new THREE.Box3().setFromObject(this.avatarGroup);
-            console.log('[Avatar] Bounding box:', 'min:', box.min.toArray(), 'max:', box.max.toArray());
-
-            // Add invisible hitbox for click detection
-            // (SkinnedMesh raycasting is not supported in Three.js r128)
-            // Use a cylinder hitbox — rotation-invariant around Y axis
-            const hitboxGeom = new THREE.CylinderGeometry(0.5, 0.5, 1.6, 8);
-            const hitboxMat = new THREE.MeshBasicMaterial({ visible: false });
-            this.avatarHitbox = new THREE.Mesh(hitboxGeom, hitboxMat);
-            this.avatarHitbox.position.y = 0.8; // center of character at 0.75 scale
-            this.avatarGroup.add(this.avatarHitbox);
+            // Invisible cylinder hitbox for click detection
+            // (SkinnedMesh raycasting is not supported in Three.js r128); created once per section.
+            if (!this.avatarHitbox) {
+                this.avatarHitbox = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.5, 0.5, 1.6, 8),
+                    new THREE.MeshBasicMaterial({ visible: false })
+                );
+                this.avatarHitbox.position.y = 0.8; // center of character at 0.75 scale
+                this.avatarGroup.add(this.avatarHitbox);
+            }
 
             // Setup animation mixer
             this.mixer = new THREE.AnimationMixer(this.avatar);
@@ -756,7 +733,6 @@ class PhilosophySection {
 
         this.avatarGroup.add(group);
         this.avatar = group; // So obstacle detection still works
-        console.log('[Avatar] Placeholder created (GLB failed to load)');
     }
 
     async loadAnimations() {
@@ -793,41 +769,37 @@ class PhilosophySection {
             boneMap[base.toLowerCase()] = name;
         }
 
-        for (const [state, path] of Object.entries(animMap)) {
+        const mixer = this.mixer;
+        const oneShots = ['jump', 'wave', 'bow', 'dance', 'backflip', 'dodge', 'entrance', 'yawn'];
+        const load = async state => {
             try {
-                const fbx = await new Promise((resolve, reject) => {
-                    fbxLoader.load(path, resolve, undefined, reject);
-                });
-                if (fbx.animations && fbx.animations.length > 0) {
-                    const clip = fbx.animations[0];
-
-                    // Retarget: rename tracks from Mixamo's naming to GLB's naming
-                    const retargetedClip = this.retargetClip(clip, boneMap);
-                    retargetedClip.name = state;
-
-                    this.animActions[state] = this.mixer.clipAction(retargetedClip);
-
-                    // One-shot animations should not loop
-                    const oneShots = ['jump', 'wave', 'bow', 'dance', 'backflip', 'dodge', 'entrance', 'yawn'];
-                    if (oneShots.includes(state)) {
-                        this.animActions[state].setLoop(THREE.LoopOnce);
-                        this.animActions[state].clampWhenFinished = true;
-                    }
-
-                    console.log(`Loaded animation: ${state} (${retargetedClip.tracks.length} tracks)`);
+                const fbx = await fbxLoader.loadAsync(animMap[state]);
+                // Ignore clips that arrive after the avatar was swapped.
+                if (!fbx.animations?.length || this.mixer !== mixer) return;
+                const clip = this.retargetClip(fbx.animations[0], boneMap);
+                clip.name = state;
+                const action = mixer.clipAction(clip);
+                if (oneShots.includes(state)) {
+                    action.setLoop(THREE.LoopOnce);
+                    action.clampWhenFinished = true;
                 }
-            } catch (e) {
-                // File not found — procedural fallback will be used
-                console.log(`Animation not found: ${state} — using procedural fallback`);
+                this.animActions[state] = action;
+            } catch {
+                // Missing clip: the procedural fallback is used for this state.
             }
-        }
+        };
 
-        // Play idle animation immediately if loaded
-        if (this.animActions.idle) {
-            this.animActions.idle.play();
-            this.activeAction = this.animActions.idle;
+        // Show the avatar as soon as the core clips are ready; the rest stream in afterwards.
+        const essential = ['idle', 'walk', 'entrance'];
+        await Promise.all(essential.map(load));
+        Object.keys(animMap).filter(state => !essential.includes(state)).forEach(load);
+
+        const idle = this.animActions.idle;
+        if (idle && this.mixer === mixer) {
+            if (this.activeAction && this.activeAction !== idle) this.activeAction.stop();
+            idle.play();
+            this.activeAction = idle;
             this.animState = 'idle';
-            console.log('Idle animation started');
         }
     }
 
@@ -847,8 +819,15 @@ class PhilosophySection {
 
         const newAction = this.animActions[newState];
 
+        // Re-triggering the playing one-shot restarts it.
+        if (newAction && newAction === this.activeAction) {
+            if (newState !== 'idle' && newState !== 'walk' && newState !== 'walkUp') newAction.reset().play();
+            this.animState = newState;
+            return true;
+        }
+
         // If we have an FBX-based action, use it
-        if (newAction && newAction !== this.activeAction) {
+        if (newAction) {
             if (this.activeAction) this.activeAction.fadeOut(fadeDuration);
             newAction.reset().fadeIn(fadeDuration).play();
             this.activeAction = newAction;
@@ -882,7 +861,6 @@ class PhilosophySection {
             }
             this.switchAnimation('idle', 0.4);
         }, durationMs);
-        console.log('[Anim] Playing one-shot:', state, 'for', durationMs, 'ms');
     }
 
     // ===================================
@@ -1302,8 +1280,6 @@ class PhilosophySection {
 
             // Recompute visible bounds with new camera
             this.computeVisibleBounds();
-
-            console.log('[Text] Resized container to', neededHeight + 'px', '(was ' + originalHeight + 'px)', 'Camera FOV:', this.camera.fov.toFixed(1) + '°');
         }
     }
 
@@ -1588,11 +1564,7 @@ class PhilosophySection {
             // Force world matrix update so hitbox position is current
             this.avatarGroup.updateMatrixWorld(true);
             const intersects = raycaster.intersectObject(this.avatarHitbox, false);
-            console.log('[Click] Hitbox raycast:', intersects.length, 'hits, NDC:', ndcX.toFixed(2), ndcY.toFixed(2));
-            if (intersects.length > 0) {
-                console.log('[Click] Hit avatar hitbox!');
-                return true;
-            }
+            if (intersects.length > 0) return true;
         }
 
         // Fallback: screen-space distance to avatar center
@@ -1608,11 +1580,7 @@ class PhilosophySection {
         const dy = clickY - screenY;
         const dist = Math.sqrt(dx * dx + dy * dy);
 
-        const hit = dist <= 120;
-        console.log('[Click] Fallback - click:', clickX.toFixed(0), clickY.toFixed(0),
-            'avatar screen:', screenX.toFixed(0), screenY.toFixed(0),
-            'dist:', dist.toFixed(0), 'hit:', hit);
-        return hit;
+        return dist <= 120;
     }
 
     // ===================================
@@ -1621,6 +1589,10 @@ class PhilosophySection {
     handleClick(e) {
         this.lastInteractionTime = Date.now();
         this.idleStage = 0;
+        // A new click cancels any jump still in flight.
+        clearTimeout(this.jumpTimer);
+        cancelAnimationFrame(this.jumpFrame);
+        this.jumpFrame = null;
 
         // Wake up from sitting
         if (this.proceduralAnim.sitPhase >= 0) {
@@ -1641,9 +1613,11 @@ class PhilosophySection {
 
         // === CHECK CHARACTER CLICK FIRST ===
         const onChar = this.isClickOnCharacter(e);
-        console.log('[Click] onCharacter:', onChar, 'animLocked:', this.animLocked, 'rapidClicks:', this.recentClicks.length);
 
         if (onChar) {
+            // Stop and face the visitor before reacting.
+            this.isWalking = false;
+            this.avatarGroup.rotation.y = 0;
             // === RAPID CLICKS on character → Dodge / Startled ===
             if (this.recentClicks.length >= this.rapidClickThreshold) {
                 this.recentClicks = [];
@@ -1687,6 +1661,8 @@ class PhilosophySection {
         if (!this.isClickOnCharacter(e)) return;
 
         // Force unlock for double-click actions
+        this.isWalking = false;
+        this.avatarGroup.rotation.y = 0;
         this.animLocked = false;
         clearTimeout(this.animLockTimer);
 
@@ -1733,6 +1709,8 @@ class PhilosophySection {
             const jumpTargetX = this.avatarGroup.position.x + dx * jumpFraction;
             const jumpTargetY = this.avatarGroup.position.y + dy * jumpFraction;
 
+            this.isWalking = false;
+            if (Math.abs(dx) > 0.1) this.avatarGroup.rotation.y = dx > 0 ? Math.PI / 2 : -Math.PI / 2;
             this.playOneShotAnim('jump', 700);
 
             // Smoothly move avatar during the jump
@@ -1748,11 +1726,12 @@ class PhilosophySection {
                 const ease = 1 - Math.pow(1 - t, 2);
                 this.avatarGroup.position.x = startX + (jumpTargetX - startX) * ease;
                 this.avatarGroup.position.y = startY + (jumpTargetY - startY) * ease;
-                if (t < 1) requestAnimationFrame(animateJump);
+                this.jumpFrame = t < 1 ? requestAnimationFrame(animateJump) : null;
             };
             animateJump();
 
-            setTimeout(() => {
+            this.jumpTimer = setTimeout(() => {
+                clearTimeout(this.animLockTimer);
                 this.animLocked = false;
                 this.startWalkTo(targetX, targetY);
             }, 600);
@@ -1795,10 +1774,11 @@ class PhilosophySection {
         this.switchAnimation(walkAnim, 0.3);
     }
 
-    updateWalk() {
+    updateWalk(delta) {
         if (!this.isWalking || !this.walkTarget) return;
 
-        const speed = 0.025;
+        // 1.5 world units per second, independent of the display's refresh rate.
+        const speed = 1.5 * Math.min(delta, 0.05);
         const dx = this.walkTarget.x - this.avatarGroup.position.x;
         const dy = this.walkTarget.y - this.avatarGroup.position.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
@@ -2057,7 +2037,7 @@ class PhilosophySection {
         this.updateFloatingObjects(time);
 
         // Update walk
-        this.updateWalk();
+        this.updateWalk(delta);
 
         // Check idle timers
         this.updateIdleTimers();

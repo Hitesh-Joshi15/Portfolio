@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Scanner: Camera and Image | Free Tools</title>
+    <meta name="description" content="Scan QR codes with your camera or from an image. Wi-Fi, links, contacts and more are decoded safely in your browser. Free, no upload.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/qr-scanner.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="QR Code Scanner">
+    <meta property="og:description" content="Scan QR codes from your camera or an image and see what they contain before you act. No uploads.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/qr-scanner.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="QR Code Scanner">
+    <meta name="twitter:description" content="Scan QR codes from your camera or an image and see what they contain before you act. No uploads.">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+    <style>
+        .qs-camera {
+            position: relative;
+            width: min(100%, 560px);
+            margin-inline: auto;
+            aspect-ratio: 4 / 3;
+            border-radius: var(--t-radius);
+            overflow: hidden;
+            background: #000;
+        }
+
+        .qs-camera video {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .qs-reticle {
+            position: absolute;
+            inset: 18%;
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+            pointer-events: none;
+        }
+
+        .qs-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 14px;
+        }
+
+        .qs-head h2 { margin: 0; }
+
+        .qs-badge {
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--t-surface-2);
+            border: 1px solid var(--t-border);
+            color: var(--t-primary);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .qs-warn { border-left-color: var(--t-danger); }
+        .qs-warn i { color: var(--t-danger); }
+
+        .qs-fields {
+            display: grid;
+            grid-template-columns: minmax(96px, max-content) minmax(0, 1fr);
+            gap: 8px 16px;
+            margin: 0;
+        }
+
+        .qs-fields dt { color: var(--t-muted); font-weight: 700; }
+
+        .qs-fields dd {
+            margin: 0;
+            min-width: 0;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .qs-secret {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .qs-secret code { font-family: var(--t-font-mono); overflow-wrap: anywhere; }
+
+        .qs-raw summary { cursor: pointer; font-weight: 700; }
+
+        .qs-raw pre {
+            margin: 10px 0 0;
+            padding: 10px 12px;
+            max-height: 240px;
+            overflow: auto;
+            border: 1px solid var(--t-border);
+            border-radius: 8px;
+            background: var(--t-surface-2);
+            font-family: var(--t-font-mono);
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .qs-history-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 14px;
+        }
+
+        .qs-history-head h2 { margin: 0; }
+
+        @media (max-width: 520px) {
+            .qs-fields { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+            .qs-fields dd { margin-bottom: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / QR scanner</nav>
+        <h1>QR code scanner</h1>
+        <p class="t-lead">Scan a QR code with your camera or read one from a photo or screenshot. The content is decoded and explained first, and links are never opened for you.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> Camera frames and images are analysed on your device. Nothing is recorded or uploaded.</p>
+
+        <div class="t-card t-stack">
+            <div class="t-tabs" role="tablist" aria-label="Scan source" id="tabs">
+                <button class="t-tab" role="tab" id="tab-camera" aria-controls="panel-camera" aria-selected="true" type="button"><i class="fas fa-camera" aria-hidden="true"></i> Camera</button>
+                <button class="t-tab" role="tab" id="tab-image" aria-controls="panel-image" aria-selected="false" tabindex="-1" type="button"><i class="fas fa-image" aria-hidden="true"></i> Image</button>
+            </div>
+
+            <section class="t-stack" role="tabpanel" id="panel-camera" aria-labelledby="tab-camera">
+                <div class="qs-camera" id="cameraBox" hidden>
+                    <video id="video" playsinline muted aria-label="Live camera preview"></video>
+                    <div class="qs-reticle" aria-hidden="true"></div>
+                </div>
+                <div class="t-actions">
+                    <button class="t-btn primary" id="startCamera" type="button"><i class="fas fa-video" aria-hidden="true"></i> Start camera</button>
+                    <button class="t-btn" id="stopCamera" type="button" disabled><i class="fas fa-stop" aria-hidden="true"></i> Stop camera</button>
+                </div>
+                <p class="t-hint">The rear camera is used when there is one. Hold the code inside the frame; scanning stops as soon as a code is read.</p>
+            </section>
+
+            <section class="t-stack" role="tabpanel" id="panel-image" aria-labelledby="tab-image" hidden>
+                <label class="t-drop" id="drop">
+                    <i class="fas fa-image" aria-hidden="true"></i>
+                    <strong>Drop an image here, paste, or click to choose</strong>
+                    <span>A photo or screenshot that contains a QR code</span>
+                    <input type="file" id="fileInput" accept="image/*">
+                </label>
+            </section>
+
+            <p class="t-status" id="status" role="status" aria-live="polite"></p>
+        </div>
+
+        <section class="t-card t-stack" id="resultCard" aria-labelledby="resultTitle" hidden>
+            <div class="qs-head">
+                <h2 id="resultTitle">Scan result</h2>
+                <span class="qs-badge" id="resultType"></span>
+            </div>
+            <p class="t-note qs-warn" id="resultWarning" hidden><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> <span id="warningText"></span></p>
+            <dl class="qs-fields" id="resultFields"></dl>
+            <details class="qs-raw" id="rawBox">
+                <summary>Raw content</summary>
+                <pre id="rawText"></pre>
+            </details>
+            <div class="t-actions">
+                <button class="t-btn primary" id="copyBtn" type="button"></button>
+                <a class="t-btn" id="openLink" target="_blank" rel="noopener noreferrer" hidden><i class="fas fa-up-right-from-square" aria-hidden="true"></i> Open link in a new tab</a>
+            </div>
+        </section>
+
+        <section class="t-card t-stack" id="historyCard" aria-labelledby="historyTitle" hidden>
+            <div class="qs-history-head">
+                <h2 id="historyTitle">Scan history</h2>
+                <button class="t-btn small danger" id="clearHistory" type="button"><i class="fas fa-trash" aria-hidden="true"></i> Clear history</button>
+            </div>
+            <p class="t-hint">Kept in this tab's memory only. It disappears when you close or reload the page.</p>
+            <ul class="t-list" id="historyList"></ul>
+        </section>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Your files never leave your device.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/qr-scanner.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "1.0.0",
+  "visibility": "public",
+  "lastVerified": "2026-09-10",
+  "projects": [
+    {
+      "id": "project.portfolio",
+      "title": "Interactive Portfolio Website",
+      "category": "web",
+      "kind": "Interactive web experience",
+      "description": "A feature-rich portfolio with professional and creative presentations, 3D graphics, interactive effects, a command palette, games, a spiral timeline, and glassmorphism UI.",
+      "tags": ["HTML5", "CSS3", "JavaScript", "Three.js", "Firebase"],
+      "liveUrl": "https://hitesh-joshi.netlify.app/",
+      "sourceUrl": "https://github.com/Hitesh-Joshi15/Portfolio",
+      "sourceStatus": "published",
+      "media": {
+        "type": "real_screenshot",
+        "path": "images/projects/professional/portfolio-dark.webp",
+        "description": "A real screenshot of the portfolio's Creative view."
+      },
+      "caseStudyPath": "case-studies/portfolio.md"
+    },
+    {
+      "id": "project.digit-recognition",
+      "title": "Handwritten Digit Recognition (CNN)",
+      "category": "ai",
+      "kind": "Machine learning",
+      "description": "A final-year project for handwritten digit classification using a convolutional neural network with pooling and dropout.",
+      "tags": ["CNN", "Python", "Machine Learning", "TensorFlow"],
+      "liveUrl": null,
+      "sourceUrl": null,
+      "sourceStatus": "project_specific_source_not_published",
+      "media": {
+        "type": "illustration",
+        "description": "The portfolio images are project illustrations, not screenshots of a running application."
+      }
+    },
+    {
+      "id": "project.parkspot",
+      "title": "ParkSpot (Parking Booking System)",
+      "category": "web",
+      "kind": "Full-stack application",
+      "description": "A web application for online parking-slot booking with an HTML, CSS, and JavaScript frontend and SQL/PHP backend.",
+      "tags": ["HTML", "CSS", "JavaScript", "SQL", "PHP"],
+      "liveUrl": "https://parkspot.netlify.app/",
+      "sourceUrl": null,
+      "sourceStatus": "project_specific_source_not_published",
+      "media": {
+        "type": "illustration",
+        "description": "The portfolio images are project illustrations, not screenshots of a running application."
+      },
+      "previewNotes": "The public demo is a legacy fixed-width site and is scaled inside the portfolio preview."
+    },
+    {
+      "id": "project.dtoy",
+      "title": "DTOY (VR Web Application)",
+      "category": "immersive",
+      "kind": "Award-winning project",
+      "description": "A VR web application for immersive educational experiences, built with WebVR, A-Frame, JavaScript, HTML, and CSS.",
+      "tags": ["WebVR", "A-Frame", "JavaScript", "AR/VR"],
+      "liveUrl": "https://dtoy.netlify.app/",
+      "sourceUrl": null,
+      "sourceStatus": "project_specific_source_not_published",
+      "recognitionRef": "recognition.dsc-wow-ar-vr",
+      "media": {
+        "type": "illustration",
+        "description": "The portfolio images are project illustrations, not screenshots of a running application."
+      }
+    },
+    {
+      "id": "project.virtual-meetup",
+      "title": "Virtual Meetup",
+      "category": "immersive",
+      "kind": "Virtual collaboration",
+      "description": "A desktop-based virtual meeting platform for education and collaboration, using Unity, Unreal Engine, Blender, and HTML/CSS components.",
+      "tags": ["Unity", "Unreal Engine", "Blender", "HTML/CSS"],
+      "liveUrl": "https://virtualmeetup.netlify.app/",
+      "sourceUrl": null,
+      "sourceStatus": "project_specific_source_not_published",
+      "media": {
+        "type": "illustration",
+        "description": "The portfolio images are project illustrations, not screenshots of a running application."
+      }
+    },
+    {
+      "id": "project.ecommerce",
+      "title": "E-Commerce Website",
+      "category": "web",
+      "kind": "Frontend learning project",
+      "description": "A basic e-commerce platform demonstrating product listings, shopping interface components, and frontend development fundamentals.",
+      "tags": ["HTML5", "CSS3", "JavaScript"],
+      "liveUrl": "https://e-commerce15.netlify.app/",
+      "sourceUrl": null,
+      "sourceStatus": "project_specific_source_not_published",
+      "media": {
+        "type": "illustration",
+        "description": "The portfolio images are project illustrations, not screenshots of a running application."
+      }
+    }
+  ]
+}

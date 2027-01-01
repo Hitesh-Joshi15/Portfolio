@@ -330,13 +330,13 @@ function initCommandPalette() {
         { name: 'Projects', action: () => scrollToSection('#projects') },
         { name: 'Skills', action: () => scrollToSection('#skills') },
         { name: 'Contact', action: () => scrollToSection('#contact') },
-        { name: 'Switch Professional / Creative view', action: () => toggleTheme() },
-        { name: 'Download Resume', action: () => document.getElementById('resumeDownload')?.click() }
+        { name: 'Switch Formal / Creative view', action: () => toggleTheme() },
+        { name: 'Download Resume', action: () => document.getElementById('resumeDownload')?.click() },
+        { name: 'Free Tools (image, PDF, AI)', action: () => { window.location.href = 'tools/'; } }
     ];
     
     // Open with Ctrl+K or Cmd+K
     document.addEventListener('keydown', (e) => {
-        if (document.body.classList.contains('game-center-open')) return;
         if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
             e.preventDefault();
             toggleCommandPalette();
@@ -397,6 +397,7 @@ function initCommandPalette() {
 function scrollToSection(selector) {
     const element = document.querySelector(selector);
     if (element) {
+        window.soundSystem?.play?.('section');
         element.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }
 }
@@ -410,8 +411,8 @@ function initThemeToggle() {
 
     function updateControl() {
         const isLight = window.portfolioMode.mode === 'light';
-        icon.className = isLight ? 'fas fa-wand-magic-sparkles' : 'fas fa-briefcase';
-        const label = `Switch to ${isLight ? 'Creative' : 'Professional'} view`;
+        icon.className = isLight ? 'fas fa-palette' : 'fas fa-briefcase';
+        const label = `Switch to ${isLight ? 'Creative' : 'Formal'} view`;
         themeToggle.setAttribute('aria-label', label);
         themeToggle.title = label;
         updateRadarChartTheme();
@@ -1275,23 +1276,10 @@ function updateTechStats() {
     const statsContainer = document.querySelector('.tech-stats-summary');
     if (statsContainer) {
         const statNumbers = statsContainer.querySelectorAll('.stat-number');
-        console.log('Updating tech stats, found', statNumbers.length, 'stat elements');
-        if (statNumbers[0]) {
-            statNumbers[0].textContent = totalTechCount;
-            console.log('Set Technologies to:', totalTechCount);
-        }
-        if (statNumbers[1]) {
-            statNumbers[1].textContent = workYears + '+';
-            console.log('Set Years to:', workYears + '+');
-        }
-        if (statNumbers[2]) {
-            statNumbers[2].textContent = '50+';
-            console.log('Set Projects to: 50+');
-        }
-        if (statNumbers[3]) {
-            statNumbers[3].textContent = '3';
-            console.log('Set Wins to: 3');
-        }
+        if (statNumbers[0]) statNumbers[0].textContent = totalTechCount;
+        if (statNumbers[1]) statNumbers[1].textContent = workYears + '+';
+        if (statNumbers[2]) statNumbers[2].textContent = '50+';
+        if (statNumbers[3]) statNumbers[3].textContent = '3';
     } else {
         console.error('tech-stats-summary container not found');
     }
@@ -1374,6 +1362,7 @@ function initSmoothScroll() {
             const target = document.querySelector(this.getAttribute('href'));
             
             if (target) {
+                window.soundSystem?.play?.('section');
                 target.scrollIntoView({
                     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
                     block: 'start'

@@ -857,7 +857,7 @@ class WordTetris {
         if (!this.checkCollision(testPiece)) {
             this.currentPiece.shape = rotated;
             this.currentPiece.letters = rotatedLetters;
-            if (window.soundSystem) window.soundSystem.play('click');
+            window.GameKit?.sfx('rotate');
         }
     }
     
@@ -866,6 +866,7 @@ class WordTetris {
             this.currentPiece.y++;
         } else {
             this.lockPiece();
+            window.GameKit?.sfx('drop');
             this.spawnPiece();
         }
     }
@@ -895,14 +896,14 @@ class WordTetris {
                 e.preventDefault();
                 if (!this.checkCollision(this.currentPiece, -1, 0)) {
                     this.currentPiece.x--;
-                    if (window.soundSystem) window.soundSystem.play('click');
+                    window.GameKit?.sfx('tick', { pitch: 0.5 }); // soft shift blip, throttled while the key repeats
                 }
                 break;
             case 'ArrowRight':
                 e.preventDefault();
                 if (!this.checkCollision(this.currentPiece, 1, 0)) {
                     this.currentPiece.x++;
-                    if (window.soundSystem) window.soundSystem.play('click');
+                    window.GameKit?.sfx('tick', { pitch: 0.5 });
                 }
                 break;
             case 'ArrowUp':
@@ -975,18 +976,19 @@ class WordTetris {
             
             if (foundWords.length > 0) {
                 this.clearWords(foundWords);
+                this.linesCleared += foundWords.length; // "Words Cleared" on the game-over screen
                 this.currentWord = '';
                 this.selectedBlocks = [];
                 this.updateWordDisplay();
-                if (window.soundSystem) window.soundSystem.play('wordComplete');
+                window.GameKit?.sfx('lineClear');
             } else {
                 this.highlightedBlocks = []; // Clear highlights if word not found
-                if (window.soundSystem) window.soundSystem.play('error');
+                window.GameKit?.sfx('wrong');
                 this.showError('Word not found on board!');
             }
         } else {
             this.highlightedBlocks = []; // Clear highlights if word not valid
-            if (window.soundSystem) window.soundSystem.play('error');
+            window.GameKit?.sfx('wrong');
             this.showError('Not a valid word!');
         }
     }
@@ -1152,7 +1154,7 @@ class WordTetris {
             const currentIndex = alphabet.indexOf(currentLetter);
             const nextIndex = (currentIndex + 1) % alphabet.length;
             this.currentPiece.letters[0][0] = alphabet[nextIndex];
-            if (window.soundSystem) window.soundSystem.play('click');
+            window.GameKit?.sfx('rotate');
         }
     }
     
@@ -1371,25 +1373,26 @@ class WordTetris {
     }
     
     draw() {
+        // Palette follows the site mode: handheld greens (Formal) or classic brights (Creative)
+        this.renderSkin = WordTetris.skin.get();
+        
         // Clear canvas
-        this.ctx.fillStyle = '#0a0a0f';
+        this.ctx.fillStyle = this.renderSkin.field;
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
         
-        // Draw grid
-        this.ctx.strokeStyle = 'rgba(0, 240, 255, 0.1)';
+        // Draw grid (single path per frame)
+        this.ctx.strokeStyle = this.renderSkin.grid;
         this.ctx.lineWidth = 1;
-        for (let x = 0; x <= this.gridWidth; x++) {
-            this.ctx.beginPath();
-            this.ctx.moveTo(x * this.blockSize, 0);
-            this.ctx.lineTo(x * this.blockSize, this.canvas.height);
-            this.ctx.stroke();
+        this.ctx.beginPath();
+        for (let x = 1; x < this.gridWidth; x++) {
+            this.ctx.moveTo(x * this.blockSize + 0.5, 0);
+            this.ctx.lineTo(x * this.blockSize + 0.5, this.canvas.height);
         }
-        for (let y = 0; y <= this.gridHeight; y++) {
-            this.ctx.beginPath();
-            this.ctx.moveTo(0, y * this.blockSize);
-            this.ctx.lineTo(this.canvas.width, y * this.blockSize);
-            this.ctx.stroke();
+        for (let y = 1; y < this.gridHeight; y++) {
+            this.ctx.moveTo(0, y * this.blockSize + 0.5);
+            this.ctx.lineTo(this.canvas.width, y * this.blockSize + 0.5);
         }
+        this.ctx.stroke();
         
         // Draw locked blocks
         for (let y = 0; y < this.gridHeight; y++) {
@@ -1422,39 +1425,60 @@ class WordTetris {
     }
     
     drawBlock(x, y, letter, color, isHighlighted = false) {
-        const pixelX = x * this.blockSize;
-        const pixelY = y * this.blockSize;
+        const ctx = this.ctx;
+        const skin = this.renderSkin || WordTetris.skin.get();
+        const size = this.blockSize;
+        const pixelX = x * size + 1;
+        const pixelY = y * size + 1;
+        const inner = size - 2;
+        const bevel = 3;
+        const tone = isHighlighted && skin.highlight ? skin.highlight : WordTetris.skin.tone(color, skin);
         
-        // Draw block with highlight effect if needed
+        // Face (highlighted blocks glow in Creative)
+        if (isHighlighted && skin.glow) {
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = skin.glow;
+        }
+        ctx.fillStyle = tone.base;
+        ctx.fillRect(pixelX, pixelY, inner, inner);
+        ctx.shadowBlur = 0;
+        
+        // Chunky bevel: light top-left, shadow bottom-right, plus a corner glint
+        ctx.fillStyle = tone.light;
+        ctx.fillRect(pixelX, pixelY, inner, bevel);
+        ctx.fillRect(pixelX, pixelY, bevel, inner);
+        ctx.fillStyle = tone.dark;
+        ctx.fillRect(pixelX, pixelY + inner - bevel, inner, bevel);
+        ctx.fillRect(pixelX + inner - bevel, pixelY, bevel, inner);
+        ctx.fillStyle = tone.light;
+        ctx.fillRect(pixelX + bevel + 1, pixelY + bevel + 1, 3, 3);
+        
+        if (tone.assist && !isHighlighted) {
+            // Corner notch marks helper pieces
+            ctx.fillStyle = tone.dark;
+            ctx.beginPath();
+            ctx.moveTo(pixelX + inner - bevel, pixelY + bevel);
+            ctx.lineTo(pixelX + inner - bevel - 7, pixelY + bevel);
+            ctx.lineTo(pixelX + inner - bevel, pixelY + bevel + 7);
+            ctx.fill();
+        }
+        
         if (isHighlighted) {
-            // Add glow effect for highlighted blocks
-            this.ctx.shadowBlur = 15;
-            this.ctx.shadowColor = '#00ff00';
-            this.ctx.fillStyle = color;
-            this.ctx.fillRect(pixelX + 1, pixelY + 1, this.blockSize - 2, this.blockSize - 2);
-            this.ctx.shadowBlur = 0;
-            
-            // Bright green border for highlighted blocks
-            this.ctx.strokeStyle = '#00ff00';
-            this.ctx.lineWidth = 3;
-            this.ctx.strokeRect(pixelX + 1, pixelY + 1, this.blockSize - 2, this.blockSize - 2);
+            ctx.strokeStyle = skin.ring;
+            ctx.lineWidth = 3;
+            ctx.strokeRect(pixelX + 0.5, pixelY + 0.5, inner - 1, inner - 1);
         } else {
-            // Normal block
-            this.ctx.fillStyle = color;
-            this.ctx.fillRect(pixelX + 1, pixelY + 1, this.blockSize - 2, this.blockSize - 2);
-            
-            // Draw border
-            this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
-            this.ctx.lineWidth = 2;
-            this.ctx.strokeRect(pixelX + 1, pixelY + 1, this.blockSize - 2, this.blockSize - 2);
+            ctx.strokeStyle = skin.outline;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(pixelX - 0.5, pixelY - 0.5, inner + 1, inner + 1);
         }
         
         // Draw letter
-        this.ctx.fillStyle = isHighlighted ? '#fff' : '#fff';
-        this.ctx.font = isHighlighted ? 'bold 18px Arial' : 'bold 16px Arial';
-        this.ctx.textAlign = 'center';
-        this.ctx.textBaseline = 'middle';
-        this.ctx.fillText(letter, pixelX + this.blockSize / 2, pixelY + this.blockSize / 2);
+        ctx.fillStyle = tone.ink;
+        ctx.font = isHighlighted ? skin.fontHi : skin.font;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(letter, x * size + size / 2, y * size + size / 2 + 1);
     }
     
     gameOver() {
@@ -1529,9 +1553,7 @@ class WordTetris {
         
         document.getElementById('playAgain').addEventListener('click', () => this.start());
         
-        if (window.soundSystem) {
-            window.soundSystem.play(isNewRecord ? 'success' : (this.score > 50 ? 'success' : 'notification'));
-        }
+        this.hub.endSound(isNewRecord || this.score > 50);
     }
     
     getRating() {
@@ -1559,6 +1581,254 @@ class WordTetris {
 }
 
 // ===================================
+// HANDHELD-ERA THEME (rendering colours + scoped CSS only)
+// ===================================
+// Canvas palettes: classic bright tetromino colours (Creative) or four-shade handheld greens (Formal).
+WordTetris.skin = (() => {
+    const tone = (base, light, dark, ink, assist = false) => ({ base, light, dark, ink, assist });
+    const font = (px) => `700 ${px}px Orbitron, 'Share Tech Mono', ui-monospace, Consolas, monospace`;
+    const creative = {
+        field: '#07080d', grid: 'rgba(255, 255, 255, 0.06)', outline: 'rgba(0, 0, 0, 0.65)',
+        ring: '#39ff14', glow: '#39ff14', highlight: null, font: font(15), fontHi: font(17),
+        // red, orange, green, cyan, blue, purple; yellow stays reserved for helper pieces
+        tones: [
+            tone('#d62f34', '#ff8a8d', '#7a1013', '#ffffff'),
+            tone('#ff8a1f', '#ffc68f', '#a84f00', '#2a1300'),
+            tone('#3ccf4e', '#a6f5ae', '#1d7a28', '#06260b'),
+            tone('#18d4f0', '#9ff3ff', '#0a7f94', '#062a33'),
+            tone('#2f5fe8', '#94b0ff', '#16308c', '#ffffff'),
+            tone('#a23ee8', '#d49bff', '#5c1a8c', '#ffffff')
+        ],
+        assist: tone('#ffd23f', '#fff3b8', '#b38600', '#2a1f00', true)
+    };
+    const darkest = tone('#0f380f', '#306230', '#061a06', '#c4e08a');
+    const dark = tone('#306230', '#5d8f3a', '#0f380f', '#e0f8d0');
+    const light = tone('#8bac0f', '#c4dc5a', '#306230', '#0f380f');
+    const formal = {
+        field: '#9bbc0f', grid: 'rgba(15, 56, 15, 0.14)', outline: '#0f380f',
+        ring: '#0f380f', glow: null, highlight: tone('#e0f8d0', '#ffffff', '#8bac0f', '#0f380f'),
+        font: font(15), fontHi: font(17),
+        tones: [darkest, light, dark, light, darkest, dark],
+        assist: tone('#f2c84b', '#fff0b0', '#9a7400', '#0f380f', true)
+    };
+    const buckets = new Map(); // piece colour string -> palette slot (-1 = helper piece)
+    return {
+        get: () => (document.body.classList.contains('light-theme') ? formal : creative),
+        tone(color, skin) {
+            let slot = buckets.get(color);
+            if (slot === undefined) {
+                const m = /hsl\(\s*([\d.]+)[^,]*,\s*([\d.]+)%/.exec(String(color));
+                const h = m ? parseFloat(m[1]) % 360 : 0;
+                slot = m && parseFloat(m[2]) >= 100 ? -1
+                    : h < 15 || h >= 330 ? 0 : h < 50 ? 1 : h < 150 ? 2 : h < 205 ? 3 : h < 255 ? 4 : 5;
+                if (buckets.size > 500) buckets.clear();
+                buckets.set(color, slot);
+            }
+            return slot < 0 ? skin.assist : skin.tones[slot];
+        }
+    };
+})();
+
+if (window.GameKit) {
+    (() => {
+        const S = '#typingGame[data-game="wordtetris"]';
+        const L = `body.light-theme ${S}`;
+        const mono = "'Share Tech Mono', ui-monospace, Consolas, monospace";
+        const disp = "'Orbitron', 'Rajdhani', system-ui, sans-serif";
+        const raised = 'border-color: var(--wt-hi) var(--wt-lo) var(--wt-lo) var(--wt-hi);';
+        const sunken = 'border-color: var(--wt-lo) var(--wt-hi) var(--wt-hi) var(--wt-lo);';
+        const btnRaised = 'border-color: var(--wt-btn-hi) var(--wt-btn-lo) var(--wt-btn-lo) var(--wt-btn-hi);';
+        window.GameKit.style('wordtetris-theme', `
+            ${S} { background: radial-gradient(120% 90% at 50% 0%, #1b1d2a 0%, #07080c 60%); }
+            ${L} { background: linear-gradient(180deg, #f1f0ec, #dcdad3); }
+            ${S} .word-tetris-game {
+                --wt-bg: #15161e; --wt-panel: #0b0c11; --wt-hi: #444858; --wt-lo: #040506;
+                --wt-text: #eef0f6; --wt-muted: #aeb3c2; --wt-accent: #ffd23f; --wt-focus: #ffd23f;
+                --wt-lcd: #05060a; --wt-lcd-ink: #f4f5f8; --wt-lcd-label: #ffd23f; --wt-lcd-edge: #2a2d3a;
+                --wt-bezel: #23252f; --wt-btn: #d62f34; --wt-btn-hi: #ff8a8d; --wt-btn-lo: #7a1013; --wt-btn-ink: #ffffff;
+                max-width: 900px; padding: 1.25rem; color: var(--wt-text);
+                background: var(--wt-bg); backdrop-filter: none; -webkit-backdrop-filter: none;
+                border: 4px solid; ${raised} border-radius: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            }
+            ${L} .word-tetris-game {
+                --wt-bg: #d8d5cc; --wt-panel: #cbc7bc; --wt-hi: #f6f4ee; --wt-lo: #97938a;
+                --wt-text: #1f2328; --wt-muted: #45484e; --wt-accent: #8b1e4f; --wt-focus: #1f2328;
+                --wt-lcd: #9bbc0f; --wt-lcd-ink: #0f380f; --wt-lcd-label: #0f380f; --wt-lcd-edge: #306230;
+                --wt-bezel: #4b4f5c; --wt-btn: #8b1e4f; --wt-btn-hi: #c0487f; --wt-btn-lo: #5a1233; --wt-btn-ink: #ffffff;
+                border-radius: 14px 14px 48px 14px; box-shadow: 0 18px 40px rgba(40, 38, 32, 0.28);
+            }
+            ${S} button:focus-visible { outline: 3px solid var(--wt-focus); outline-offset: 2px; }
+            ${S} .game-header {
+                flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem; padding-bottom: 0.9rem;
+                border-bottom: 3px solid var(--wt-lo); box-shadow: 0 1px 0 var(--wt-hi);
+            }
+            ${S} .game-header h3 {
+                flex: 1 1 200px; min-width: 0; margin: 0; color: var(--wt-text);
+                font: 700 clamp(1rem, 3vw, 1.35rem)/1.2 ${disp}; letter-spacing: 2px; text-transform: uppercase;
+            }
+            ${S} .game-header h3 i, ${S} .btn-player-name i { color: var(--wt-accent); }
+            ${S} .btn-back, ${S} .game-close, ${S} .btn-player-name,
+            ${S} .btn-back:hover, ${S} .game-close:hover, ${S} .btn-player-name:hover {
+                display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+                min-width: 40px; height: 40px; padding: 0 0.75rem; border-radius: 6px; transform: none; box-shadow: none;
+                background: var(--wt-panel); color: var(--wt-text); border: 3px solid; ${raised}
+                font: 600 0.95rem/1 'Rajdhani', system-ui, sans-serif;
+            }
+            ${S} .btn-back, ${S} .game-close { width: 40px; padding: 0; }
+            ${S} .btn-back:hover, ${S} .game-close:hover, ${S} .btn-player-name:hover { color: var(--wt-accent); }
+            ${S} .btn-back:active, ${S} .game-close:active, ${S} .btn-player-name:active { ${sunken} }
+
+            ${S} .tetris-game-area { grid-template-columns: auto minmax(220px, 280px); justify-content: center; gap: 1.25rem; }
+            ${S} .tetris-canvas-container {
+                order: 1; justify-self: center; max-width: 100%; padding: 10px; background: var(--wt-bezel);
+                border: 3px solid; ${sunken} border-radius: 6px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+            }
+            ${L} .tetris-canvas-container {
+                padding: 22px 18px 30px; border: 0; border-radius: 10px 10px 34px 10px;
+                box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12), 0 10px 22px rgba(40, 38, 32, 0.3);
+            }
+            ${L} .tetris-canvas-container::before {
+                content: ''; position: absolute; left: 6px; top: 28%; width: 7px; height: 7px; border-radius: 50%;
+                background: #e2264f; box-shadow: 0 0 6px rgba(226, 38, 79, 0.8);
+            }
+            ${S} #tetrisCanvas {
+                display: block; max-width: 100%; height: auto; border: 0; border-radius: 0;
+                background: #07080d; box-shadow: 0 0 0 2px #000;
+            }
+            ${L} #tetrisCanvas { background: #9bbc0f; box-shadow: 0 0 0 2px #0f380f; }
+            ${S} .canvas-overlay { top: 10px; left: 10px; right: 10px; bottom: 10px; border-radius: 0; background: rgba(5, 6, 10, 0.78); }
+            ${L} .canvas-overlay { top: 22px; left: 18px; right: 18px; bottom: 30px; background: rgba(155, 188, 15, 0.9); }
+            ${S} .score-popup { position: absolute; left: 0; right: 0; top: 40%; }
+            ${S} .score-amount { color: #ffd23f; font: 900 3rem/1 ${disp}; text-shadow: 3px 3px 0 #d62f34; }
+            ${S} .score-multiplier { color: #18d4f0; font: 700 1.1rem/1.2 ${disp}; letter-spacing: 2px; text-shadow: none; }
+            ${L} .score-amount { color: #0f380f; text-shadow: 3px 3px 0 #8bac0f; }
+            ${L} .score-multiplier { color: #0f380f; }
+
+            ${S} .tetris-sidebar { order: 2; gap: 1rem; }
+            ${S} .tetris-stats { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; padding: 0; background: none; border: 0; }
+            ${S} .tetris-stats .stat-card, ${S} .tetris-stats .stat-card:hover {
+                padding: 0.6rem 0.85rem; gap: 0.75rem; text-align: left; transform: none; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+                background: var(--wt-lcd); border: 3px solid var(--wt-lcd-edge); border-radius: 4px;
+            }
+            ${S} .tetris-stats .stat-card > div { display: flex; flex-direction: column-reverse; gap: 0.25rem; min-width: 0; }
+            ${S} .tetris-stats .stat-label { color: var(--wt-lcd-label); font: 700 0.7rem/1.2 ${disp}; letter-spacing: 2px; opacity: 1; }
+            ${S} .tetris-stats .stat-value { color: var(--wt-lcd-ink); font: 400 1.8rem/1 ${mono}; text-shadow: none; }
+            ${S} .tetris-stats .stat-card i { width: 1.6rem; text-align: center; font-size: 1.25rem; color: #18d4f0; }
+            ${S} .tetris-stats .stat-card:nth-child(2) i { color: #3ccf4e; }
+            ${S} .tetris-stats .stat-card:nth-child(3) i { color: #ff5a5f; }
+            ${L} .tetris-stats .stat-card i { color: #306230; }
+            ${S} .word-input-area, ${S} .scoring-info {
+                padding: 0.85rem; color: var(--wt-text); background: var(--wt-panel); border: 3px solid; ${sunken} border-radius: 4px;
+            }
+            ${S} .word-input-area h5, ${S} .scoring-info h5 {
+                margin: 0 0 0.6rem; color: var(--wt-accent); font: 700 0.78rem/1.2 ${disp}; letter-spacing: 2px; text-transform: uppercase;
+            }
+            ${S} .current-word {
+                min-height: 52px; padding: 0.6rem; background: var(--wt-lcd); border: 2px solid var(--wt-lcd-edge);
+                border-radius: 2px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+            }
+            ${S} .word-text { color: var(--wt-lcd-ink); font: 400 1.35rem/1.1 ${mono}; letter-spacing: 3px; overflow-wrap: anywhere; }
+            ${S} .word-text::after { content: '\\258C'; margin-left: 2px; color: var(--wt-lcd-label); animation: wt-blink 1s steps(1) infinite; }
+            ${S} .hint-area {
+                margin-top: 0.6rem; padding: 0.55rem 0.7rem; border-radius: 2px; font-size: 0.9rem;
+                background: rgba(255, 210, 63, 0.1); border: 2px dashed rgba(255, 210, 63, 0.6); color: #ffd23f;
+            }
+            ${L} .hint-area { background: #f3e6b0; border-color: #9a7400; color: #3d2a00; }
+            ${S} #hintText { color: inherit; }
+            ${S} .score-list { gap: 0.3rem; color: var(--wt-muted); font: 400 0.9rem/1.4 ${mono}; }
+            ${S} .score-list strong { color: var(--wt-text); }
+            ${S} .bonus-info { color: var(--wt-accent); border-top: 2px dotted var(--wt-hi); }
+            ${L} .bonus-info { border-top-color: var(--wt-lo); }
+
+            ${S} .game-start-screen { padding: 1.25rem 0.5rem 0.5rem; }
+            ${S} .game-icon-large { color: var(--wt-accent); animation: none; }
+            ${S} .game-start-screen h4, ${S} .game-end h4 {
+                color: var(--wt-text); font: 900 clamp(1.5rem, 6vw, 2.3rem)/1.1 ${disp};
+                letter-spacing: 4px; text-transform: uppercase; text-shadow: 3px 3px 0 var(--wt-btn);
+            }
+            ${S} .game-description { color: var(--wt-muted); }
+            ${S} .highscore-preview { background: var(--wt-panel); border: 3px solid; ${sunken} border-radius: 4px; }
+            ${S} .score-preview-item { background: var(--wt-bg); border: 2px solid var(--wt-lcd-edge); border-radius: 4px; color: var(--wt-text); }
+            ${S} .score-preview-icon, ${S} .score-preview-value { color: var(--wt-accent); }
+            ${S} .score-preview-label, ${S} .score-preview-name, ${S} .score-preview-empty, ${S} .score-preview-empty p { color: var(--wt-muted); opacity: 1; }
+            ${S} .score-preview-label { font-weight: 700; }
+            ${S} .score-preview-empty p { color: var(--wt-text); font-weight: 600; font-size: 0.95rem; }
+            ${S} .score-preview-empty i { color: var(--wt-accent); opacity: 0.85; }
+            ${S} .btn-view-leaderboard, ${S} .btn-view-leaderboard:hover {
+                min-height: 42px; border-radius: 4px; transform: none; box-shadow: none;
+                background: transparent; color: var(--wt-accent); border: 2px solid var(--wt-accent);
+            }
+            ${S} .game-mode-selector { margin: 1.1rem 0; }
+            ${S} .game-mode-selector h5 { color: var(--wt-muted); font: 700 0.8rem/1.2 ${disp}; letter-spacing: 3px; text-transform: uppercase; }
+            ${S} .mode-btn, ${S} .mode-btn:hover {
+                min-height: 44px; padding: 0.85rem; border-radius: 4px; transform: none; box-shadow: none;
+                background: var(--wt-panel); color: var(--wt-muted); border: 3px solid; ${raised}
+            }
+            ${S} .mode-btn i { color: var(--wt-muted); font-size: 1.6rem; }
+            ${S} .mode-btn span { color: var(--wt-text); font: 700 0.95rem/1.2 ${disp}; letter-spacing: 1px; text-transform: uppercase; }
+            ${S} .mode-btn small { color: var(--wt-muted); }
+            ${S} .mode-btn:hover i { color: var(--wt-accent); }
+            ${S} .mode-btn.active { background: var(--wt-btn); ${btnRaised} }
+            ${S} .mode-btn.active i, ${S} .mode-btn.active span, ${S} .mode-btn.active small { color: var(--wt-btn-ink); }
+            ${S} .btn-game-start, ${S} .btn-game-start:hover, ${S} .game-end .btn-primary, ${S} .game-end .btn-primary:hover {
+                min-height: 48px; padding: 0.8rem 2.2rem; border-radius: 4px; transform: none;
+                background: var(--wt-btn); color: var(--wt-btn-ink); border: 4px solid; ${btnRaised}
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); font: 700 1rem/1 ${disp}; letter-spacing: 2px; text-transform: uppercase;
+            }
+            ${S} .btn-game-start:hover, ${S} .game-end .btn-primary:hover { filter: brightness(1.1); }
+            ${S} .btn-game-start:active, ${S} .game-end .btn-primary:active { border-color: var(--wt-btn-lo) var(--wt-btn-hi) var(--wt-btn-hi) var(--wt-btn-lo); }
+            ${L} .btn-game-start, ${L} .game-end .btn-primary { border: 0; border-radius: 999px; box-shadow: 0 4px 0 var(--wt-btn-lo), 0 8px 18px rgba(90, 18, 51, 0.25); }
+            ${L} .btn-game-start:active, ${L} .game-end .btn-primary:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--wt-btn-lo); }
+            ${S} .game-rules { gap: 0.4rem; }
+            ${S} .rule-item { color: var(--wt-text); font-size: 0.92rem; }
+            ${S} .rule-item i { color: var(--wt-accent); }
+
+            ${S} .game-end { padding: 1.5rem 0.5rem; color: var(--wt-text); }
+            ${S} .new-record-banner { border-radius: 4px; color: #1b1408; font: 700 1rem/1.2 ${disp}; letter-spacing: 1px; }
+            ${S} .game-icon { width: 88px; height: 88px; border-radius: 4px; background: var(--wt-panel); border: 4px solid; ${raised} }
+            ${S} .game-icon i { color: var(--wt-muted); font-size: 2.6rem; }
+            ${S} .game-icon.success { animation: none; box-shadow: none; background: var(--wt-btn); ${btnRaised} }
+            ${S} .game-icon.success i { color: var(--wt-btn-ink); }
+            ${S} .final-score { max-width: 320px; margin: 1.25rem auto; padding: 0.9rem; background: var(--wt-lcd); border: 3px solid var(--wt-lcd-edge); border-radius: 4px; }
+            ${S} .final-score .score-value { color: var(--wt-lcd-ink); font: 400 clamp(2.8rem, 12vw, 4rem)/1 ${mono}; text-shadow: none; }
+            ${S} .final-score .score-label { color: var(--wt-lcd-label); font: 700 0.75rem/1.2 ${disp}; letter-spacing: 3px; }
+            ${S} .highscore-info { background: var(--wt-panel); border: 2px solid var(--wt-lcd-edge); border-radius: 4px; color: var(--wt-text); }
+            ${S} .highscore-info i { color: var(--wt-accent); }
+            ${S} .final-stats-grid { max-width: 420px; margin: 1.25rem auto; }
+            ${S} .final-stats-grid .stat-item { padding: 0.75rem; background: var(--wt-panel); border: 3px solid; ${sunken} border-radius: 4px; }
+            ${S} .final-stats-grid .stat-value { color: var(--wt-text); font: 400 1.8rem/1 ${mono}; }
+            ${S} .final-stats-grid .stat-label { margin-top: 0.3rem; color: var(--wt-muted); font: 700 0.68rem/1.3 ${disp}; letter-spacing: 1.5px; }
+            ${S} .score-rating { color: var(--wt-text); font: 700 1.2rem/1.3 'Rajdhani', system-ui, sans-serif; }
+
+            @keyframes wt-blink { 50% { opacity: 0; } }
+            @media (max-width: 768px) {
+                ${S} .tetris-game-area { grid-template-columns: minmax(0, 1fr); }
+                ${S} .tetris-stats { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+            }
+            @media (max-width: 480px) {
+                ${S} .word-tetris-game { padding: 0.75rem; border-width: 3px; }
+                ${L} .word-tetris-game { border-radius: 12px 12px 32px 12px; }
+                ${S} .tetris-canvas-container { padding: 6px; }
+                ${S} .canvas-overlay { top: 6px; left: 6px; right: 6px; bottom: 6px; }
+                ${L} .tetris-canvas-container { padding: 14px 12px 22px; }
+                ${L} .canvas-overlay { top: 14px; left: 12px; right: 12px; bottom: 22px; }
+                ${L} .tetris-canvas-container::before { left: 3px; width: 6px; height: 6px; }
+                ${S} .tetris-stats .stat-card, ${S} .tetris-stats .stat-card:hover { padding: 0.5rem; gap: 0.5rem; }
+                ${S} .tetris-stats .stat-card i { display: none; }
+                ${S} .tetris-stats .stat-value { font-size: 1.4rem; }
+                ${S} .btn-game-start, ${S} .btn-game-start:hover { padding: 0.8rem 1.4rem; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                ${S} .word-tetris-game, ${S} .game-icon-large, ${S} .mode-btn.active i, ${S} .game-icon.success, ${S} .game-end,
+                ${S} .new-record-banner, ${S} .new-record-banner i, ${S} .score-popup, ${S} .word-text::after, ${S} .word-text.error-shake { animation: none; }
+            }
+        `);
+    })();
+}
+
+// ===================================
 // EXPOSE CLASS GLOBALLY FOR TESTING
 // ===================================
+// Loaded on demand by GameHub (typing-game.js) the first time Word Tetris is opened.
 window.WordTetris = WordTetris;
+(window.GameRegistry = window.GameRegistry || {}).wordtetris = WordTetris;

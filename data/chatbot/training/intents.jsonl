@@ -1,0 +1,30 @@
+{"id":"train.greeting.001","text":"Hello","intent":"greeting","targetRefs":["faq.profile-summary"],"paraphraseGroup":"greeting-a"}
+{"id":"train.greeting.002","text":"Hi, what can you tell me about Hitesh?","intent":"greeting","targetRefs":["faq.profile-summary"],"paraphraseGroup":"greeting-b"}
+{"id":"train.profile.001","text":"Who is Hitesh Joshi?","intent":"profile_summary","targetRefs":["faq.profile-summary"],"paraphraseGroup":"profile-a"}
+{"id":"train.profile.002","text":"Give me a short introduction to Hitesh","intent":"profile_summary","targetRefs":["faq.profile-summary"],"paraphraseGroup":"profile-b"}
+{"id":"train.role.001","text":"What does Hitesh do at Altera?","intent":"current_role","targetRefs":["faq.current-role"],"paraphraseGroup":"role-a"}
+{"id":"train.role.002","text":"Tell me about his current job","intent":"current_role","targetRefs":["faq.current-role"],"paraphraseGroup":"role-b"}
+{"id":"train.pfm.001","text":"What is his experience with PFM?","intent":"pfm_context","targetRefs":["faq.pfm-context"],"paraphraseGroup":"pfm-a"}
+{"id":"train.pfm.002","text":"Did Hitesh build the Patient Financial Manager product?","intent":"pfm_context","targetRefs":["faq.pfm-context"],"paraphraseGroup":"pfm-b"}
+{"id":"train.impact.001","text":"What has he delivered in production?","intent":"work_contributions","targetRefs":["faq.work-impact"],"paraphraseGroup":"impact-a"}
+{"id":"train.impact.002","text":"How many bugs and user stories has Hitesh worked on?","intent":"work_contributions","targetRefs":["faq.work-impact"],"paraphraseGroup":"impact-b"}
+{"id":"train.ai.001","text":"How has Hitesh used AI at work?","intent":"ai_work","targetRefs":["faq.ai-work"],"paraphraseGroup":"ai-a"}
+{"id":"train.ai.002","text":"Does he have experience integrating LLMs?","intent":"ai_work","targetRefs":["faq.ai-work"],"paraphraseGroup":"ai-b"}
+{"id":"train.education.001","text":"What is Hitesh studying now?","intent":"education","targetRefs":["faq.education"],"paraphraseGroup":"education-a"}
+{"id":"train.education.002","text":"Where did he complete his engineering degree?","intent":"education","targetRefs":["faq.education"],"paraphraseGroup":"education-b"}
+{"id":"train.projects.001","text":"Which projects are in this portfolio?","intent":"projects_overview","targetRefs":["faq.projects"],"paraphraseGroup":"projects-a"}
+{"id":"train.projects.002","text":"Show me Hitesh's featured work","intent":"projects_overview","targetRefs":["faq.projects"],"paraphraseGroup":"projects-b"}
+{"id":"train.portfolio.001","text":"How was this portfolio website built?","intent":"project_portfolio","targetRefs":["faq.portfolio-project"],"paraphraseGroup":"portfolio-a"}
+{"id":"train.portfolio.002","text":"What technologies power the portfolio?","intent":"project_portfolio","targetRefs":["faq.portfolio-project"],"paraphraseGroup":"portfolio-b"}
+{"id":"train.digit.001","text":"Tell me about the handwritten digit project","intent":"project_digit_recognition","targetRefs":["faq.digit-project"],"paraphraseGroup":"digit-a"}
+{"id":"train.digit.002","text":"Did Hitesh build a CNN?","intent":"project_digit_recognition","targetRefs":["faq.digit-project"],"paraphraseGroup":"digit-b"}
+{"id":"train.skills.001","text":"What is Hitesh's current technology stack?","intent":"skills","targetRefs":["faq.skills"],"paraphraseGroup":"skills-a"}
+{"id":"train.skills.002","text":"Which programming languages and tools does he use?","intent":"skills","targetRefs":["faq.skills"],"paraphraseGroup":"skills-b"}
+{"id":"train.learning.001","text":"What is Hitesh currently learning?","intent":"current_learning","targetRefs":["faq.learning"],"paraphraseGroup":"learning-a"}
+{"id":"train.learning.002","text":"Is Big Data one of his specializations?","intent":"current_learning","targetRefs":["faq.learning"],"paraphraseGroup":"learning-b"}
+{"id":"train.achievements.001","text":"What awards has Hitesh won?","intent":"achievements","targetRefs":["faq.achievements"],"paraphraseGroup":"achievements-a"}
+{"id":"train.achievements.002","text":"Has he participated in coding competitions?","intent":"achievements","targetRefs":["faq.achievements"],"paraphraseGroup":"achievements-b"}
+{"id":"train.contact.001","text":"How can I contact Hitesh?","intent":"contact","targetRefs":["faq.contact"],"paraphraseGroup":"contact-a"}
+{"id":"train.contact.002","text":"What is his public email or LinkedIn?","intent":"contact","targetRefs":["faq.contact"],"paraphraseGroup":"contact-b"}
+{"id":"train.resume.001","text":"Can I download Hitesh's resume?","intent":"resume","targetRefs":["faq.resume"],"paraphraseGroup":"resume-a"}
+{"id":"train.resume.002","text":"Where is the CV?","intent":"resume","targetRefs":["faq.resume"],"paraphraseGroup":"resume-b"}

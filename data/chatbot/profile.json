@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "visibility": "public",
+  "lastVerified": "2026-09-10",
+  "profile": {
+    "id": "profile.hitesh-joshi",
+    "name": "Hitesh Joshi",
+    "currentRole": {
+      "title": "Associate Software Engineer",
+      "organization": "Altera Digital Health",
+      "location": "Vadodara, Gujarat, India"
+    },
+    "summary": "Hitesh develops product features, fixes bugs, and brings AI into existing software.",
+    "focusAreas": [
+      "Applied AI and LLM workflow integration",
+      "Backend engineering with Python, Node.js, and REST APIs",
+      "Healthcare revenue-cycle systems covering registration, advance slot booking, and final billing"
+    ],
+    "activeEducationRef": "education.mtech-ai-ml",
+    "publicContact": {
+      "email": "hiteshjoshi1503@gmail.com",
+      "phone": "+918978435384",
+      "displayPhone": "+91 897 843 5384",
+      "location": "Vadodara, Gujarat, India",
+      "vcardPath": "contact.vcf"
+    },
+    "publicLinks": {
+      "portfolio": "https://hitesh-joshi.netlify.app/",
+      "github": "https://github.com/Hitesh-Joshi15",
+      "linkedin": "https://linkedin.com/in/hitesh-joshi15",
+      "instagram": "https://www.instagram.com/hitesh.joshi_15/",
+      "facebook": "https://www.facebook.com/BITTUJOSHI15",
+      "resume": "https://docs.google.com/document/d/13OY76JWMEgHKuxzYvFgBolZPTSkvdP5E/export?format=pdf"
+    },
+    "notPublished": [
+      "Salary expectations",
+      "Notice period or availability date",
+      "Relocation preferences",
+      "Private contact or identity information"
+    ],
+    "sourcePaths": [
+      "index.html#home",
+      "index.html#contact",
+      "experience-data.js"
+    ]
+  }
+}

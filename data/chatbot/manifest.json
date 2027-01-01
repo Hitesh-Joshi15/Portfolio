@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetVersion": "0.1.0",
+  "lastUpdated": "2026-09-10",
+  "defaultLocale": "en-IN",
+  "visibility": "public",
+  "description": "Provider-neutral public knowledge for Hitesh Joshi's portfolio assistant.",
+  "modes": {
+    "basic": {
+      "description": "Local intent classification and approved-answer selection.",
+      "knowledgeFiles": [
+        "profile.json",
+        "experience.json",
+        "education.json",
+        "projects.json",
+        "skills.json",
+        "credentials.json",
+        "faq.json",
+        "guardrails.json"
+      ],
+      "trainingFile": "training/intents.jsonl",
+      "evaluationFile": "evaluation/questions.jsonl"
+    },
+    "connected": {
+      "description": "Hosted LLM grounded only in the same approved public knowledge.",
+      "knowledgeFiles": [
+        "profile.json",
+        "experience.json",
+        "education.json",
+        "projects.json",
+        "skills.json",
+        "credentials.json",
+        "faq.json",
+        "guardrails.json",
+        "case-studies/portfolio.md"
+      ]
+    }
+  },
+  "files": [
+    { "path": "profile.json", "kind": "knowledge" },
+    { "path": "experience.json", "kind": "knowledge" },
+    { "path": "education.json", "kind": "knowledge" },
+    { "path": "projects.json", "kind": "knowledge" },
+    { "path": "skills.json", "kind": "knowledge" },
+    { "path": "credentials.json", "kind": "knowledge" },
+    { "path": "faq.json", "kind": "approved_answers" },
+    { "path": "guardrails.json", "kind": "policy" },
+    { "path": "case-studies/portfolio.md", "kind": "long_form_knowledge" },
+    { "path": "training/intents.jsonl", "kind": "training" },
+    { "path": "evaluation/questions.jsonl", "kind": "evaluation" }
+  ],
+  "rules": {
+    "stableIdPattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
+    "requiredVisibility": "public",
+    "noSecrets": true,
+    "evaluationMustRemainSeparateFromTraining": true
+  }
+}

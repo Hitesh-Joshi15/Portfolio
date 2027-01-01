@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Private Translator: 200 Languages Offline in Your Browser | Free Tools</title>
+    <meta name="description" content="Translate text, documents and PDFs between 200 languages with open-source AI models that run in your browser. No account, no API key, and your text never leaves your device.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/translator.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Private Translator">
+    <meta property="og:description" content="Translate between 200 languages with AI models that run on your device.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/translator.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+    <link rel="stylesheet" href="translator.css">
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Private translator</nav>
+        <h1>Private translator</h1>
+        <p class="t-lead">Translate text, Word documents and PDFs between more than 50 languages with open-source translation models that run on your device.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> No account or API key. After the one-time model download, your text never leaves your device.</p>
+
+        <div class="t-card t-stack">
+            <h2>1. Choose an engine and languages</h2>
+            <div class="t-stack">
+                <div role="group" aria-labelledby="engineLabel">
+                    <span class="t-label" id="engineLabel">Engine</span>
+                    <div class="t-chips">
+                        <button class="t-chip" id="engineFast" type="button" aria-pressed="true">Fast pairs: about 110 MB per language pair</button>
+                        <button class="t-chip" id="engineNllb" type="button" aria-pressed="false">200 languages: about 870 MB, once</button>
+                    </div>
+                </div>
+                <p class="t-note" id="engineNote"></p>
+                <div class="t-fields tr-langs">
+                    <div class="t-field grow">
+                        <label for="from">From</label>
+                        <select id="from"></select>
+                    </div>
+                    <button class="t-btn" id="swap" type="button" aria-label="Swap languages" title="Swap languages"><i class="fas fa-right-left" aria-hidden="true"></i></button>
+                    <div class="t-field grow">
+                        <label for="to">To</label>
+                        <select id="to"></select>
+                    </div>
+                </div>
+                <p class="t-hint" id="modelInfo"></p>
+                <div class="t-note" id="confirm" role="alertdialog" aria-labelledby="confirmText" hidden>
+                    <p id="confirmText"></p>
+                    <div class="t-actions">
+                        <button class="t-btn primary" id="confirmYes" type="button"><i class="fas fa-download" aria-hidden="true"></i> Download and translate</button>
+                        <button class="t-btn" id="confirmNo" type="button">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="t-card t-stack">
+            <h2>2. Translate</h2>
+            <div class="t-two">
+                <div class="t-stack">
+                    <div class="t-field">
+                        <label for="source">Text to translate</label>
+                        <textarea id="source" rows="12" placeholder="Type or paste text, or open a .txt, .md, .docx or .pdf file."></textarea>
+                    </div>
+                    <div class="t-actions">
+                        <button class="t-btn" id="openFile" type="button"><i class="fas fa-folder-open" aria-hidden="true"></i> Open file</button>
+                        <input type="file" id="sourceFile" accept=".txt,.md,.csv,.docx,.pdf,text/plain,text/markdown,application/pdf" hidden>
+                        <button class="t-btn" id="clear" type="button"><i class="fas fa-eraser" aria-hidden="true"></i> Clear</button>
+                        <span class="t-hint" id="sourceCount">0 characters</span>
+                    </div>
+                </div>
+                <div class="t-stack">
+                    <div>
+                        <span class="t-label" id="outputLabel">Translation</span>
+                        <div class="t-out tr-out" id="output" role="region" aria-labelledby="outputLabel" tabindex="0" data-placeholder="The translation appears here."></div>
+                    </div>
+                    <div class="t-actions">
+                        <button class="t-btn" id="copy" type="button" disabled><i class="fas fa-copy" aria-hidden="true"></i> Copy</button>
+                        <button class="t-btn" id="download" type="button" disabled><i class="fas fa-download" aria-hidden="true"></i> Download .txt</button>
+                        <span class="t-hint" id="outputCount">0 characters</span>
+                    </div>
+                </div>
+            </div>
+            <div class="t-actions">
+                <button class="t-btn primary" id="translate" type="button"><i class="fas fa-language" aria-hidden="true"></i> Translate</button>
+                <button class="t-btn danger" id="stop" type="button" hidden><i class="fas fa-stop" aria-hidden="true"></i> Stop</button>
+            </div>
+            <div class="t-progress" id="progress" hidden><div></div></div>
+            <p class="t-status" id="status" role="status" aria-live="polite">Pick two languages, then press Translate. The model downloads once and is cached by your browser.</p>
+            <p class="t-hint">Long text is split into sentences and translated piece by piece, keeping your paragraph breaks. Machine translation can be wrong or awkward, so have anything important checked by a person.</p>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Runs Opus-MT from Helsinki-NLP (CC-BY-4.0) and NLLB-200 from Meta (CC-BY-NC-4.0, non-commercial use) with Transformers.js.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/translator.js"></script>
+</body>
+</html>

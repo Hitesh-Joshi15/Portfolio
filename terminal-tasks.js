@@ -1,6 +1,6 @@
 // ===================================
 // TERMINAL HACKER — TASK BANKS
-// Used by TerminalHacker (typing-game.js). Loaded before it in index.html.
+// Used by TerminalHacker (games/terminal-hacker.js). GameHub loads it just before that file.
 //
 // Shape: { id, title, objective, lesson?, hint, par, parSolution,
 //          allowedCommands, tree, contents, target }
@@ -151,7 +151,7 @@ window.TERMINAL_MISSIONS = [
         , '/tmp/cache': []},
         contents: {
             '/root/denied.txt': 'ACCESS DENIED', '/home/user1/notes.txt': 'remember to rotate keys...',
-            '/home/user2/backup/key.txt': 'ROOT-KEY: 9f2c-ae11-7b3d. Backups never forget.'
+            '/home/user2/backup/key.txt': 'ROOT-KEY: 9f2c-ae11-7b3d. Backups never forget.'    // gitleaks:allow
         },
         target: '/home/user2/backup/key.txt'
     },

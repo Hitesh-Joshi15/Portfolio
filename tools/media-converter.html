@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio and Video Converter in Your Browser | Free Tools</title>
+    <meta name="description" content="Convert video to MP4, WebM or GIF, extract MP3, WAV, OGG, M4A or FLAC audio, trim and compress. Runs in your browser with ffmpeg, so nothing is uploaded.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/media-converter.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Audio and Video Converter">
+    <meta property="og:description" content="Convert, compress and trim video or extract audio, with ffmpeg running in your browser.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/media-converter.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Audio and Video Converter">
+    <meta name="twitter:description" content="Convert, compress and trim video or extract audio, with ffmpeg running in your browser.">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+    <style>
+        .mc-media {
+            display: block;
+            width: 100%;
+            max-height: 420px;
+            border-radius: var(--t-radius);
+            background: #000;
+        }
+
+        .mc-gif {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            border: 1px solid var(--t-border);
+            border-radius: var(--t-radius);
+        }
+
+        .mc-facts {
+            display: grid;
+            grid-template-columns: max-content minmax(0, 1fr);
+            gap: 6px 16px;
+            margin: 0;
+        }
+
+        .mc-facts dt { color: var(--t-muted); font-size: 0.88rem; font-weight: 700; }
+        .mc-facts dd { margin: 0; overflow-wrap: anywhere; }
+
+        .mc-options,
+        .mc-group {
+            min-width: 0;
+            margin: 0;
+            border: 0;
+            padding: 0;
+        }
+
+        .mc-group {
+            border: 1px solid var(--t-border);
+            border-radius: 8px;
+            padding: 10px 14px 14px;
+        }
+
+        .mc-group legend {
+            padding: 0 6px;
+            color: var(--t-muted);
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .t-field .t-btn.small { align-self: flex-start; }
+
+        .t-drop.is-busy {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .t-drop.is-busy input[type="file"] { cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Audio and video converter</nav>
+        <h1>Audio and video converter</h1>
+        <p class="t-lead">Convert video to MP4, WebM or an animated GIF, pull the audio out as MP3, WAV, OGG, M4A or FLAC, compress big videos, trim a section, or mute a clip. FFmpeg does the work inside your browser.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> Your files never leave your device. Only the converter itself downloads once from the jsDelivr CDN, is checked against a fixed checksum, and is then cached by your browser.</p>
+
+        <div class="t-card t-stack">
+            <h2>1. Add your file</h2>
+            <label class="t-drop" id="drop">
+                <i class="fas fa-photo-film" aria-hidden="true"></i>
+                <strong>Drop a video or audio file here, or click to choose</strong>
+                <span>MP4, MOV, MKV, WebM, AVI, GIF, MP3, WAV, M4A, OGG, FLAC and more, up to 2 GB</span>
+                <input type="file" id="file" accept="video/*,audio/*,image/gif,.mp4,.m4v,.mov,.mkv,.webm,.avi,.flv,.wmv,.asf,.mpg,.mpeg,.ts,.mts,.m2ts,.3gp,.3g2,.ogv,.gif,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.weba,.wma,.aif,.aiff,.amr,.mka">
+            </label>
+
+            <div class="t-two" id="clip" hidden>
+                <div class="t-stack">
+                    <video class="mc-media" id="video" controls playsinline preload="metadata" aria-label="Preview of your video" hidden></video>
+                    <audio class="t-audio" id="audio" controls preload="metadata" aria-label="Preview of your audio" hidden></audio>
+                    <p class="t-hint" id="previewNote" hidden>Your browser cannot play this file for a preview, but the converter can usually still read it.</p>
+                </div>
+                <div class="t-stack">
+                    <dl class="mc-facts" id="facts"></dl>
+                    <div class="t-stack" id="warnings"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="t-card t-stack">
+            <h2>2. Choose what to make</h2>
+            <fieldset class="mc-options t-stack" id="options" aria-label="Conversion options">
+                <div class="t-field">
+                    <label for="format">Convert to</label>
+                    <select id="format"></select>
+                    <p class="t-hint" id="formatHint"></p>
+                </div>
+
+                <div class="t-fields" id="videoOptions">
+                    <div class="t-field grow">
+                        <label for="quality">Quality and file size</label>
+                        <select id="quality"></select>
+                    </div>
+                    <div class="t-field grow">
+                        <label for="height">Resolution</label>
+                        <select id="height">
+                            <option value="0" selected>Keep original size</option>
+                            <option value="1080">Up to 1080p</option>
+                            <option value="720">Up to 720p</option>
+                            <option value="480">Up to 480p</option>
+                        </select>
+                    </div>
+                    <label class="t-check" for="mute"><input type="checkbox" id="mute"> Remove the sound (mute)</label>
+                </div>
+
+                <div class="t-fields" id="gifOptions" hidden>
+                    <div class="t-field grow">
+                        <label for="gifFps">Frame rate</label>
+                        <select id="gifFps">
+                            <option value="5">5 frames per second</option>
+                            <option value="8">8 frames per second</option>
+                            <option value="10" selected>10 frames per second</option>
+                            <option value="12">12 frames per second</option>
+                            <option value="15">15 frames per second</option>
+                            <option value="20">20 frames per second</option>
+                        </select>
+                    </div>
+                    <div class="t-field grow">
+                        <label for="gifWidth">Width</label>
+                        <select id="gifWidth">
+                            <option value="240">240 pixels</option>
+                            <option value="320">320 pixels</option>
+                            <option value="480" selected>480 pixels</option>
+                            <option value="640">640 pixels</option>
+                            <option value="800">800 pixels</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="t-fields" id="audioOptions">
+                    <div class="t-field grow" id="bitrateField">
+                        <label for="bitrate">Audio bitrate</label>
+                        <select id="bitrate">
+                            <option value="64">64 kbps (small)</option>
+                            <option value="96">96 kbps</option>
+                            <option value="128">128 kbps</option>
+                            <option value="160">160 kbps</option>
+                            <option value="192" selected>192 kbps</option>
+                            <option value="256">256 kbps</option>
+                            <option value="320">320 kbps (best)</option>
+                        </select>
+                    </div>
+                    <div class="t-field grow">
+                        <label for="sampleRate">Sample rate</label>
+                        <select id="sampleRate">
+                            <option value="0" selected>Keep original</option>
+                            <option value="48000">48 kHz</option>
+                            <option value="44100">44.1 kHz</option>
+                            <option value="32000">32 kHz</option>
+                            <option value="22050">22.05 kHz</option>
+                            <option value="16000">16 kHz</option>
+                            <option value="8000">8 kHz</option>
+                        </select>
+                    </div>
+                    <label class="t-check" for="mono"><input type="checkbox" id="mono"> Mono (one channel)</label>
+                </div>
+
+                <fieldset class="mc-group">
+                    <legend>Trim (optional)</legend>
+                    <div class="t-fields">
+                        <div class="t-field grow">
+                            <label for="start">Start time</label>
+                            <input type="text" id="start" autocomplete="off" placeholder="0:00" aria-describedby="trimHint">
+                            <button class="t-btn small" id="markStart" type="button" disabled>Use player position</button>
+                        </div>
+                        <div class="t-field grow">
+                            <label for="end">End time</label>
+                            <input type="text" id="end" autocomplete="off" placeholder="End of file" aria-describedby="trimHint">
+                            <button class="t-btn small" id="markEnd" type="button" disabled>Use player position</button>
+                        </div>
+                    </div>
+                    <p class="t-hint" id="trimHint">Type seconds, m:ss or h:mm:ss, for example 1:30. Pause the preview where you want a cut and press Use player position. Leave End empty to keep everything after the start.</p>
+                </fieldset>
+            </fieldset>
+
+            <div class="t-actions">
+                <button class="t-btn primary" id="convert" type="button" disabled><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Convert</button>
+                <button class="t-btn danger" id="cancel" type="button" hidden><i class="fas fa-stop" aria-hidden="true"></i> Cancel</button>
+            </div>
+            <div class="t-progress" id="progress" hidden><div></div></div>
+            <p class="t-status" id="status" role="status" aria-live="polite">Add a video or audio file to begin.</p>
+            <p class="t-hint" id="engineNote"></p>
+        </div>
+
+        <div class="t-card t-stack" id="result" hidden>
+            <h2>3. Your converted file</h2>
+            <div id="resultPlayer"></div>
+            <dl class="mc-facts" id="resultFacts"></dl>
+            <p class="t-note" id="resultNote" hidden></p>
+            <div class="t-actions">
+                <button class="t-btn primary" id="download" type="button"><i class="fas fa-download" aria-hidden="true"></i> Download</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Conversion by FFmpeg (GPL-2.0 or later), compiled to WebAssembly by ffmpeg.wasm (MIT).</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/media-converter.js"></script>
+</body>
+</html>

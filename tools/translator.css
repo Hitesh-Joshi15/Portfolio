@@ -1,0 +1,9 @@
+.tr-langs { flex-wrap: nowrap; align-items: flex-end; }
+.tr-langs .t-field { min-width: 0; }
+.tr-out { min-height: 290px; max-height: none; }
+.tr-out:empty::before { content: attr(data-placeholder); color: var(--t-muted); }
+
+@media (max-width: 560px) {
+    .tr-langs { flex-wrap: wrap; }
+    .tr-langs #swap { order: 3; }
+}

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News from Many Outlets: Latest and Big Stories, Side by Side | Hitesh Joshi</title>
+    <meta name="description" content="Latest and big news stories grouped by event, showing how outlets with differing viewpoints and regions each report them. No verdict labels; a claim is flagged only when at least two independent fact-checking organisations rated it. Includes an AI comparison of perspectives and a chat for each story.">
+    <meta name="robots" content="index">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/news.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="News from Many Outlets, Side by Side | Hitesh Joshi">
+    <meta property="og:description" content="Headlines grouped by story, with each outlet's own headline side by side. A claim is flagged only when at least two independent fact-checking organisations rated it, and the note names them.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/news.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+    <link rel="stylesheet" href="../chat-widget.css">
+    <link rel="stylesheet" href="news.css">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "News from Many Outlets",
+        "description": "Latest and big news stories grouped by event, showing how outlets with differing viewpoints each report them.",
+        "url": "https://hitesh-joshi.netlify.app/tools/news.html",
+        "isPartOf": { "@type": "WebSite", "name": "Hitesh Joshi", "url": "https://hitesh-joshi.netlify.app/" },
+        "breadcrumb": {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                { "@type": "ListItem", "position": 1, "name": "Tools", "item": "https://hitesh-joshi.netlify.app/tools/" },
+                { "@type": "ListItem", "position": 2, "name": "News", "item": "https://hitesh-joshi.netlify.app/tools/news.html" }
+            ]
+        }
+    }
+    </script>
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main n-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / News</nav>
+        <h1>News</h1>
+        <p class="t-lead">Stories as reported by a range of outlets with differing viewpoints and regions, grouped by event, without commentary. Open a story to see each outlet’s own headline side by side. Nothing here is marked as confirmed. Outlets are named, never linked.</p>
+
+        <p class="t-note n-demo" id="demoBanner" hidden><strong>Demo mode.</strong> These are made-up stories for testing the layout. They are not real news.</p>
+
+        <div class="n-bar">
+            <div class="n-tabs t-tabs" role="tablist" aria-label="News sections" id="tabs">
+                <button class="t-tab" role="tab" id="tabLatest" type="button" aria-selected="true" aria-controls="panelLatest">Latest <span class="n-tabcount" id="countLatest"></span></button>
+                <button class="t-tab" role="tab" id="tabBig" type="button" aria-selected="false" aria-controls="panelBig" tabindex="-1">Big stories <span class="n-tabcount" id="countBig"></span></button>
+            </div>
+            <div class="n-meta">
+                <span class="n-updated" id="updated"></span>
+                <button class="t-btn small" id="refresh" type="button"><i class="fas fa-rotate" aria-hidden="true"></i> Refresh</button>
+            </div>
+        </div>
+
+        <div class="n-filters" id="filters" hidden>
+            <div class="t-chips" id="categories" role="group" aria-label="Filter by topic"></div>
+        </div>
+
+        <div class="n-status" id="status" role="status" aria-live="polite"></div>
+
+        <section id="panelLatest" role="tabpanel" aria-labelledby="tabLatest" tabindex="-1">
+            <p class="t-hint n-intro">Things reported in roughly the last two days, ranked by how recent they are and how many outlets cover them.</p>
+            <ol class="n-list" id="listLatest"></ol>
+        </section>
+        <section id="panelBig" role="tabpanel" aria-labelledby="tabBig" tabindex="-1" hidden>
+            <p class="t-hint n-intro">The most widely covered stories of the past month: carried by at least three different outlets, ranked by how many outlets and regions cover them and how long the story has lasted. Claims flagged by fact-checkers are never ranked here.</p>
+            <ol class="n-list" id="listBig"></ol>
+        </section>
+
+        <div class="n-more" id="moreWrap" hidden><button class="t-btn" id="more" type="button">Show more stories</button></div>
+
+        <section class="t-card n-how" aria-labelledby="howTitle">
+            <h2 id="howTitle">How this page works</h2>
+            <p>Stories come from the public feeds of outlets with differing viewpoints, with many Indian outlets and outlets from across Asia, the Middle East, Russia, China, Europe, Africa and the Americas. Ranking does not favour any outlet or country. Any outlet can frame a story selectively, so no outlet is treated as the reference and no story is marked as confirmed or true. Filter by India, International or a topic. Open a story to compare each outlet’s own headline, or ask the AI to set out what the outlets share, where they differ and what is not yet known. AI can make mistakes.</p>
+            <p>The only note shown is a fact-check flag, and it is deliberately cautious so that real news is never marked false. A claim is flagged only when at least two different fact-checking organisations rated that same specific claim, and none rated it true. The note always names them; it is their finding, not this site’s verdict. Some rumours will still go unflagged.</p>
+            <ul class="n-legend" id="legend"></ul>
+        </section>
+    </main>
+
+    <dialog class="n-dialog" id="story" aria-labelledby="storyTitle">
+        <div class="n-dialog-bar">
+            <span class="n-dialog-kicker" id="storyKicker">Story details</span>
+            <button class="t-icon-btn" id="storyClose" type="button" aria-label="Close story"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+        </div>
+        <div class="n-dialog-body" id="storyBody"></div>
+    </dialog>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Headlines come from publisher feeds across differing viewpoints. Sources are named, not linked. Thumbnails are credited to the outlet that published them.</span>
+            <a href="../index.html#contact">Suggest a tool</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/news.js"></script>
+</body>
+</html>

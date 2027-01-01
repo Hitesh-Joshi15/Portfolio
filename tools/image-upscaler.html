@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Upscaler: Enlarge and Sharpen Photos, No Upload | Free Tools</title>
+    <meta name="description" content="Enlarge low-resolution photos 2x or 4x and sharpen them in your browser, with an optional experimental AI model. Compare before and after, then download. Free, with no upload or sign-up.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/image-upscaler.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Image Upscaler">
+    <meta property="og:description" content="Enlarge and sharpen photos in your browser. No uploads.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/image-upscaler.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Image upscaler</nav>
+        <h1>Image upscaler</h1>
+        <p class="t-lead">Enlarge a small or blurry photo 2× or 4× and sharpen it, right in your browser. Use the instant standard mode, or try the experimental AI model.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> Your photo is processed on your device and never uploaded.</p>
+
+        <div class="t-card t-stack">
+            <label class="t-drop" id="drop">
+                <i class="fas fa-up-right-and-down-left-from-center" aria-hidden="true"></i>
+                <strong>Drop an image here, paste, or click to choose</strong>
+                <span id="fileInfo">JPG, PNG or WebP</span>
+                <input type="file" accept="image/*">
+            </label>
+            <div class="t-fields">
+                <div class="t-field grow">
+                    <label for="model">Enhancement</label>
+                    <select id="model">
+                        <option value="standard4" selected>Standard 4×: instant, no download</option>
+                        <option value="standard2">Standard 2×: instant, no download</option>
+                        <optgroup label="AI (experimental, one-time model download)">
+                            <option value="compressed">AI photos and web images: enlarge 4×, reduces JPEG blockiness</option>
+                            <option value="classical">AI clean, high-quality images: 2×</option>
+                            <option value="real">AI real-world photos: 4× (may fall back to Standard)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="t-field">
+                    <label for="device">Run AI on</label>
+                    <select id="device">
+                        <option value="wasm" selected>CPU (recommended)</option>
+                        <option value="auto">Graphics card if available (experimental)</option>
+                    </select>
+                </div>
+                <button class="t-btn primary" id="run" type="button" disabled><i class="fas fa-up-right-and-down-left-from-center" aria-hidden="true"></i> Upscale</button>
+                <button class="t-btn danger" id="stop" type="button" hidden><i class="fas fa-stop" aria-hidden="true"></i> Stop</button>
+            </div>
+            <p class="t-hint" id="limitNote">Standard enlargement uses smooth resizing plus light sharpening, so it is fast but does not invent new detail. The AI options download a 21 to 32 MB model once and can add detail, but they are experimental: if the model cannot run on your device, Standard enlargement is used instead. The result is kept within 4096 px on its longest side.</p>
+            <div class="t-progress" id="progress" hidden><div></div></div>
+            <p class="t-status" id="status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="t-card t-stack" id="resultCard" hidden>
+            <h2>Before and after</h2>
+            <div class="t-compare" id="compare" style="--pos: 50%">
+                <canvas id="after" aria-label="Upscaled image"></canvas>
+                <img class="t-compare-before" id="before" alt="Original image">
+                <span class="t-compare-label" data-side="before">Before</span>
+                <span class="t-compare-label" data-side="after">After</span>
+                <span class="t-compare-handle" aria-hidden="true"></span>
+                <input type="range" id="slider" min="0" max="100" value="50" aria-label="Drag to compare before and after">
+            </div>
+            <p class="t-hint" id="resultInfo"></p>
+            <div class="t-fields">
+                <div class="t-field">
+                    <label for="format">Download as</label>
+                    <select id="format">
+                        <option value="image/png" selected>PNG (lossless)</option>
+                        <option value="image/jpeg">JPEG</option>
+                        <option value="image/webp">WebP</option>
+                    </select>
+                </div>
+                <button class="t-btn primary" id="download" type="button"><i class="fas fa-download" aria-hidden="true"></i> Download</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. AI option: Swin2SR (Apache-2.0) via Transformers.js.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/image-upscaler.js"></script>
+</body>
+</html>

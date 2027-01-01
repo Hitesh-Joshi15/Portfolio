@@ -1,0 +1,28 @@
+.wh-out { min-height: 260px; max-height: 480px; line-height: 1.7; }
+.wh-out:empty::before { content: attr(data-placeholder); color: var(--t-muted); }
+
+.wh-out ins,
+.wh-legend ins {
+    background: color-mix(in srgb, var(--t-success) 20%, transparent);
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+
+.wh-out del,
+.wh-legend del {
+    background: color-mix(in srgb, var(--t-danger) 18%, transparent);
+    color: inherit;
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+}
+
+.wh-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}

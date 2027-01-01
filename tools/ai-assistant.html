@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0R927HFV3G"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-0R927HFV3G');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Private AI Assistant: Summarize and Chat Offline in Your Browser | Free Tools</title>
+    <meta name="description" content="Summarize text, notes and PDFs or chat with a small AI model that runs entirely in your browser. No account, no API key, and nothing leaves your device.">
+    <link rel="canonical" href="https://hitesh-joshi.netlify.app/tools/ai-assistant.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Private AI Assistant">
+    <meta property="og:description" content="Summarize and chat with an AI model that runs on your device.">
+    <meta property="og:url" content="https://hitesh-joshi.netlify.app/tools/ai-assistant.html">
+    <meta property="og:image" content="https://hitesh-joshi.netlify.app/images/hitesh-1.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous"></noscript>
+    <link rel="stylesheet" href="tools.css">
+</head>
+<body>
+    <header class="t-header">
+        <div class="t-header-inner">
+            <a class="t-brand" href="../index.html"><img src="../images/loader-logo.png" alt="" width="32" height="32"><span>Hitesh Joshi</span></a>
+            <nav class="t-nav" aria-label="Site">
+                <a href="./">All tools</a>
+                <a class="t-nav-optional" href="../index.html">Portfolio</a>
+            </nav>
+            <button class="t-icon-btn" id="themeToggle" type="button"></button>
+        </div>
+    </header>
+
+    <main class="t-main">
+        <nav class="t-crumbs" aria-label="Breadcrumb"><a href="./">Tools</a> / Private AI assistant</nav>
+        <h1>Private AI assistant</h1>
+        <p class="t-lead">Summarize long text and PDFs, or ask quick questions, with a small open-source language model that runs on your device.</p>
+        <p class="t-privacy"><i class="fas fa-lock" aria-hidden="true"></i> No account or API key. After the one-time download, your text never leaves your device.</p>
+
+        <div class="t-card t-stack">
+            <h2>1. Load a model</h2>
+            <div class="t-fields">
+                <div class="t-field grow">
+                    <label for="model">Model</label>
+                    <select id="model">
+                        <option value="qwen">Qwen2.5 0.5B Instruct: better answers</option>
+                        <option value="smol">SmolLM2 360M Instruct: smaller and faster</option>
+                    </select>
+                </div>
+                <button class="t-btn primary" id="load" type="button"><i class="fas fa-download" aria-hidden="true"></i> Load model</button>
+            </div>
+            <p class="t-hint" id="deviceNote">Checking your device…</p>
+            <div class="t-progress" id="progress" hidden><div></div></div>
+            <p class="t-status" id="status" role="status" aria-live="polite">The model downloads once and is then cached by your browser.</p>
+        </div>
+
+        <div class="t-card t-stack">
+            <div class="t-tabs" role="tablist" aria-label="Mode">
+                <button class="t-tab" role="tab" id="tab-summary" aria-controls="panel-summary" aria-selected="true" type="button">Summarize</button>
+                <button class="t-tab" role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="false" type="button" tabindex="-1">Chat</button>
+            </div>
+
+            <!-- Summarize -->
+            <section class="t-stack" role="tabpanel" id="panel-summary" aria-labelledby="tab-summary">
+                <div class="t-field">
+                    <label for="source">Text to summarize</label>
+                    <textarea id="source" rows="10" placeholder="Paste an article, meeting notes, an email thread… or open a .txt, .md or .pdf file below."></textarea>
+                </div>
+                <div class="t-fields">
+                    <button class="t-btn" id="openFile" type="button"><i class="fas fa-folder-open" aria-hidden="true"></i> Open file</button>
+                    <input type="file" id="sourceFile" accept=".txt,.md,.csv,.pdf,text/plain,text/markdown,application/pdf" hidden>
+                    <div class="t-field">
+                        <label for="length">Length</label>
+                        <select id="length">
+                            <option value="short">Short</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="detailed">Detailed</option>
+                        </select>
+                    </div>
+                    <div class="t-field">
+                        <label for="format">Format</label>
+                        <select id="format">
+                            <option value="bullets" selected>Bullet points</option>
+                            <option value="paragraph">Paragraph</option>
+                        </select>
+                    </div>
+                    <div class="t-actions">
+                        <button class="t-btn primary" id="summarize" type="button" disabled><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Summarize</button>
+                        <button class="t-btn danger" id="stopSummary" type="button" hidden><i class="fas fa-stop" aria-hidden="true"></i> Stop</button>
+                    </div>
+                </div>
+                <p class="t-hint" id="sourceInfo">Long documents are summarized in parts, then combined.</p>
+                <div class="t-field">
+                    <label for="summary">Summary</label>
+                    <textarea id="summary" rows="10" readonly placeholder="Load a model, then press Summarize."></textarea>
+                </div>
+                <div class="t-actions">
+                    <button class="t-btn" id="copySummary" type="button" disabled><i class="fas fa-copy" aria-hidden="true"></i> Copy</button>
+                    <button class="t-btn" id="downloadSummary" type="button" disabled><i class="fas fa-download" aria-hidden="true"></i> Download .txt</button>
+                </div>
+                <p class="t-hint">Small models sometimes get names and numbers wrong, so check important details against the original.</p>
+            </section>
+
+            <!-- Chat -->
+            <section class="t-stack" role="tabpanel" id="panel-chat" aria-labelledby="tab-chat" hidden>
+                <div class="t-chat" id="chat" aria-live="polite">
+                    <p class="t-empty" id="chatEmpty">Load a model, then ask anything: explain a concept, draft an email, brainstorm ideas…</p>
+                </div>
+                <form class="t-stack" id="chatForm">
+                    <label class="t-label" for="prompt">Your message</label>
+                    <textarea id="prompt" rows="3" placeholder="Type a message. Press Enter to send and Shift+Enter for a new line."></textarea>
+                    <div class="t-actions">
+                        <button class="t-btn primary" id="send" type="submit" disabled><i class="fas fa-paper-plane" aria-hidden="true"></i> Send</button>
+                        <button class="t-btn danger" id="stopChat" type="button" hidden><i class="fas fa-stop" aria-hidden="true"></i> Stop</button>
+                        <button class="t-btn" id="clearChat" type="button"><i class="fas fa-broom" aria-hidden="true"></i> New chat</button>
+                    </div>
+                </form>
+                <p class="t-hint">Small local models are fast and private, but they make mistakes. Check important facts.</p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="t-footer">
+        <div class="t-footer-inner">
+            <span>Built by <a href="../index.html">Hitesh Joshi</a>. Runs Qwen2.5 (Apache-2.0) and SmolLM2 (Apache-2.0) with Transformers.js.</span>
+            <a href="./">More free tools</a>
+        </div>
+    </footer>
+
+    <script type="module" src="js/ai-assistant.js"></script>
+</body>
+</html>
